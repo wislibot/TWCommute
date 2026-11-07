@@ -1,97 +1,224 @@
 import type { DockRisk, LegMode, Realtime, TpassCoverage } from "@twc/contracts";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 import { Icon, MODE_ICONS } from "@/components/icon";
+import { ThemedText } from "@/components/themed-text";
+import { Radii } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { legColor, textOn } from "@/lib/modes";
 
-/** A route chip in the mode's (or route's own) color: mode icon plus route name. */
+const CHIP = {
+  28: { radius: 8, font: 12, icon: 13, minWidth: 0 },
+  36: { radius: 9, font: 13, icon: 15, minWidth: 0 },
+  40: { radius: Radii.chip, font: 15, icon: 16, minWidth: 54 },
+} as const;
+
+/**
+ * A route chip in the mode's (or the route's own) colour. Route names are never shortened. Inline
+ * chips (28) and timeline chips (36) carry the mode icon; row chips (40) are the route alone.
+ */
 export function ModeChip({
   mode,
   label,
   color,
-  large,
+  size = 28,
+  icon = size !== 40,
 }: {
   mode: LegMode;
   label?: string;
   color?: string;
-  large?: boolean;
+  size?: 28 | 36 | 40;
+  icon?: boolean;
 }) {
   const { t } = useTranslation();
-  const bg = legColor(mode, color);
+  const dark = useColorScheme() === "dark";
+  const bg = legColor(mode, color, dark);
   const fg = textOn(bg);
+  const spec = CHIP[size];
   return (
-    <View style={[styles.chip, large && styles.chipLarge, { backgroundColor: bg }]}>
-      <Icon name={MODE_ICONS[mode]} size={large ? 16 : 13} color={fg} />
-      <Text style={[styles.chipText, large && styles.chipTextLarge, { color: fg }]} numberOfLines={1}>
+    <View
+      style={[
+        styles.chip,
+        { minHeight: size, borderRadius: spec.radius, minWidth: spec.minWidth, backgroundColor: bg },
+      ]}
+    >
+      {icon && <Icon name={MODE_ICONS[mode]} size={spec.icon} color={fg} />}
+      <ThemedText
+        lang={label ? "zh" : undefined}
+        style={[styles.chipText, { fontSize: spec.font, color: fg }, size === 28 && styles.heavy]}
+        numberOfLines={1}
+      >
         {label ?? t(`leg.${mode}`)}
-      </Text>
+      </ThemedText>
     </View>
   );
 }
 
-/** A quiet tinted pill, the iOS way of labelling status without boxes. */
-function Pill({ text, color }: { text: string; color: string }) {
+/** The live dot: it pulses while data is live (motion.ambient); solid when motion is reduced. */
+export function LiveDot({ size = 7 }: { size?: number }) {
+  const theme = useTheme();
+  const reduced = useReducedMotion();
+  const t = useSharedValue(0);
+  useEffect(() => {
+    if (!reduced) t.value = withRepeat(withTiming(1, { duration: 1800 }), -1, false);
+  }, [reduced, t]);
+  const halo = useAnimatedStyle(() => ({
+    opacity: 0.55 * (1 - t.value),
+    transform: [{ scale: 1 + t.value * 1.7 }],
+  }));
+  const dot = { width: size, height: size, borderRadius: size / 2, backgroundColor: theme.liveDot };
+  return <View style={dot}>{!reduced && <Animated.View style={[StyleSheet.absoluteFill, dot, halo]} />}</View>;
+}
+
+/** A status pill: 30 pt, always a word (and an icon or dot), so it survives greyscale. */
+function Pill({
+  text,
+  bg,
+  fg,
+  icon,
+  live,
+}: {
+  text: string;
+  bg: string;
+  fg: string;
+  icon?: "warning";
+  live?: boolean;
+}) {
   return (
-    <View style={[styles.pill, { backgroundColor: `${color.slice(0, 7)}1F` }]}>
-      <Text style={[styles.pillText, { color }]} numberOfLines={1}>
+    <View style={[styles.pill, { backgroundColor: bg }]}>
+      {live && <LiveDot />}
+      {icon && <Icon name={icon} size={13} color={fg} />}
+      <ThemedText type="caption" style={[styles.pillText, { color: fg }]} numberOfLines={1}>
         {text}
-      </Text>
+      </ThemedText>
     </View>
   );
 }
 
-/** Every time shown in the app says whether it is live or from the timetable. */
-export function RealtimeBadge({ realtime }: { realtime: Realtime }) {
+/** Every time shown in the app says whether it is live (green, pulsing) or from the timetable. */
+export function RealtimeBadge({ realtime, text }: { realtime: Realtime; text?: string }) {
   const { t } = useTranslation();
   const theme = useTheme();
   return realtime === "live" ? (
-    <Pill text={`● ${t("realtime.live")}`} color={theme.success} />
+    <Pill text={text ?? t("realtime.live")} bg={theme.liveTint} fg={theme.liveOnTint} live />
   ) : (
-    <Text style={[styles.plain, { color: theme.textSecondary }]}>{t("realtime.scheduled")}</Text>
+    <Pill text={text ?? t("realtime.scheduled")} bg={theme.fill} fg={theme.onFill} />
   );
-}
-
-export function TpassBadge({ tpass }: { tpass: TpassCoverage }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const color = {
-    covered: theme.success,
-    partial: theme.warning,
-    not_covered: theme.textSecondary,
-    unknown: theme.textSecondary,
-  }[tpass.coverage];
-  return <Pill text={t(`tpass.${tpass.coverage}`)} color={color} />;
 }
 
 /** The timetable lists this bus, but live data says it may not run (see ServiceAlert). */
 export function ServiceAlertBadge() {
   const { t } = useTranslation();
   const theme = useTheme();
-  return <Pill text={t("alert.mayNotRun")} color={theme.warning} />;
+  return <Pill text={t("alert.mayNotRun")} bg={theme.cautionBg} fg={theme.cautionBody} icon="warning" />;
 }
 
 export function DockRiskBadge({ risk }: { risk: DockRisk }) {
   const { t } = useTranslation();
   const theme = useTheme();
   if (risk.level === "low") return null;
-  return <Pill text={t(`risk.${risk.level}`)} color={risk.level === "high" ? theme.danger : theme.warning} />;
+  return <Pill text={t(`risk.${risk.level}`)} bg={theme.cautionBg} fg={theme.cautionBody} icon="warning" />;
 }
+
+/**
+ * TPASS coverage on a light plate (it stays light in dark mode): the wordmark alone when covered, a
+ * half disc when partly, "?" when it may be, faded and struck through when not covered.
+ */
+export function TpassBadge({ tpass }: { tpass: TpassCoverage }) {
+  const { t } = useTranslation();
+  const { coverage } = tpass;
+  return (
+    <View accessible accessibilityRole="image" accessibilityLabel={t(`tpass.${coverage}`)} style={styles.plate}>
+      <Text style={[styles.wordmark, coverage === "not_covered" && styles.faded]}>TPASS</Text>
+      {coverage === "partial" && (
+        <View style={styles.halfRing}>
+          <View style={styles.halfFill} />
+        </View>
+      )}
+      {coverage === "unknown" && (
+        <View style={styles.maybe}>
+          <Text style={styles.maybeText}>?</Text>
+        </View>
+      )}
+      {coverage === "not_covered" && <View style={styles.strike} />}
+    </View>
+  );
+}
+
+const ink = "#3C4455";
 
 const styles = StyleSheet.create({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6,
-    maxWidth: 150,
+    justifyContent: "center",
+    gap: 4,
+    paddingHorizontal: 8,
+    maxWidth: 170,
+    alignSelf: "flex-start",
   },
-  chipLarge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, gap: 4 },
-  chipText: { fontSize: 13, lineHeight: 17, fontWeight: "700" },
-  chipTextLarge: { fontSize: 16, lineHeight: 20 },
-  pill: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  pillText: { fontSize: 12, lineHeight: 16, fontWeight: "600" },
-  plain: { fontSize: 12, lineHeight: 16, fontWeight: "500" },
+  chipText: { fontWeight: 700, lineHeight: 18 },
+  heavy: { fontWeight: 800 },
+  pill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 30,
+    borderRadius: Radii.badge,
+    paddingHorizontal: 9,
+    alignSelf: "flex-start",
+  },
+  pillText: { fontWeight: 700 },
+  plate: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    height: 30,
+    borderRadius: Radii.badge,
+    paddingHorizontal: 7,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#D9DEE5",
+    alignSelf: "flex-start",
+  },
+  wordmark: { fontSize: 12, fontWeight: 900, fontStyle: "italic", letterSpacing: 0.3, color: "#0E1424" },
+  faded: { opacity: 0.35 },
+  halfRing: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 1.6,
+    borderColor: ink,
+    overflow: "hidden",
+    alignItems: "flex-end",
+  },
+  halfFill: { width: 5.5, height: "100%", backgroundColor: ink },
+  maybe: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: "#EEF0F4",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  maybeText: { fontSize: 11, fontWeight: 800, color: ink },
+  strike: {
+    position: "absolute",
+    left: 5,
+    right: 5,
+    top: 13,
+    height: 2,
+    borderRadius: 1,
+    backgroundColor: "#5D6577",
+    transform: [{ rotate: "-16deg" }],
+  },
 });

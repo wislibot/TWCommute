@@ -49,25 +49,17 @@ export default function RootLayout() {
             },
           }}
         >
-          {/* iOS navigation bars: no hairline, the grouped background, large titles on list screens. */}
-          <Stack
-            screenOptions={{
-              headerShadowVisible: false,
-              headerStyle: { backgroundColor: colors.background },
-              headerTintColor: colors.tint,
-              headerTitleStyle: { color: colors.text },
-              headerBackButtonDisplayMode: "minimal",
-              contentStyle: { backgroundColor: colors.background },
-            }}
-          >
-            <Stack.Screen name="index" options={{ headerShown: false, title: t("app.name") }} />
+          {/* Screens draw their own headers (a round back button and a large title, or over the map);
+              titles stay set for the system's back menu and screen readers. */}
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+            <Stack.Screen name="index" options={{ title: t("app.name") }} />
             <Stack.Screen name="plan" options={{ title: t("plan.title") }} />
-            <Stack.Screen name="search" options={{ presentation: "modal", title: t("common.search") }} />
+            <Stack.Screen name="search" options={{ title: t("common.search") }} />
             <Stack.Screen name="pick" options={{ title: t("common.chooseOnMap") }} />
             <Stack.Screen name="results" options={{ title: t("results.title") }} />
             <Stack.Screen name="itinerary/[index]" options={{ title: t("results.details") }} />
             <Stack.Screen name="stop/[id]" options={{ title: t("stop.departures") }} />
-            <Stack.Screen name="settings" options={{ title: t("settings.title"), headerLargeTitle: true }} />
+            <Stack.Screen name="settings" options={{ title: t("settings.title") }} />
           </Stack>
         </ThemeProvider>
       </QueryClientProvider>

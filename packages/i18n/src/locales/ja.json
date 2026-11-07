@@ -15,7 +15,10 @@
     "currentLocation": "現在地",
     "dataCredit": "データ提供：交通部運輸資料流通服務平臺",
     "details": "詳細",
-    "chooseOnMap": "地図で選ぶ"
+    "chooseOnMap": "地図で選ぶ",
+    "minUnit": "分",
+    "back": "戻る",
+    "hourUnit": "時間"
   },
   "plan": {
     "title": "ルート検索",
@@ -32,7 +35,13 @@
     "trip": "ルート",
     "swap": "出発地と目的地を入れ替え",
     "when": "日時",
-    "options": "オプション"
+    "options": "オプション",
+    "today": "今日",
+    "earlier": "15分早く",
+    "later": "15分遅く",
+    "stopsCount": "{{count}} / {{max}}",
+    "stopN": "立ち寄り先 {{n}}",
+    "titleStops": "立ち寄り先のあるルート"
   },
   "results": {
     "title": "ルート",
@@ -43,7 +52,13 @@
     "later": "後の便",
     "earlier": "前の便",
     "details": "ルート詳細",
-    "leavesFrom": "{{time}} {{place}}発"
+    "leavesFrom": "{{time}} {{place}}発",
+    "untilDeparture": "分後に発車",
+    "departsAt": "発車",
+    "total": "所要時間",
+    "direct": "乗り換えなし",
+    "leaveNow": "今すぐ出発",
+    "leaveWithin": "{{minutes}}分以内に出発"
   },
   "leg": {
     "WALK": "徒歩",
@@ -61,19 +76,25 @@
     "stayAt": "{{place}}に{{minutes}}分滞在",
     "pickUpBike": "{{station}}で自転車を借りる",
     "returnBike": "{{station}}で自転車を返す",
-    "getOffAt": "{{place}}で下車"
+    "getOffAt": "{{place}}で下車",
+    "rideFor": "乗車 {{minutes}}分",
+    "getOff": "降車",
+    "arriveAt": "{{place}}に到着"
   },
   "realtime": {
     "live": "リアルタイム",
     "scheduled": "時刻表",
     "arrivesIn": "あと{{minutes}}分で到着",
     "arriving": "まもなく到着",
-    "lastBus": "最終バス"
+    "lastBus": "最終バス",
+    "late": "{{minutes}}分遅れ"
   },
   "alert": {
     "mayNotRun": "運休の可能性",
     "not_operating_today": "事業者によると、この路線は本日運行していません。",
-    "no_live_service": "この事業者のリアルタイム情報が現在ありません。運休している可能性があります（台風時など）。"
+    "no_live_service": "この事業者のリアルタイム情報が現在ありません。運休している可能性があります（台風時など）。",
+    "routeNotOperating": "事業者によると {{route}} は本日運休です。時刻表の便は表示されますが、来ない可能性があります。",
+    "routeNoLive": "{{route}} は本日運休の可能性があります（リアルタイムの車両がありません）。"
   },
   "risk": {
     "low": "空きは十分です",
@@ -96,7 +117,9 @@
     "nearby": "近くのステーション",
     "closed": "休止中",
     "none": "ここにはステーションがありません",
-    "zoomIn": "地図を拡大すると YouBike ステーションが表示されます。"
+    "zoomIn": "地図を拡大すると YouBike ステーションが表示されます。",
+    "empty": "空車なし",
+    "toRent": "台貸出可"
   },
   "tpass": {
     "title": "TPASS",
@@ -108,7 +131,11 @@
   },
   "stop": {
     "departures": "発車案内",
-    "noDepartures": "1時間以内に発車する便はありません"
+    "noDepartures": "1時間以内に発車する便はありません",
+    "nextHour": "今後1時間",
+    "updated": "{{time}} 更新",
+    "code": "停留所番号 {{code}}",
+    "startHere": "ここから出発"
   },
   "settings": {
     "title": "設定",
@@ -125,19 +152,42 @@
     "serversFound": "アドレスをタップして使用：",
     "noServerFound": "サーバーが見つかりません。スマートフォンがサーバー（またはSSHトンネルを動かしているノートPC）と同じWi-Fiにつながっているか確認してください。",
     "about": "このアプリについて",
-    "dataSource": "交通データ提供：交通部運輸資料流通服務平臺（交通部 TDX）。地図データ © OpenStreetMap contributors。"
+    "dataSource": "交通データ提供：交通部運輸資料流通服務平臺（交通部 TDX）。地図データ © OpenStreetMap contributors。",
+    "display": "表示",
+    "pinyin": "中国語にピンイン",
+    "pinyinHint": "中国語の各文字の上に読み方（ピンイン）を表示します。中国語が読める場合はオフにできます。",
+    "preview": "プレビュー",
+    "address": "アドレス",
+    "open": "設定を開く"
   },
   "errors": {
     "network": "TWCommuteのサーバーに接続できません。通信環境と、設定のサーバーアドレスをご確認ください。",
     "generic": "エラーが発生しました。",
-    "unauthorized": "サーバーにアクセスキーが必要です。設定 → サーバーで入力してください。"
+    "unauthorized": "サーバーにアクセスキーが必要です。設定 → サーバーで入力してください。",
+    "offlineTitle": "接続できません",
+    "keyTitle": "サーバーにアクセスキーが必要です"
   },
   "home": {
     "departures": "発車案内",
     "locate": "現在地を表示",
-    "noStops": "近くに停留所がありません。"
+    "noStops": "近くに停留所がありません。",
+    "pinyin": "ピンイン",
+    "planStops": "立ち寄り先を追加",
+    "bikeTransit": "YouBike も使う"
   },
   "pick": {
-    "hint": "ピンが場所に重なるように地図を動かしてください。"
+    "hint": "ピンが場所に重なるように地図を動かしてください。",
+    "chosen": "選んだ地点",
+    "setFrom": "出発地に設定",
+    "setTo": "目的地に設定",
+    "setVia": "立ち寄り先に設定",
+    "near": "{{place}}付近"
+  },
+  "search": {
+    "hint": "中国語または英語で検索",
+    "stops": "停留所・駅",
+    "noMatch": "「{{q}}」は見つかりません",
+    "tryOther": "英語名か、停留所の看板にある名前で試してください。",
+    "clear": "クリア"
   }
 }

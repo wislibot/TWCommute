@@ -1,22 +1,29 @@
 import type { LegMode } from "@twc/contracts";
 
-/** Default colors per mode; a route's own color (e.g. MRT line color) wins when present. */
+/**
+ * Default colors per mode (design tokens `mode.*`); a route's own color (e.g. an MRT line) wins when
+ * present. Bus keeps its green in dark mode so white text stays at 5:1.
+ */
 export const MODE_COLORS: Record<LegMode, string> = {
   WALK: "#6B7280",
-  BICYCLE: "#F5A300",
-  SUBWAY: "#0070BD",
-  RAIL: "#1E3A8A",
-  BUS: "#16A34A",
-  COACH: "#0F766E",
+  BICYCLE: "#FFB400",
+  SUBWAY: "#5B6472",
+  RAIL: "#1B2A6B",
+  BUS: "#0F7F40",
+  COACH: "#0F7F40",
   TRAM: "#7C3AED",
   FERRY: "#0891B2",
   GONDOLA: "#B45309",
   AIRPLANE: "#475569",
-  OTHER: "#64748B",
+  OTHER: "#5B6472",
 };
 
-export function legColor(mode: LegMode, routeColor?: string): string {
-  return routeColor && /^#[0-9a-f]{6}$/i.test(routeColor) ? routeColor : MODE_COLORS[mode];
+/** TRA navy is too dark against the dark sheet. */
+const DARK_MODE_COLORS: Partial<Record<LegMode, string>> = { RAIL: "#31458F" };
+
+export function legColor(mode: LegMode, routeColor?: string, dark?: boolean): string {
+  if (routeColor && /^#[0-9a-f]{6}$/i.test(routeColor)) return routeColor;
+  return (dark && DARK_MODE_COLORS[mode]) || MODE_COLORS[mode];
 }
 
 /** Pick black or white text for a background color (WCAG relative luminance). */

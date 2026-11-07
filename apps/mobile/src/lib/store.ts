@@ -13,7 +13,10 @@ interface SettingsState {
   apiToken: string | null;
   /** Where the user was last seen, so the map opens there instead of on Taipei. */
   lastPosition: { lat: number; lon: number } | null;
+  /** Pinyin over Chinese text; null = on unless the app is in Chinese (see usePinyin). */
+  pinyin: boolean | null;
   setLocale: (locale: Locale | null) => void;
+  setPinyin: (on: boolean) => void;
   setTpassId: (id: string | null) => void;
   setApiUrl: (url: string | null) => void;
   setApiToken: (token: string | null) => void;
@@ -39,7 +42,9 @@ export const useSettings = create<SettingsState>()(
       apiUrl: null,
       apiToken: null,
       lastPosition: null,
+      pinyin: null,
       setLocale: (locale) => set({ locale }),
+      setPinyin: (pinyin) => set({ pinyin }),
       setTpassId: (tpassId) => set({ tpassId }),
       setApiUrl: (apiUrl) => set({ apiUrl }),
       setApiToken: (apiToken) => set({ apiToken }),

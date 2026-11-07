@@ -9,7 +9,7 @@ import { ThemedText } from "@/components/themed-text";
 export function DataCredit() {
   const { t } = useTranslation();
   return (
-    <ThemedText type="small" themeColor="textSecondary" style={styles.credit}>
+    <ThemedText type="small" themeColor="textSecondary" style={styles.credit} plain>
       {t("common.dataCredit")}
     </ThemedText>
   );

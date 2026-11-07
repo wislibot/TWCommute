@@ -60,6 +60,33 @@ export function bikesOutOfService(stations: Pick<BikeStation, "status">[]): bool
   );
 }
 
+/** A labelled map pin's rough size in dp: an icon, then about 22 dp per character (with pinyin). */
+const pinSize = (name: string) => ({ w: 44 + [...name].length * 22, h: 46 });
+
+/**
+ * The pins that fit at this zoom without overlapping, nearest first; the others stay plain dots.
+ * Pins sit above their points, so two collide when their boxes overlap side to side and they are
+ * less than a pin's height apart.
+ */
+export function spreadPins<T extends { lat: number; lon: number; name: string }>(
+  pins: readonly T[],
+  zoom: number,
+): T[] {
+  const kept: T[] = [];
+  for (const p of pins) {
+    const cos = Math.cos((p.lat * Math.PI) / 180);
+    // Meters per dp at this zoom (512 px tiles).
+    const mpp = (40_075_016 * cos) / (512 * 2 ** zoom);
+    const fits = kept.every((k) => {
+      const dx = (Math.abs(p.lon - k.lon) * 111_320 * cos) / mpp;
+      const dy = (Math.abs(p.lat - k.lat) * 110_540) / mpp;
+      return dx > (pinSize(p.name).w + pinSize(k.name).w) / 2 || dy > pinSize(p.name).h;
+    });
+    if (fits) kept.push(p);
+  }
+  return kept;
+}
+
 /** Great-circle distance in meters (haversine). */
 export function distanceMeters(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const rad = Math.PI / 180;

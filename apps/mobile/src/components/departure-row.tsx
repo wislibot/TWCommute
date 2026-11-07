@@ -1,17 +1,18 @@
 import type { Departure } from "@twc/contracts";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { ModeChip, ServiceAlertBadge } from "@/components/badges";
+import { LiveDot, ModeChip } from "@/components/badges";
+import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
-import { Row } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { minutesFromNow } from "@/lib/departures";
 import { formatTime } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 
 /**
- * One departure, Transit-style: the route chip, where it goes, and when it leaves as large minutes
- * (green when live) or, beyond an hour, the clock time. Used on the home screen and stop boards.
+ * One departure: the route chip, where it goes (and any warning), and when it leaves as big
+ * condensed minutes. Live minutes are green with a pulsing "Live"; timetable minutes are grey with
+ * the timetabled clock time. Beyond an hour the clock time replaces the minutes.
  */
 export function DepartureRow({ dep, now, first }: { dep: Departure; now: number; first?: boolean }) {
   const { t } = useTranslation();
@@ -19,47 +20,81 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   const locale = useLocale();
   const live = dep.realtime === "live";
   const minutes = minutesFromNow(dep, now);
-  const when =
-    minutes > 60
-      ? formatTime(dep.estimated ?? dep.scheduled, locale)
-      : minutes === 0 && live
-        ? t("realtime.arriving")
-        : t("common.minutes", { count: minutes });
   // Bus numbers fit the chip; TRA "routes" are end-to-end names (屏東-七堵) that read better as the
   // title next to a plain "Train" chip.
   const longName = dep.mode === "RAIL" || (dep.routeShortName?.length ?? 0) > 6;
   const title = dep.headsign ? t("leg.towards", { headsign: dep.headsign }) : longName ? dep.routeShortName : null;
+  // Bus timetables are too rough for "late"; trains run to the minute.
+  const late =
+    live && dep.mode !== "BUS" && dep.estimated
+      ? Math.round((Date.parse(dep.estimated) - Date.parse(dep.scheduled)) / 60_000)
+      : 0;
+  const color = live ? theme.success : theme.onFill;
+
   return (
-    <Row
-      first={first}
-      leading={
-        <View style={styles.chip}>
-          <ModeChip mode={dep.mode} label={longName ? undefined : dep.routeShortName} large />
-        </View>
-      }
-      title={
-        title ? (
-          <ThemedText numberOfLines={1}>{title}</ThemedText>
+    <View style={[styles.row, !first && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+      <ModeChip mode={dep.mode} label={longName ? undefined : dep.routeShortName} size={40} />
+      <View style={styles.main}>
+        <ThemedText numberOfLines={2} themeColor={title ? "text" : "textSecondary"}>
+          {title ?? t(`leg.${dep.mode}`)}
+        </ThemedText>
+        {late >= 2 && (
+          <ThemedText type="caption" style={[styles.bold, { color: theme.warning }]}>
+            {t("realtime.late", { minutes: late })}
+          </ThemedText>
+        )}
+        {dep.serviceAlert && (
+          <View style={styles.inline}>
+            <Icon name="warning" size={13} color={theme.notice} />
+            <ThemedText type="caption" style={[styles.bold, { color: theme.cautionBody }]}>
+              {t("alert.mayNotRun")}
+            </ThemedText>
+          </View>
+        )}
+      </View>
+      <View style={styles.when}>
+        {live && minutes === 0 ? (
+          <ThemedText type="smallBold" style={{ color }}>
+            {t("realtime.arriving")}
+          </ThemedText>
+        ) : minutes > 60 ? (
+          <ThemedText type="numDuration" style={[styles.clock, { color: theme.text }]}>
+            {formatTime(dep.estimated ?? dep.scheduled, locale)}
+          </ThemedText>
         ) : (
-          <ThemedText themeColor="textSecondary">{t(`leg.${dep.mode}`)}</ThemedText>
-        )
-      }
-      subtitle={dep.serviceAlert ? <ServiceAlertBadge /> : undefined}
-      trailing={
-        <View style={styles.when}>
-          <ThemedText type="headline" style={{ color: live ? theme.success : theme.text }}>
-            {when}
+          <View style={styles.minutes}>
+            <ThemedText type="numDuration" style={[{ color }, !live && styles.quiet]}>
+              {minutes}
+            </ThemedText>
+            <ThemedText type="footnote" style={[styles.bold, { color }]}>
+              {t("common.minUnit")}
+            </ThemedText>
+          </View>
+        )}
+        {live ? (
+          <View style={styles.inline}>
+            <LiveDot />
+            <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
+              {t("realtime.live")}
+            </ThemedText>
+          </View>
+        ) : (
+          <ThemedText type="caption" themeColor="textTertiary">
+            {`${t("realtime.scheduled")} ${formatTime(dep.scheduled, locale)}`}
           </ThemedText>
-          <ThemedText type="caption" themeColor="textSecondary">
-            {live ? `● ${t("realtime.live")}` : t("realtime.scheduled")}
-          </ThemedText>
-        </View>
-      }
-    />
+        )}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { marginRight: 12, minWidth: 56 },
-  when: { alignItems: "flex-end" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 8 },
+  main: { flex: 1, gap: 2 },
+  inline: { flexDirection: "row", alignItems: "center", gap: 5 },
+  bold: { fontWeight: 700 },
+  when: { alignItems: "flex-end", gap: 2, minWidth: 64 },
+  minutes: { flexDirection: "row", alignItems: "baseline", gap: 3 },
+  quiet: { fontWeight: 700 },
+  clock: { fontSize: 26, lineHeight: 30 },
 });

@@ -1,6 +1,6 @@
-# Hand-off: where TWCommute stands (2026-10-23)
+# Hand-off: where TWCommute stands (2026-11-08)
 
-This is the summary of the cloud session that built TWCommute so far, for continuing on a local machine. Start here, then read the docs it points to.
+This is the summary of the sessions that built TWCommute so far, for continuing on another machine (next: a MacBook). Start here, then read the docs it points to.
 
 ## What TWCommute is
 A multilingual (繁體中文 / English / 日本語 / 한국어) transit planner for Taiwan: MRT, TRA, HSR, buses and YouBike. It started from your Gemini "Taiwan Transit App Market Research" doc.
@@ -96,13 +96,15 @@ A pnpm monorepo: Node 22, pnpm 10, turbo, biome, vitest. `pnpm check` runs lint,
   - live stop boards.
 
 ## The Android app
-- **The file:** `TWCommute-1.0.0.apk`, 25 MB, 64-bit, sha256 `80666e91…`, sent in the chat. It is signed with a debug key, which is fine for installing directly.
-- **How it was built:** in the cloud sandbox, with R8 shrinking (no renaming; keep rules in `apps/mobile/app.json`) and compressed native libraries.
-- **Not yet tried on a real phone.**
-- **To rebuild locally:**
-  - With EAS: `cd apps/mobile && npx eas-cli@latest build -p android --profile preview`. This needs a free Expo account, and `eas init` the first time.
-  - Or with the Android SDK, NDK 27.1.12297006 and JDK 17 or 21: `npx expo prebuild -p android`, then `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`.
-- **Sandbox-only workaround:** Maven Central returned 429 there, so a Gradle init script read it from Google's mirror. A normal machine shouldn't need this.
+- **The file:** `TWCommute-1.0.0.apk` (about 27 MB, 64-bit), written to the repository root by a build. It is signed with the machine's Android **debug key**, which is fine for installing directly.
+- **Debug key when you change machines:** copy `~/.android/debug.keystore` (on Windows `C:\Users\<you>\.android\debug.keystore`) to the new machine first. An APK signed with a different key won't install over the one on the phone; you'd have to uninstall it (and lose its settings) first.
+- **R8 shrinking** is on (no renaming; keep rules in `apps/mobile/app.json`), with compressed native libraries.
+- **Tried on a real phone and on the MuMu emulator.**
+- **To build:**
+  - **macOS / Linux** (Android SDK, NDK 27.1.12297006, JDK 17 or 21): `cd apps/mobile && npx expo prebuild -p android`, then `cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a`. The APK is in `android/app/build/outputs/apk/release/`.
+  - **Windows:** `apps/mobile/scripts/build-apk.ps1` (works around the 260-character path limit; its header explains release signing).
+  - **EAS:** `cd apps/mobile && npx eas-cli@latest build -p android --profile preview`. This needs a free Expo account, and `eas init` the first time.
+- **After changing `app.json` plugins** (fonts, permissions), delete `apps/mobile/android/` so prebuild regenerates it.
 
 ## Open items and next steps
 Updated 2026-10-24, after the first local session (Hsinchu running on a home Ubuntu server, app on a phone and the MuMu emulator; details in docs/DATA.md):
@@ -115,6 +117,16 @@ Updated 2026-10-24, after the first local session (Hsinchu running on a home Ubu
 - The map opens where the user was last.
 - Server discovery on the Wi-Fi and an optional access key (`API_TOKEN`).
 - `try-it.sh autostart`.
+- Calm map styles: OpenFreeMap Positron (light) and Dark (dark).
+- **The Claude Design redesign** (2026-10-27, see below), with **pinyin over Chinese** that the user can switch on and off.
+
+**The redesign** implements the "TWCommute redesign" Claude Design canvas (https://claude.ai/code/artifact/226675b4-4d06-45a5-94e8-47d2cdb9b4ab; its Foundations and Components boards are the spec):
+- Tokens in `apps/mobile/src/constants/theme.ts`; the type scale in `components/themed-text.tsx`; countdowns and durations in Archivo Condensed (`assets/fonts/`, embedded by the `expo-font` plugin).
+- Every screen restyled: home sheet (search, 拼 toggle, settings, two shortcut chips, Departures / YouBike), labelled stop pins and YouBike count pins on the map, plan, search, choose on map, route options (hero card with the countdown), route details (timeline), stop board, settings.
+- **Pinyin:** `ThemedText` puts readings over Han characters when on (Settings → Display, or 拼 on the home screen; default on unless the app is in Chinese). `lib/pinyin.ts` reads Traditional text through `lib/t2s.ts` (generated from OpenCC by `scripts/gen-t2s.mjs`) so pinyin-pro gets words right; Taiwan readings are overridden there. `plain` turns it off for a text (the data credit, 日本語).
+- **Checked on MuMu (light and dark, English, pinyin on):** home, YouBike tab and pins, settings, plan, search, route options, route details, stop board. It was past midnight, so no departure rows showed: check the departure rows and live countdowns in the daytime.
+- **Fixed after that check but not yet seen on a device:** the walking dots stretching the route-details timeline; a YouBike-only trip's hero card (it now shows bikes to rent, not a departure countdown); overlapping stop pins (`spreadPins` keeps the ones that fit at the zoom); readings running together; the locate button fading out near the top; the data credit without pinyin. **Rebuild and check these first.**
+- **Not built** (the design has them): in-trip mode and the Live Activity, zhuyin (注音), English names under Chinese stop names (the API sends one name per stop: it would need OTP's `name(language:)` in the queries and a second field in the contracts), the TPASS logo (a text plate stands in), the top-card hand-off motion, loading skeletons.
 
 **Still open:**
 1. **TPASS:** verify 基北北桃, 中彰投苗 and 南高屏 against their official pages (their station ranges, YouBike rules and intercity lists); the Airport MRT (A7–A22 for the Taoyuan passes) is still "may be covered".
@@ -124,16 +136,21 @@ Updated 2026-10-24, after the first local session (Hsinchu running on a home Ubu
 5. **Suspensions** are inferred from live data only; TDX's bus news and TRA alerts could add the operators' own announcements.
 
 ## Repository state
-- **Branch:** `claude/eager-lovelace-70z86n` on https://github.com/wislibot/TWCommute (public), at HEAD `6fecc88` plus this hand-off commit. Everything is pushed, and no pull request is open.
+- **Branch:** `claude/eager-lovelace-70z86n` on https://github.com/wislibot/TWCommute (public); the redesign and this hand-off are the latest commit. Everything is pushed, and no pull request is open.
+- **The server** (Ubuntu, 192.168.0.101) runs the API, OTP and ingest; its `.env` holds the TDX key. Moving the development machine doesn't touch it.
 - **Not in git:**
-  - `.env`, which holds the TDX key: never commit it;
+  - `.env`, which holds the TDX key: never commit it (the server has the only copy);
   - `data/` (downloads, graphs, logs);
-  - `apps/mobile/android/` (generated).
+  - `apps/mobile/android/` (generated);
+  - `design-brief/` (the Claude Design prompt and screenshots of the old design; excluded locally).
 
-## Resume locally
+## Resume on another machine
 ```bash
 git clone --branch claude/eager-lovelace-70z86n https://github.com/wislibot/TWCommute.git   # or: git pull
 cd TWCommute && corepack enable && pnpm install && pnpm check
-cp .env.example .env   # add TDX_CLIENT_ID / TDX_CLIENT_SECRET
 ```
-Suggested first message to a local Claude Code session: "Read docs/HANDOFF.md, then help me with <next item>."
+- Copy the Android debug keystore over before building (see "The Android app").
+- For an emulator on a Mac, use Android Studio's; give it a location with `adb emu geo fix 120.9716 24.8016` (Hsinchu Station: longitude first).
+- A server of your own: `cp .env.example .env` and add `TDX_CLIENT_ID` / `TDX_CLIENT_SECRET`.
+
+Suggested first message to a new Claude Code session: "Read docs/HANDOFF.md, then rebuild the APK and check the redesign fixes on the emulator."

@@ -4,9 +4,20 @@ import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "./api";
+import { useSettings } from "./store";
 
 export function useLocale(): Locale {
   return useTranslation().i18n.language as Locale;
+}
+
+/**
+ * Whether Chinese text carries pinyin. Until the user chooses, it is on for visitors (any language
+ * but Chinese), who need to say a stop's name, and off for people reading the app in Chinese.
+ */
+export function usePinyin(): boolean {
+  const chosen = useSettings((s) => s.pinyin);
+  const locale = useLocale();
+  return chosen ?? locale !== "zh-TW";
 }
 
 export function usePlan(req: PlanRequestInput | null) {
@@ -68,6 +79,16 @@ export function useBikes(bbox: BBox | null) {
     refetchInterval: 60_000,
     placeholderData: keepPreviousData,
   });
+}
+
+/** The time now, refreshed every `ms` so countdowns keep counting between data refreshes. */
+export function useNow(ms = 30_000): number {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
 }
 
 /** Current position if the user allows it; null otherwise (the app works without it). */

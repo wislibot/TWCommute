@@ -15,7 +15,10 @@
     "currentLocation": "Current location",
     "dataCredit": "Data: 交通部運輸資料流通服務平臺 (MOTC TDX)",
     "details": "Details",
-    "chooseOnMap": "Choose on map"
+    "chooseOnMap": "Choose on map",
+    "minUnit": "min",
+    "back": "Back",
+    "hourUnit": "h"
   },
   "plan": {
     "title": "Plan a trip",
@@ -32,7 +35,13 @@
     "trip": "Trip",
     "swap": "Swap start and destination",
     "when": "When",
-    "options": "Options"
+    "options": "Options",
+    "today": "Today",
+    "earlier": "15 min earlier",
+    "later": "15 min later",
+    "stopsCount": "{{count}} / {{max}}",
+    "stopN": "Stop {{n}}",
+    "titleStops": "Plan a day with stops"
   },
   "results": {
     "title": "Routes",
@@ -43,7 +52,13 @@
     "later": "Later departures",
     "earlier": "Earlier departures",
     "details": "Route",
-    "leavesFrom": "Leaves {{time}} from {{place}}"
+    "leavesFrom": "Leaves {{time}} from {{place}}",
+    "untilDeparture": "min until it leaves",
+    "departsAt": "leaves",
+    "total": "Total",
+    "direct": "Direct",
+    "leaveNow": "Leave now",
+    "leaveWithin": "Leave within {{minutes}} min"
   },
   "leg": {
     "WALK": "Walk",
@@ -61,19 +76,25 @@
     "stayAt": "Stay at {{place}} for {{minutes}} min",
     "pickUpBike": "Pick up a bike at {{station}}",
     "returnBike": "Return the bike at {{station}}",
-    "getOffAt": "Get off at {{place}}"
+    "getOffAt": "Get off at {{place}}",
+    "rideFor": "Ride {{minutes}} min",
+    "getOff": "Get off",
+    "arriveAt": "Arrive at {{place}}"
   },
   "realtime": {
     "live": "Live",
     "scheduled": "Scheduled",
     "arrivesIn": "Arrives in {{minutes}} min",
     "arriving": "Arriving",
-    "lastBus": "Last bus"
+    "lastBus": "Last bus",
+    "late": "{{minutes}} min late"
   },
   "alert": {
     "mayNotRun": "May not run",
     "not_operating_today": "The operator says this route isn't running today.",
-    "no_live_service": "No live data from this operator right now. Buses may not be running (for example during a typhoon)."
+    "no_live_service": "No live data from this operator right now. Buses may not be running (for example during a typhoon).",
+    "routeNotOperating": "The operator says {{route}} isn't running today. Timetabled buses still show, but may not come.",
+    "routeNoLive": "{{route}} may not run today: the operator reports no live buses."
   },
   "risk": {
     "low": "Docks look fine",
@@ -96,7 +117,9 @@
     "nearby": "Nearby stations",
     "closed": "Not in service",
     "none": "No stations here",
-    "zoomIn": "Zoom in on the map to see YouBike stations."
+    "zoomIn": "Zoom in on the map to see YouBike stations.",
+    "empty": "No bikes",
+    "toRent": "bikes to rent"
   },
   "tpass": {
     "title": "TPASS",
@@ -108,7 +131,11 @@
   },
   "stop": {
     "departures": "Departures",
-    "noDepartures": "No departures in the next hour"
+    "noDepartures": "No departures in the next hour",
+    "nextHour": "Next hour",
+    "updated": "Updated {{time}}",
+    "code": "Stop {{code}}",
+    "startHere": "Start here"
   },
   "settings": {
     "title": "Settings",
@@ -125,19 +152,42 @@
     "serversFound": "Tap an address to use it:",
     "noServerFound": "No server found. Check that the phone is on the same Wi-Fi as the server, or as the laptop running the SSH tunnel.",
     "about": "About",
-    "dataSource": "Transit data source: 交通部運輸資料流通服務平臺 (Ministry of Transportation and Communications, Transport Data eXchange). Map data © OpenStreetMap contributors."
+    "dataSource": "Transit data source: 交通部運輸資料流通服務平臺 (Ministry of Transportation and Communications, Transport Data eXchange). Map data © OpenStreetMap contributors.",
+    "display": "Display",
+    "pinyin": "Pinyin over Chinese",
+    "pinyinHint": "Shows how to say each Chinese name, above every character. Turn it off if you read Chinese.",
+    "preview": "Preview",
+    "address": "Address",
+    "open": "Open Settings"
   },
   "errors": {
     "network": "Can't reach the TWCommute server. Check your connection and the server address in Settings.",
     "generic": "Something went wrong.",
-    "unauthorized": "The server needs an access key. Enter it in Settings → Server."
+    "unauthorized": "The server needs an access key. Enter it in Settings → Server.",
+    "offlineTitle": "Can't connect",
+    "keyTitle": "The server needs an access key"
   },
   "home": {
     "departures": "Departures",
     "locate": "Show my location",
-    "noStops": "No stops nearby."
+    "noStops": "No stops nearby.",
+    "pinyin": "Pinyin",
+    "planStops": "Plan a day with stops",
+    "bikeTransit": "Bike + transit"
   },
   "pick": {
-    "hint": "Move the map until the pin is on the place."
+    "hint": "Move the map until the pin is on the place.",
+    "chosen": "Chosen spot",
+    "setFrom": "Set as start",
+    "setTo": "Set as destination",
+    "setVia": "Set as stop",
+    "near": "Near {{place}}"
+  },
+  "search": {
+    "hint": "Search in Chinese or English",
+    "stops": "Stops and stations",
+    "noMatch": "Nothing matches “{{q}}”",
+    "tryOther": "Try the English name, or the name on the stop sign.",
+    "clear": "Clear"
   }
 }

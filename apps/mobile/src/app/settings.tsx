@@ -1,16 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { Locale } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
+import Constants from "expo-constants";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, StyleSheet, TextInput } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PrimaryButton, ScreenHeader } from "@/components/form";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Group, Row } from "@/components/ui";
+import { Group, IconTile, Row } from "@/components/ui";
+import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
-import { useLocale } from "@/lib/hooks";
+import { useLocale, usePinyin } from "@/lib/hooks";
 import { useSettings } from "@/lib/store";
 
 /** Language names are shown in their own script so anyone can find theirs. */
@@ -21,6 +25,47 @@ const LANGUAGES: Array<{ value: Locale | null; label: string }> = [
   { value: "ja", label: "日本語" },
   { value: "ko", label: "한국어" },
 ];
+
+/** Pinyin over Chinese text, on or off, with a stop name showing the result. */
+function DisplaySettings() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const pinyin = usePinyin();
+  const setPinyin = useSettings((s) => s.setPinyin);
+  return (
+    <Group header={t("settings.display")} footer={t("settings.pinyinHint")}>
+      <Row
+        first
+        title={t("settings.pinyin")}
+        trailing={
+          <Switch
+            value={pinyin}
+            onValueChange={setPinyin}
+            trackColor={{ true: theme.tint, false: theme.fill }}
+            thumbColor="#FFFFFF"
+            accessibilityLabel={t("settings.pinyin")}
+          />
+        }
+      />
+      <View style={[styles.preview, { borderTopColor: theme.border }]}>
+        <ThemedText type="caption" themeColor="textTertiary" style={styles.semibold}>
+          {t("settings.preview")}
+        </ThemedText>
+        <View style={[styles.previewBox, { backgroundColor: theme.background }]}>
+          <IconTile name="bus" size={30} bg="#0F7F40" fg="#FFFFFF" />
+          <View style={styles.flexShrink}>
+            <ThemedText type="headline" lang="zh" style={styles.previewName}>
+              新竹轉運站
+            </ThemedText>
+            <ThemedText type="footnote" themeColor="textSecondary">
+              Hsinchu Bus Station
+            </ThemedText>
+          </View>
+        </View>
+      </View>
+    </Group>
+  );
+}
 
 /** Where the app's backend runs, e.g. a computer on the same Wi-Fi (docs/TRY_IT.md). */
 function ServerSettings() {
@@ -53,26 +98,38 @@ function ServerSettings() {
     setFound(await findServers().catch(() => []));
   };
 
-  const field = (value: string, onChange: (v: string) => void, placeholder: string, label: string) => (
-    <TextInput
-      value={value}
-      onChangeText={(v) => {
-        onChange(v);
-        setStatus(null);
-      }}
-      onSubmitEditing={() => save()}
-      placeholder={placeholder}
-      placeholderTextColor={theme.textSecondary}
-      autoCapitalize="none"
-      autoCorrect={false}
-      keyboardType="url"
-      returnKeyType="done"
-      accessibilityLabel={label}
-      style={[styles.input, { color: theme.text }]}
-    />
+  const field = (
+    label: string,
+    value: string,
+    onChange: (v: string) => void,
+    placeholder: string,
+    secret?: boolean,
+  ) => (
+    <View style={styles.field}>
+      <ThemedText type="footnote" themeColor="textSecondary" style={styles.semibold}>
+        {label}
+      </ThemedText>
+      <TextInput
+        value={value}
+        onChangeText={(v) => {
+          onChange(v);
+          setStatus(null);
+        }}
+        onSubmitEditing={() => save()}
+        placeholder={placeholder}
+        placeholderTextColor={theme.textTertiary}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType={secret ? "default" : "url"}
+        secureTextEntry={secret}
+        returnKeyType="done"
+        accessibilityLabel={label}
+        style={[styles.input, { color: theme.text, backgroundColor: theme.fill }]}
+      />
+    </View>
   );
 
-  const footer =
+  const message =
     status === "invalid"
       ? t("settings.serverInvalid")
       : status === "saved"
@@ -80,54 +137,72 @@ function ServerSettings() {
         : t("settings.serverHint");
 
   return (
-    <>
-      <Group header={t("settings.server")} footer={footer}>
-        <Row first title={field(text, setText, "http://192.168.1.20:3000", t("settings.server"))} />
-        <Row title={field(key, setKey, t("settings.accessKey"), t("settings.accessKey"))} />
-        <Row title={t("settings.serverSave")} titleColor={theme.tint} onPress={() => save()} />
-      </Group>
-      <Group
-        footer={
-          found?.length === 0 ? t("settings.noServerFound") : found === undefined ? t("settings.searching") : undefined
-        }
-      >
-        <Row
-          first
-          icon="wifi"
-          title={t("settings.findServer")}
-          titleColor={theme.tint}
-          onPress={found === undefined ? undefined : find}
-          trailing={found === undefined ? <ActivityIndicator color={theme.textSecondary} /> : undefined}
+    <Group header={t("settings.server")}>
+      <View style={styles.server}>
+        {field(t("settings.address"), text, setText, "http://192.168.1.20:3000")}
+        {field(t("settings.accessKey"), key, setKey, "••••••••", true)}
+        <ThemedText
+          type="footnote"
+          accessibilityLiveRegion="polite"
+          style={{ color: status === "invalid" ? theme.danger : theme.textSecondary }}
+        >
+          {message}
+        </ThemedText>
+        <PrimaryButton kind="secondary" title={t("settings.serverSave")} onPress={() => save()} />
+        <PrimaryButton
+          kind="tint"
+          icon={found === undefined ? undefined : "wifi"}
+          title={found === undefined ? t("settings.searching") : t("settings.findServer")}
+          disabled={found === undefined}
+          onPress={find}
         />
-        {found?.map((url) => (
-          <Row key={url} title={url} subtitle={t("settings.serversFound")} chevron onPress={() => save(url)} />
-        ))}
-      </Group>
-    </>
+        {found === undefined && <ActivityIndicator color={theme.textSecondary} />}
+        {found?.length === 0 && (
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t("settings.noServerFound")}
+          </ThemedText>
+        )}
+        {found && found.length > 0 && (
+          <ThemedText type="footnote" themeColor="textSecondary">
+            {t("settings.serversFound")}
+          </ThemedText>
+        )}
+      </View>
+      {found?.map((url) => (
+        <Row key={url} title={url} chevron onPress={() => save(url)} />
+      ))}
+    </Group>
   );
 }
 
-/** Settings as iOS inset grouped lists. */
+/** Settings: language, display (pinyin), TPASS pass, server, about. */
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
+  const insets = useSafeAreaInsets();
   const settings = useSettings();
-  const nameKey = locale === "zh-TW" ? "zh" : locale;
 
   return (
     <ThemedView style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
+      <ScreenHeader title={t("settings.title")} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
         <Group header={t("settings.language")}>
           {LANGUAGES.map((l, i) => (
             <Row
               key={l.label}
               first={i === 0}
-              title={l.label}
+              title={
+                <ThemedText type={settings.locale === l.value ? "smallBold" : "default"} plain={l.value === "ja"}>
+                  {l.label}
+                </ThemedText>
+              }
               checked={settings.locale === l.value}
               onPress={() => settings.setLocale(l.value)}
             />
           ))}
         </Group>
+
+        <DisplaySettings />
 
         <Group header={t("settings.tpassPass")}>
           <Row
@@ -136,21 +211,38 @@ export default function SettingsScreen() {
             checked={settings.tpassId === null}
             onPress={() => settings.setTpassId(null)}
           />
-          {TPASS_PASSES.map((p) => (
-            <Row
-              key={p.id}
-              title={p.name[nameKey]}
-              subtitle={`NT$${p.priceTwd}${p.residentPriceTwd ? ` / NT$${p.residentPriceTwd}` : ""}`}
-              checked={settings.tpassId === p.id}
-              onPress={() => settings.setTpassId(p.id)}
-            />
-          ))}
+          {TPASS_PASSES.map((p) => {
+            const checked = settings.tpassId === p.id;
+            return (
+              <Row
+                key={p.id}
+                title={
+                  <ThemedText type={checked ? "smallBold" : "default"} lang="zh">
+                    {p.name.zh}
+                  </ThemedText>
+                }
+                subtitle={locale === "zh-TW" ? p.name.en : p.name[locale]}
+                trailing={
+                  <ThemedText type="small" themeColor={checked ? "text" : "onFill"} style={styles.price}>
+                    {`NT$${p.priceTwd}${p.residentPriceTwd ? ` / ${p.residentPriceTwd}` : ""}`}
+                  </ThemedText>
+                }
+                checked={checked}
+                onPress={() => settings.setTpassId(p.id)}
+              />
+            );
+          })}
         </Group>
 
         <ServerSettings />
 
         <Group header={t("settings.about")}>
-          <Row first title={<ThemedText type="footnote">{t("settings.dataSource")}</ThemedText>} />
+          <View style={styles.about}>
+            <ThemedText type="small">{t("settings.dataSource")}</ThemedText>
+            <ThemedText type="caption" themeColor="textSecondary">
+              {`TWCommute ${Constants.expoConfig?.version ?? ""}`}
+            </ThemedText>
+          </View>
         </Group>
       </ScrollView>
     </ThemedView>
@@ -159,6 +251,15 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: 16, gap: 28, paddingBottom: 48 },
-  input: { fontSize: 17, paddingVertical: 0, paddingHorizontal: 0, minHeight: 22 },
+  flexShrink: { flexShrink: 1 },
+  semibold: { fontWeight: 600 },
+  content: { padding: 16, paddingTop: 8, gap: 24 },
+  preview: { gap: 6, paddingTop: 12, paddingBottom: 16, borderTopWidth: StyleSheet.hairlineWidth },
+  previewBox: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: Radii.input },
+  previewName: { fontSize: 18, lineHeight: 23 },
+  server: { gap: 12, paddingVertical: 14 },
+  field: { gap: 6 },
+  input: { height: 48, borderRadius: 12, paddingHorizontal: 14, fontSize: 16, paddingVertical: 0 },
+  price: { fontWeight: 600, fontVariant: ["tabular-nums"] },
+  about: { gap: 8, paddingVertical: 14 },
 });

@@ -29,6 +29,15 @@ if (-not (Test-Path "$mobile\android")) {
   Write-Host "== Generating the Android project (expo prebuild)"
   Push-Location $mobile
   try { npx expo prebuild -p android --no-install; if ($LASTEXITCODE) { throw "expo prebuild failed" } } finally { Pop-Location }
+  # Node resolves packages through the mapped drive back to their real path, so on the mapped drive the
+  # libraries' codegen sees two roots and fails. Run it once from the real path; later builds reuse it.
+  Write-Host "== Generating native code from the libraries' specs"
+  Push-Location "$mobile\android"
+  try {
+    $env:ANDROID_HOME = $sdk
+    .\gradlew.bat generateCodegenArtifactsFromSchema --console=plain
+    if ($LASTEXITCODE) { throw "Codegen failed" }
+  } finally { Pop-Location }
 }
 
 $used = (Get-PSDrive -PSProvider FileSystem).Name

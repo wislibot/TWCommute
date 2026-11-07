@@ -1,25 +1,37 @@
 import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
+import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 /**
- * A sheet over the map, as in Apple Maps: drag its header (grabber, search, tabs) between a low, a
- * middle and a high stop; the body below it scrolls. Stops are fractions of the screen height.
+ * A sheet over the map: drag its header (grabber, search, tabs) between peek, half and full
+ * (motion.sheet: a velocity-aware spring); the body below it scrolls. `accessory` floats just above
+ * the sheet's top edge and rides with it, like the locate button.
  */
 export function BottomSheet({
   header,
   children,
-  stops = [0.3, 0.52, 0.9],
+  accessory,
+  stops = [0.18, 0.52, 0.92],
   initial = 1,
 }: {
   header: ReactNode;
   children: ReactNode;
+  accessory?: ReactNode;
   stops?: number[];
   initial?: number;
 }) {
   const theme = useTheme();
+  const reduced = useReducedMotion();
   const { height: screen } = useWindowDimensions();
   const heights = stops.map((s) => Math.round(s * screen));
   const lowest = heights[0] ?? 0;
@@ -27,7 +39,9 @@ export function BottomSheet({
   const height = useSharedValue(heights[initial] ?? lowest);
   const start = useSharedValue(0);
 
+  // Vertical drags only, so taps and sideways swipes reach the buttons in the header.
   const drag = Gesture.Pan()
+    .activeOffsetY([-10, 10])
     .onBegin(() => {
       start.value = height.value;
     })
@@ -39,21 +53,46 @@ export function BottomSheet({
       const projected = height.value - e.velocityY * 0.2;
       let best = heights[0] ?? lowest;
       for (const h of heights) if (Math.abs(h - projected) < Math.abs(best - projected)) best = h;
-      height.value = withSpring(best, { damping: 40, stiffness: 320, overshootClamping: true });
+      height.value = withSpring(best, {
+        damping: 26,
+        stiffness: 260,
+        mass: 1,
+        velocity: -e.velocityY,
+        overshootClamping: reduced,
+      });
     });
 
   const animated = useAnimatedStyle(() => ({ height: height.value }));
+  // A sibling, not a child: Android only delivers touches inside a parent's bounds.
+  // It fades out as the sheet nears the top, where it would sit on the status bar.
+  const above = useAnimatedStyle(() => ({
+    bottom: height.value,
+    opacity: interpolate(height.value, [highest - 120, highest - 40], [1, 0], Extrapolation.CLAMP),
+  }));
 
   return (
-    <Animated.View style={[styles.sheet, { backgroundColor: theme.surface }, animated]}>
-      <GestureDetector gesture={drag}>
-        <View style={styles.header}>
-          <View style={[styles.grabber, { backgroundColor: theme.textTertiary }]} />
-          {header}
-        </View>
-      </GestureDetector>
-      <View style={styles.body}>{children}</View>
-    </Animated.View>
+    <>
+      {accessory && (
+        <Animated.View style={[styles.accessory, above]} pointerEvents="box-none">
+          {accessory}
+        </Animated.View>
+      )}
+      <Animated.View
+        style={[
+          styles.sheet,
+          { backgroundColor: theme.sheet, borderColor: theme.cardEdge, shadowColor: theme.shadow },
+          animated,
+        ]}
+      >
+        <GestureDetector gesture={drag}>
+          <View style={styles.header}>
+            <View style={[styles.grabber, { backgroundColor: theme.textTertiary }]} />
+            {header}
+          </View>
+        </GestureDetector>
+        <View style={styles.body}>{children}</View>
+      </Animated.View>
+    </>
   );
 }
 
@@ -63,16 +102,16 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopLeftRadius: 14,
-    borderTopRightRadius: 14,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 32,
+    shadowOffset: { width: 0, height: -10 },
     elevation: 16,
+    borderTopLeftRadius: Radii.sheet,
+    borderTopRightRadius: Radii.sheet,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  header: { paddingHorizontal: 16, paddingBottom: 10, gap: 10 },
-  grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, marginTop: 6, marginBottom: 2 },
+  accessory: { position: "absolute", right: 16, left: 16, paddingBottom: 14, alignItems: "flex-end" },
+  header: { paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
+  grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, marginTop: 8, opacity: 0.35 },
   body: { flex: 1 },
 });

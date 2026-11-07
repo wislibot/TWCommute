@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { bikeLevel, bikesOutOfService, boundsOf, decodeLine, distanceMeters } from "./geo";
+import { bikeLevel, bikesOutOfService, boundsOf, decodeLine, distanceMeters, spreadPins } from "./geo";
 import { legColor, textOn } from "./modes";
+
+describe("spreadPins", () => {
+  const a = { name: "新竹", lat: 24.8016, lon: 120.9716 };
+  const b = { name: "新竹站", lat: 24.8019, lon: 120.9718 };
+  const far = { name: "新竹轉運站", lat: 24.8016, lon: 120.9816 };
+  it("keeps the nearest of pins that would overlap, and pins far apart", () => {
+    expect(spreadPins([a, b, far], 15)).toEqual([a, far]);
+  });
+  it("lets close pins through once zoomed in enough", () => {
+    expect(spreadPins([a, b], 19)).toEqual([a, b]);
+  });
+});
 
 describe("geo", () => {
   it("decodes polylines to [lon, lat]", () => {
@@ -40,7 +52,8 @@ describe("geo", () => {
 describe("modes", () => {
   it("prefers valid route colors and picks readable text", () => {
     expect(legColor("SUBWAY", "#E3002C")).toBe("#E3002C");
-    expect(legColor("BUS", "bad")).toBe("#16A34A");
+    expect(legColor("BUS", "bad")).toBe("#0F7F40");
+    expect(legColor("RAIL", undefined, true)).toBe("#31458F");
     expect(textOn("#FFFF00")).toBe("#000000");
     expect(textOn("#0070BD")).toBe("#FFFFFF");
   });

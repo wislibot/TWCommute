@@ -3,6 +3,9 @@ import type { Departure, StopSummary } from "@twc/contracts";
 /** Nearby stops sharing a name (a bus stop's two directions, a station's platforms), as one place. */
 export interface StopGroup {
   name: string;
+  /** The nearest stop's position, where the place's pin goes. */
+  lat: number;
+  lon: number;
   distanceMeters?: number;
   ids: string[];
   modes: StopSummary["modes"];
@@ -22,7 +25,14 @@ export function groupStopsByName(stops: readonly StopSummary[], maxIds: number):
       group.ids.push(s.id);
       for (const m of s.modes) if (!group.modes.includes(m)) group.modes.push(m);
     } else {
-      groups.push({ name: s.name, distanceMeters: s.distanceMeters, ids: [s.id], modes: [...s.modes] });
+      groups.push({
+        name: s.name,
+        lat: s.lat,
+        lon: s.lon,
+        distanceMeters: s.distanceMeters,
+        ids: [s.id],
+        modes: [...s.modes],
+      });
     }
     ids++;
   }

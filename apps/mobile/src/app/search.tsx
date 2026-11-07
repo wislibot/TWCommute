@@ -2,117 +2,174 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { ModeChip } from "@/components/badges";
-import { Icon } from "@/components/icon";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PrimaryButton } from "@/components/form";
+import { Icon, MODE_ICONS } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Group, Row } from "@/components/ui";
+import { Group, IconTile, Row } from "@/components/ui";
+import { Radii } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { errorText } from "@/lib/api";
 import { useLocale, useSearch } from "@/lib/hooks";
+import { legColor } from "@/lib/modes";
 import { type PlaceTarget, useDraft } from "@/lib/store";
 
-/** Place search: an iOS search field, shortcuts (current location, the map), then matching stops. */
+/** Place search: the field, shortcuts (current location, the map), then matching stops and stations. */
 export default function SearchScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const dark = useColorScheme() === "dark";
+  const insets = useSafeAreaInsets();
   const locale = useLocale();
   const { target = "to" } = useLocalSearchParams<{ target?: PlaceTarget }>();
   const setPlace = useDraft((s) => s.setPlace);
   const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(true);
   const results = useSearch(q, locale);
   const items = results.data?.results ?? [];
+  const searched = q.trim().length >= 2 && results.isSuccess && !results.isPlaceholderData;
+  const openMap = () => router.push({ pathname: "/pick", params: { target } });
 
   return (
     <ThemedView style={styles.flex}>
-      <View style={styles.header}>
-        <View style={[styles.field, { backgroundColor: theme.fill }]}>
-          <Icon name="search" size={18} color={theme.textSecondary} />
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <View
+          style={[styles.field, { backgroundColor: theme.surface, borderColor: focused ? theme.tint : theme.border }]}
+        >
+          <Icon name="search" size={20} color={theme.textSecondary} />
           <TextInput
             autoFocus
             value={q}
             onChangeText={setQ}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder={t("plan.toPlaceholder")}
-            placeholderTextColor={theme.textSecondary}
+            placeholderTextColor={theme.textTertiary}
             style={[styles.input, { color: theme.text }]}
             returnKeyType="search"
-            clearButtonMode="while-editing"
             accessibilityLabel={t("common.search")}
           />
           {q.length > 0 && (
             <Pressable
               onPress={() => setQ("")}
               accessibilityRole="button"
-              accessibilityLabel={t("common.cancel")}
-              hitSlop={8}
+              accessibilityLabel={t("search.clear")}
+              hitSlop={6}
+              style={[styles.clear, { backgroundColor: theme.border }]}
             >
-              <Icon name="close" size={18} color={theme.textTertiary} />
+              <Icon name="x" size={16} color={theme.textSecondary} />
             </Pressable>
           )}
         </View>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" hitSlop={8} style={styles.cancel}>
+          <ThemedText type="smallBold" style={{ color: theme.tint }}>
+            {t("common.cancel")}
+          </ThemedText>
+        </Pressable>
       </View>
       <FlatList
         data={items}
         keyExtractor={(r) => r.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         ListHeaderComponent={
-          <Group style={styles.shortcuts}>
-            {target === "from" && (
+          <View style={styles.top}>
+            <ThemedText type="footnote" themeColor="textSecondary" style={styles.hint}>
+              {t("search.hint")}
+            </ThemedText>
+            <Group>
+              {target === "from" && (
+                <Row
+                  first
+                  icon="locate"
+                  iconBg={theme.brandTint}
+                  iconColor={theme.tint}
+                  title={<ThemedText type="smallBold">{t("common.currentLocation")}</ThemedText>}
+                  onPress={() => {
+                    setPlace("from", null);
+                    router.back();
+                  }}
+                />
+              )}
               <Row
-                first
-                icon="locate"
-                title={t("common.currentLocation")}
-                titleColor={theme.tint}
-                onPress={() => {
-                  setPlace("from", null);
-                  router.back();
-                }}
+                first={target !== "from"}
+                icon="map"
+                title={<ThemedText type="smallBold">{t("common.chooseOnMap")}</ThemedText>}
+                chevron
+                onPress={openMap}
               />
+            </Group>
+            {items.length > 0 && (
+              <ThemedText type="label" themeColor="textTertiary" style={styles.section}>
+                {t("search.stops")}
+              </ThemedText>
             )}
-            <Row
-              first={target !== "from"}
-              icon="map"
-              title={t("common.chooseOnMap")}
-              titleColor={theme.tint}
-              chevron
-              onPress={() => router.push({ pathname: "/pick", params: { target } })}
-            />
-          </Group>
+          </View>
         }
         ListEmptyComponent={
           results.isError ? (
-            <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.message}>
               {t(errorText(results.error))}
             </ThemedText>
+          ) : searched ? (
+            <View style={styles.empty}>
+              <View style={[styles.emptyTile, { backgroundColor: theme.brandTint }]}>
+                <Icon name="search" size={30} color={theme.tint} />
+              </View>
+              <ThemedText type="title3" style={styles.center}>
+                {t("search.noMatch", { q: q.trim() })}
+              </ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+                {t("search.tryOther")}
+              </ThemedText>
+              <View style={styles.stretch}>
+                <PrimaryButton kind="tint" icon="map" title={t("common.chooseOnMap")} onPress={openMap} />
+              </View>
+            </View>
           ) : null
         }
-        renderItem={({ item, index }) => (
-          <View
-            style={[
-              styles.result,
-              { backgroundColor: theme.surface },
-              index === 0 && styles.resultFirst,
-              index === items.length - 1 && styles.resultLast,
-            ]}
-          >
-            <Row
-              first={index === 0}
-              leading={
-                item.modes[0] ? (
-                  <View style={styles.chip}>
-                    <ModeChip mode={item.modes[0]} />
-                  </View>
-                ) : undefined
-              }
-              title={item.name}
-              onPress={() => {
-                setPlace(target, { lat: item.lat, lon: item.lon, label: item.name, stopId: item.id });
-                router.back();
-              }}
-            />
-          </View>
-        )}
+        renderItem={({ item, index }) => {
+          const mode = item.modes[0];
+          return (
+            <View
+              style={[
+                styles.result,
+                { backgroundColor: theme.surface },
+                index === 0 && styles.resultFirst,
+                index === items.length - 1 && styles.resultLast,
+              ]}
+            >
+              <Row
+                first={index === 0}
+                leading={
+                  mode ? (
+                    <IconTile name={MODE_ICONS[mode]} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />
+                  ) : (
+                    <IconTile name="pin" />
+                  )
+                }
+                title={
+                  <ThemedText type="headline" lang="zh" style={styles.semibold} numberOfLines={2}>
+                    {item.name}
+                  </ThemedText>
+                }
+                trailing={
+                  mode ? (
+                    <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
+                      {t(`leg.${mode}`)}
+                    </ThemedText>
+                  ) : undefined
+                }
+                onPress={() => {
+                  setPlace(target, { lat: item.lat, lon: item.lon, label: item.name, stopId: item.id });
+                  router.back();
+                }}
+              />
+            </View>
+          );
+        }}
       />
     </ThemedView>
   );
@@ -120,14 +177,32 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
-  field: { flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, paddingHorizontal: 10, height: 40 },
-  input: { flex: 1, fontSize: 17, paddingVertical: 0, paddingHorizontal: 0 },
-  list: { paddingHorizontal: 16, paddingBottom: 32 },
-  shortcuts: { marginBottom: 20, marginTop: 8 },
-  result: { overflow: "hidden" },
-  resultFirst: { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
-  resultLast: { borderBottomLeftRadius: 12, borderBottomRightRadius: 12 },
-  chip: { marginRight: 12 },
-  empty: { padding: 16 },
+  center: { textAlign: "center" },
+  semibold: { fontWeight: 600 },
+  stretch: { alignSelf: "stretch" },
+  header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
+  field: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    height: 52,
+    borderRadius: Radii.button,
+    borderWidth: 2,
+    paddingLeft: 14,
+    paddingRight: 8,
+  },
+  input: { flex: 1, fontSize: 17, fontWeight: 500, paddingVertical: 0, paddingHorizontal: 0 },
+  clear: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  cancel: { minHeight: 44, justifyContent: "center" },
+  list: { paddingHorizontal: 16 },
+  top: { gap: 14, paddingTop: 4, paddingBottom: 8 },
+  hint: { paddingLeft: 4 },
+  section: { paddingLeft: 4, paddingTop: 6 },
+  result: { paddingHorizontal: 16, overflow: "hidden" },
+  resultFirst: { borderTopLeftRadius: Radii.card, borderTopRightRadius: Radii.card },
+  resultLast: { borderBottomLeftRadius: Radii.card, borderBottomRightRadius: Radii.card },
+  message: { padding: 16 },
+  empty: { alignItems: "center", gap: 12, paddingTop: 36, paddingHorizontal: 12 },
+  emptyTile: { width: 72, height: 72, borderRadius: 24, alignItems: "center", justifyContent: "center" },
 });

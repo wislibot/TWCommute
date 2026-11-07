@@ -36,6 +36,25 @@
         }
       ],
       "@maplibre/maplibre-react-native",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Archivo Condensed",
+                "fontDefinitions": [
+                  { "path": "./assets/fonts/ArchivoCondensed-Bold.ttf", "weight": 700 },
+                  { "path": "./assets/fonts/ArchivoCondensed-ExtraBold.ttf", "weight": 800 }
+                ]
+              }
+            ]
+          },
+          "ios": {
+            "fonts": ["./assets/fonts/ArchivoCondensed-Bold.ttf", "./assets/fonts/ArchivoCondensed-ExtraBold.ttf"]
+          }
+        }
+      ],
       "expo-localization",
       [
         "expo-location",

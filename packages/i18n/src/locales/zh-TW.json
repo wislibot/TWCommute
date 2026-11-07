@@ -15,7 +15,10 @@
     "currentLocation": "目前位置",
     "dataCredit": "資料來源：交通部運輸資料流通服務平臺",
     "details": "詳情",
-    "chooseOnMap": "在地圖上選擇"
+    "chooseOnMap": "在地圖上選擇",
+    "minUnit": "分",
+    "back": "返回",
+    "hourUnit": "小時"
   },
   "plan": {
     "title": "規劃行程",
@@ -32,7 +35,13 @@
     "trip": "行程",
     "swap": "交換起點與終點",
     "when": "時間",
-    "options": "選項"
+    "options": "選項",
+    "today": "今天",
+    "earlier": "提早 15 分鐘",
+    "later": "延後 15 分鐘",
+    "stopsCount": "{{count}} / {{max}}",
+    "stopN": "停留點 {{n}}",
+    "titleStops": "多站行程"
   },
   "results": {
     "title": "路線",
@@ -43,7 +52,13 @@
     "later": "較晚班次",
     "earlier": "較早班次",
     "details": "路線",
-    "leavesFrom": "{{time}} 從{{place}}出發"
+    "leavesFrom": "{{time}} 從{{place}}出發",
+    "untilDeparture": "分後發車",
+    "departsAt": "發車",
+    "total": "全程",
+    "direct": "直達",
+    "leaveNow": "現在出發",
+    "leaveWithin": "{{minutes}} 分內出發"
   },
   "leg": {
     "WALK": "步行",
@@ -61,19 +76,25 @@
     "stayAt": "在{{place}}停留 {{minutes}} 分鐘",
     "pickUpBike": "在{{station}}借車",
     "returnBike": "在{{station}}還車",
-    "getOffAt": "在{{place}}下車"
+    "getOffAt": "在{{place}}下車",
+    "rideFor": "搭乘 {{minutes}} 分",
+    "getOff": "下車",
+    "arriveAt": "抵達 {{place}}"
   },
   "realtime": {
     "live": "即時",
     "scheduled": "表定",
     "arrivesIn": "{{minutes}} 分鐘後到站",
     "arriving": "即將進站",
-    "lastBus": "末班車"
+    "lastBus": "末班車",
+    "late": "延誤 {{minutes}} 分"
   },
   "alert": {
     "mayNotRun": "可能停駛",
     "not_operating_today": "業者表示此路線今日未營運。",
-    "no_live_service": "此業者目前沒有任何即時資料，公車可能停駛（例如颱風期間）。"
+    "no_live_service": "此業者目前沒有任何即時資料，公車可能停駛（例如颱風期間）。",
+    "routeNotOperating": "業者公告：{{route}} 今日停駛。表定班次仍會顯示，但可能不會發車。",
+    "routeNoLive": "業者表示 {{route}} 今日可能停駛（目前沒有即時車輛）。"
   },
   "risk": {
     "low": "車位充足",
@@ -96,7 +117,9 @@
     "nearby": "附近站點",
     "closed": "暫停服務",
     "none": "這裡沒有站點",
-    "zoomIn": "放大地圖即可看到 YouBike 站點。"
+    "zoomIn": "放大地圖即可看到 YouBike 站點。",
+    "empty": "無車",
+    "toRent": "輛可借"
   },
   "tpass": {
     "title": "TPASS",
@@ -108,7 +131,11 @@
   },
   "stop": {
     "departures": "即將發車",
-    "noDepartures": "未來一小時內沒有班次"
+    "noDepartures": "未來一小時內沒有班次",
+    "nextHour": "未來一小時",
+    "updated": "{{time}} 更新",
+    "code": "站碼 {{code}}",
+    "startHere": "從這裡出發"
   },
   "settings": {
     "title": "設定",
@@ -125,19 +152,42 @@
     "serversFound": "點選位址即可使用：",
     "noServerFound": "找不到伺服器。請確認手機與伺服器（或執行 SSH 通道的筆電）連到同一個 Wi-Fi。",
     "about": "關於",
-    "dataSource": "交通資料來源：交通部運輸資料流通服務平臺（TDX）。地圖資料 © OpenStreetMap 貢獻者。"
+    "dataSource": "交通資料來源：交通部運輸資料流通服務平臺（TDX）。地圖資料 © OpenStreetMap 貢獻者。",
+    "display": "顯示",
+    "pinyin": "中文標示拼音",
+    "pinyinHint": "在每個中文字上方標示拼音，方便念出站名。看得懂中文就可以關閉。",
+    "preview": "預覽",
+    "address": "位址",
+    "open": "前往設定"
   },
   "errors": {
     "network": "無法連線至 TWCommute 伺服器，請檢查網路連線及設定中的伺服器位址。",
     "generic": "發生錯誤。",
-    "unauthorized": "伺服器需要存取金鑰。請到「設定 → 伺服器」輸入。"
+    "unauthorized": "伺服器需要存取金鑰。請到「設定 → 伺服器」輸入。",
+    "offlineTitle": "無法連線",
+    "keyTitle": "伺服器需要存取金鑰"
   },
   "home": {
     "departures": "附近發車",
     "locate": "顯示我的位置",
-    "noStops": "附近沒有站牌。"
+    "noStops": "附近沒有站牌。",
+    "pinyin": "拼音",
+    "planStops": "安排多站行程",
+    "bikeTransit": "搭配 YouBike"
   },
   "pick": {
-    "hint": "移動地圖，讓圖釘對準地點。"
+    "hint": "移動地圖，讓圖釘對準地點。",
+    "chosen": "選擇的地點",
+    "setFrom": "設為起點",
+    "setTo": "設為目的地",
+    "setVia": "設為停留點",
+    "near": "{{place}}附近"
+  },
+  "search": {
+    "hint": "可用中文或英文搜尋",
+    "stops": "站點",
+    "noMatch": "找不到「{{q}}」",
+    "tryOther": "試試英文名稱，或站牌上的名稱。",
+    "clear": "清除"
   }
 }

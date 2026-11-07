@@ -15,7 +15,10 @@
     "currentLocation": "현재 위치",
     "dataCredit": "데이터 출처: 交通部運輸資料流通服務平臺",
     "details": "자세히",
-    "chooseOnMap": "지도에서 선택"
+    "chooseOnMap": "지도에서 선택",
+    "minUnit": "분",
+    "back": "뒤로",
+    "hourUnit": "시간"
   },
   "plan": {
     "title": "경로 찾기",
@@ -32,7 +35,13 @@
     "trip": "경로",
     "swap": "출발지와 도착지 바꾸기",
     "when": "시간",
-    "options": "옵션"
+    "options": "옵션",
+    "today": "오늘",
+    "earlier": "15분 앞당기기",
+    "later": "15분 늦추기",
+    "stopsCount": "{{count}} / {{max}}",
+    "stopN": "경유지 {{n}}",
+    "titleStops": "여러 곳 들르는 일정"
   },
   "results": {
     "title": "경로",
@@ -43,7 +52,13 @@
     "later": "다음 출발",
     "earlier": "이전 출발",
     "details": "경로 상세",
-    "leavesFrom": "{{time}} {{place}}에서 출발"
+    "leavesFrom": "{{time}} {{place}}에서 출발",
+    "untilDeparture": "분 후 출발",
+    "departsAt": "출발",
+    "total": "총 소요",
+    "direct": "직행",
+    "leaveNow": "지금 출발",
+    "leaveWithin": "{{minutes}}분 안에 출발"
   },
   "leg": {
     "WALK": "도보",
@@ -61,19 +76,25 @@
     "stayAt": "{{place}}에서 {{minutes}}분 머무르기",
     "pickUpBike": "{{station}}에서 자전거 대여",
     "returnBike": "{{station}}에 자전거 반납",
-    "getOffAt": "{{place}}에서 하차"
+    "getOffAt": "{{place}}에서 하차",
+    "rideFor": "{{minutes}}분 탑승",
+    "getOff": "하차",
+    "arriveAt": "{{place}} 도착"
   },
   "realtime": {
     "live": "실시간",
     "scheduled": "시간표",
     "arrivesIn": "{{minutes}}분 후 도착",
     "arriving": "곧 도착",
-    "lastBus": "막차"
+    "lastBus": "막차",
+    "late": "{{minutes}}분 지연"
   },
   "alert": {
     "mayNotRun": "운행 중단 가능",
     "not_operating_today": "운영사에 따르면 이 노선은 오늘 운행하지 않습니다.",
-    "no_live_service": "현재 이 운영사의 실시간 정보가 없습니다. 버스가 운행하지 않을 수 있습니다(예: 태풍 시)."
+    "no_live_service": "현재 이 운영사의 실시간 정보가 없습니다. 버스가 운행하지 않을 수 있습니다(예: 태풍 시).",
+    "routeNotOperating": "운영사에 따르면 {{route}}번은 오늘 운행하지 않아요. 시간표상 버스는 표시되지만 오지 않을 수 있어요.",
+    "routeNoLive": "{{route}}번은 오늘 운행하지 않을 수 있어요(실시간 차량 없음)."
   },
   "risk": {
     "low": "여유 있음",
@@ -96,7 +117,9 @@
     "nearby": "근처 대여소",
     "closed": "운영 안 함",
     "none": "여기에는 대여소가 없어요",
-    "zoomIn": "지도를 확대하면 YouBike 대여소가 보여요."
+    "zoomIn": "지도를 확대하면 YouBike 대여소가 보여요.",
+    "empty": "자전거 없음",
+    "toRent": "대 대여 가능"
   },
   "tpass": {
     "title": "TPASS",
@@ -108,7 +131,11 @@
   },
   "stop": {
     "departures": "출발 안내",
-    "noDepartures": "1시간 내 출발 편이 없어요"
+    "noDepartures": "1시간 내 출발 편이 없어요",
+    "nextHour": "앞으로 1시간",
+    "updated": "{{time}} 업데이트",
+    "code": "정류장 번호 {{code}}",
+    "startHere": "여기서 출발"
   },
   "settings": {
     "title": "설정",
@@ -125,19 +152,42 @@
     "serversFound": "주소를 눌러 사용하세요:",
     "noServerFound": "서버를 찾지 못했어요. 휴대폰이 서버(또는 SSH 터널을 실행 중인 노트북)와 같은 Wi-Fi에 연결되어 있는지 확인하세요.",
     "about": "정보",
-    "dataSource": "교통 데이터 출처: 交通部運輸資料流通服務平臺 (교통부 TDX). 지도 데이터 © OpenStreetMap contributors."
+    "dataSource": "교통 데이터 출처: 交通部運輸資料流通服務平臺 (교통부 TDX). 지도 데이터 © OpenStreetMap contributors.",
+    "display": "표시",
+    "pinyin": "중국어에 병음 표시",
+    "pinyinHint": "중국어 글자 위에 읽는 법(병음)을 표시해요. 중국어를 읽을 수 있다면 끄셔도 돼요.",
+    "preview": "미리보기",
+    "address": "주소",
+    "open": "설정 열기"
   },
   "errors": {
     "network": "TWCommute 서버에 연결할 수 없어요. 네트워크와 설정의 서버 주소를 확인해 주세요.",
     "generic": "문제가 발생했어요.",
-    "unauthorized": "서버에 액세스 키가 필요해요. 설정 → 서버에서 입력하세요."
+    "unauthorized": "서버에 액세스 키가 필요해요. 설정 → 서버에서 입력하세요.",
+    "offlineTitle": "연결할 수 없어요",
+    "keyTitle": "서버에 액세스 키가 필요해요"
   },
   "home": {
     "departures": "출발 정보",
     "locate": "내 위치 표시",
-    "noStops": "근처에 정류장이 없어요."
+    "noStops": "근처에 정류장이 없어요.",
+    "pinyin": "병음",
+    "planStops": "여러 곳 들르기",
+    "bikeTransit": "YouBike 함께 타기"
   },
   "pick": {
-    "hint": "핀이 장소에 오도록 지도를 움직이세요."
+    "hint": "핀이 장소에 오도록 지도를 움직이세요.",
+    "chosen": "선택한 위치",
+    "setFrom": "출발지로 설정",
+    "setTo": "목적지로 설정",
+    "setVia": "경유지로 설정",
+    "near": "{{place}} 근처"
+  },
+  "search": {
+    "hint": "중국어 또는 영어로 검색",
+    "stops": "정류장·역",
+    "noMatch": "‘{{q}}’ 검색 결과가 없어요",
+    "tryOther": "영어 이름이나 정류장 표지판의 이름으로 찾아 보세요.",
+    "clear": "지우기"
   }
 }
