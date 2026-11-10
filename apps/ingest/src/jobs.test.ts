@@ -1,6 +1,7 @@
 import { TDX_AUTH_URL, TdxClient } from "@twc/tdx";
 import { describe, expect, it, vi } from "vitest";
 import { BikeStore } from "./bike/store";
+import { BusDemand } from "./bus/demand";
 import { BusEtaStore } from "./bus/eta-store";
 import { loadConfig } from "./config";
 import type { BusStopRoutes } from "./gtfs/indexes";
@@ -50,6 +51,7 @@ describe("buildJobs", () => {
     const state: State = {
       bikes: new BikeStore(),
       busEta: new BusEtaStore(),
+      busDemand: new BusDemand(0),
       traIndex: emptyTraIndex(),
       traTripUpdates: null,
     };
@@ -72,5 +74,58 @@ describe("buildJobs", () => {
       "/api/basic/v2/Bus/Route/InterCity": null,
       "/api/basic/v2/Bus/EstimatedTimeOfArrival/InterCity": "RouteUID eq 'THB5608' or RouteUID eq 'THB9003'",
     });
+  });
+
+  function setup(env: Record<string, string>, demand = new BusDemand(0)) {
+    const urls: string[] = [];
+    const fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      urls.push(url);
+      return Response.json(url === TDX_AUTH_URL ? { access_token: "t", expires_in: 86_400 } : []);
+    }) as typeof globalThis.fetch;
+    const tdx = new TdxClient({ clientId: "id", clientSecret: "secret", fetch, ratePerMinute: 1000 });
+    const state: State = {
+      bikes: new BikeStore(),
+      busEta: new BusEtaStore(),
+      busDemand: demand,
+      traIndex: emptyTraIndex(),
+      traTripUpdates: null,
+    };
+    const jobs = buildJobs(loadConfig({ ...creds, ...env }), tdx, state, logger());
+    const tdxPaths = () => urls.filter((u) => u !== TDX_AUTH_URL).map((u) => new URL(u).pathname);
+    return { jobs: jobs.map((j) => j.job), state, tdxPaths };
+  }
+
+  it("polls a TDX bus feed only while riders use it", async () => {
+    let now = 0;
+    const demand = new BusDemand(15 * 60_000, () => now);
+    const { jobs, tdxPaths } = setup({ BUS_CITIES: "Hsinchu", BIKE_CITIES: "" }, demand);
+    const eta = jobs.find((j) => j.name === "bus-eta:Hsinchu");
+    await eta?.run();
+    expect(tdxPaths()).toEqual([]);
+    demand.touch("HSZ000101");
+    await eta?.run();
+    expect(tdxPaths()).toEqual(["/api/basic/v2/Bus/EstimatedTimeOfArrival/City/Hsinchu"]);
+    now = 16 * 60_000;
+    await eta?.run();
+    expect(tdxPaths()).toHaveLength(1);
+  });
+
+  it("uses a city's free YouBike feed, and TDX when it fails", async () => {
+    const { jobs, state, tdxPaths } = setup({ BUS_CITIES: "", BIKE_CITIES: "Taipei" });
+    expect(jobs.map((j) => j.name)).toEqual(["bike-availability:Taipei", "tra-delay"]);
+    const bike = jobs[0];
+    vi.stubGlobal("fetch", async () =>
+      Response.json([
+        { sno: "500101001", sna: "YouBike2.0_A", latitude: 25, longitude: 121.5, available_rent_bikes: 3 },
+      ]),
+    );
+    await bike?.run();
+    expect(state.bikes.all().map((s) => [s.id, s.bikes])).toEqual([["TPE500101001", 3]]);
+    expect(tdxPaths()).toEqual([]);
+    vi.stubGlobal("fetch", async () => new Response("down", { status: 503 }));
+    await bike?.run();
+    expect(tdxPaths()).toEqual(["/api/basic/v2/Bike/Availability/City/Taipei"]);
+    vi.unstubAllGlobals();
   });
 });

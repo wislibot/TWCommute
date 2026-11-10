@@ -39,9 +39,12 @@ describe("loadConfig", () => {
   });
 
   it("estimates TDX call volume independent of users", () => {
-    const c = loadConfig({ ...creds, BUS_CITIES: "Taipei", BUS_INTERCITY: "false", BIKE_CITIES: "Taipei" });
+    const env = { ...creds, BUS_CITIES: "Taipei", BUS_INTERCITY: "false", BIKE_CITIES: "Taipei" };
     // per minute: 60/60 bus ETA + 60/120 bike availability + 60/21600 bike stations + 60/43200 bus routes + 60/120 TRA
-    expect(estimatedCallsPerMinute(c)).toBeCloseTo(1 + 0.5 + 60 / 21600 + 60 / 43200 + 0.5, 6);
+    const tdxOnly = loadConfig({ ...env, FREE_CITY_FEEDS: "false" });
+    expect(estimatedCallsPerMinute(tdxOnly)).toBeCloseTo(1 + 0.5 + 60 / 21600 + 60 / 43200 + 0.5, 6);
+    // Taipei's free feeds leave only the bus route list and TRA on TDX.
+    expect(estimatedCallsPerMinute(loadConfig(env))).toBeCloseTo(60 / 43200 + 0.5, 6);
   });
 
   it("keeps the Hsinchu preset (two cities and intercity buses) within the free plan", () => {

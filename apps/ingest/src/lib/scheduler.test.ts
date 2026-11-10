@@ -38,4 +38,26 @@ describe("Scheduler", () => {
     expect(run).toHaveBeenCalledTimes(2);
     s.stop();
   });
+
+  it("runs a triggered job now, and once more when triggered mid-run", async () => {
+    vi.useFakeTimers();
+    let finish = () => {};
+    const run = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const s = new Scheduler(new HealthRegistry(), quiet);
+    s.add({ name: "bus-eta:Taipei", intervalMs: 60_000, run }, 30_000);
+    s.trigger("bus-eta:Taipei");
+    expect(run).toHaveBeenCalledTimes(1);
+    s.trigger("bus-eta:Taipei");
+    expect(run).toHaveBeenCalledTimes(1);
+    finish();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run).toHaveBeenCalledTimes(2);
+    finish();
+    // Back on its interval: the initial 30 s timer was cancelled.
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect(run).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(run).toHaveBeenCalledTimes(3);
+    s.stop();
+  });
 });

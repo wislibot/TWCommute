@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BikeStore } from "./bike/store";
+import { BusDemand } from "./bus/demand";
 import { BusEtaStore } from "./bus/eta-store";
 import { emptyTraIndex } from "./gtfs/tra-index";
 import type { State } from "./jobs";
@@ -11,6 +12,7 @@ function setup(internalToken?: string) {
   const state: State = {
     bikes: new BikeStore(),
     busEta: new BusEtaStore(),
+    busDemand: new BusDemand(0),
     traIndex: emptyTraIndex(),
     traTripUpdates: null,
   };

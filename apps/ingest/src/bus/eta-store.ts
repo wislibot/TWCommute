@@ -160,6 +160,18 @@ export class BusEtaStore {
     return byStop.size;
   }
 
+  /** Forget a feed that is no longer polled, so its last ETAs are not served as live. */
+  drop(feed: string): void {
+    this.byFeed.delete(feed);
+    this.liveByFeed.delete(feed);
+  }
+
+  /** Share of rows whose stop is in the GTFS; null before the GTFS index is loaded. */
+  knownStopShare(rows: readonly TdxBusEta[]): number | null {
+    if (this.stopRoutes.size === 0 || rows.length === 0) return null;
+    return rows.filter((r) => this.stopRoutes.has(r.StopUID)).length / rows.length;
+  }
+
   /** Rows with a live prediction, per feed polled so far. */
   liveCounts(): Record<string, number> {
     return Object.fromEntries(this.liveByFeed);

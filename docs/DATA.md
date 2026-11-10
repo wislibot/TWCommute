@@ -14,6 +14,8 @@ The first audit against live TDX data ran on 2026-10-11 (results below). Re-run 
 | Streets | OpenStreetMap: Geofabrik `asia/taiwan-latest.osm.pbf`, or the openstreetmap.fr Asia file cut to `infra/osm/taiwan.geojson` (Taiwan, Penghu, Kinmen, Matsu) when Geofabrik is unreachable | ODbL; attribution required. `infra/scripts/fetch-data.sh` picks the source. |
 | Map tiles | OpenFreeMap (`EXPO_PUBLIC_MAP_STYLE_URL`) | OSM-based; attribution shown on the map. |
 
+Free city feeds that can replace some of these TDX calls (Taipei and New Taipei buses, YouBike in five cities): `docs/FREE_FEEDS.md`.
+
 TDX GTFS-Realtime is documented but its delivery is "in progress" (TDX GTFS docs, 資料更新與上架), which is why live data comes from the native APIs above.
 
 ## License (TDX 資料授權利用條款, 2023-10-26)

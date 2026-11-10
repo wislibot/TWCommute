@@ -8,8 +8,11 @@ import {
   getTraLiveTrainDelay,
   type TdxClient,
 } from "@twc/tdx";
+import { fetchOpenBikeFeed, OPEN_BIKE_FEEDS } from "./bike/open-data";
 import type { BikeStore } from "./bike/store";
+import type { BusDemand } from "./bus/demand";
 import type { BusEtaStore } from "./bus/eta-store";
+import { OPEN_BUS_FEEDS, OpenBusEtaFeed } from "./bus/open-data";
 import type { Config } from "./config";
 import { type BusStopRoutes, intercityRouteUids } from "./gtfs/indexes";
 import type { TraIndex } from "./gtfs/tra-index";
@@ -19,6 +22,8 @@ import { buildTraTripUpdates } from "./rail/tra-trip-updates";
 export interface State {
   bikes: BikeStore;
   busEta: BusEtaStore;
+  /** Which bus feeds riders use, so quiet TDX feeds are not polled. */
+  busDemand: BusDemand;
   traIndex: TraIndex;
   /** Latest encoded GTFS-RT TripUpdates for TRA, served to OTP. */
   traTripUpdates: Uint8Array | null;
@@ -64,6 +69,30 @@ export function buildJobs(
   const spread = (i: number, n: number, intervalMs: number) => Math.floor((i / Math.max(1, n)) * intervalMs);
 
   config.BIKE_CITIES.forEach((city: BikeCity, i) => {
+    const availabilityMs = config.BIKE_AVAILABILITY_INTERVAL_S * 1000;
+    if (config.FREE_CITY_FEEDS && OPEN_BIKE_FEEDS[city]) {
+      // One free file has both the stations and their counts; TDX only when it fails.
+      jobs.push({
+        delayMs: spread(i, config.BIKE_CITIES.length, 5_000),
+        job: {
+          name: `bike-availability:${city}`,
+          intervalMs: availabilityMs,
+          run: async () => {
+            try {
+              const open = await fetchOpenBikeFeed(city);
+              state.bikes.setStations(city, open.stations);
+              state.bikes.setAvailability(city, open.availability);
+              return;
+            } catch (err) {
+              log.warn({ city, err: (err as Error).message }, "free YouBike feed failed; using TDX");
+            }
+            if (!state.bikes.hasStations(city)) state.bikes.setStations(city, await getBikeStations(tdx, city));
+            state.bikes.setAvailability(city, await getBikeAvailability(tdx, city));
+          },
+        },
+      });
+      return;
+    }
     jobs.push({
       delayMs: spread(i, config.BIKE_CITIES.length, 5_000),
       job: {
@@ -72,7 +101,6 @@ export function buildJobs(
         run: async () => state.bikes.setStations(city, await getBikeStations(tdx, city)),
       },
     });
-    const availabilityMs = config.BIKE_AVAILABILITY_INTERVAL_S * 1000;
     jobs.push({
       // Start after station lists have had a chance to load.
       delayMs: 5_000 + spread(i, config.BIKE_CITIES.length, availabilityMs),
@@ -90,6 +118,8 @@ export function buildJobs(
   ];
   const busMs = config.BUS_ETA_INTERVAL_S * 1000;
   busFeeds.forEach((feed, i) => {
+    const open =
+      config.FREE_CITY_FEEDS && feed !== "InterCity" && OPEN_BUS_FEEDS[feed] ? new OpenBusEtaFeed(feed) : null;
     jobs.push({
       delayMs: spread(i, busFeeds.length, 10_000),
       job: {
@@ -97,6 +127,9 @@ export function buildJobs(
         intervalMs: BUS_ROUTES_INTERVAL_MS,
         run: async () => {
           state.busEta.setRoutes(feed, await getBusRoutes(tdx, feed));
+          await open
+            ?.refreshStops()
+            .catch((err: Error) => log.warn({ feed, err: err.message }, "free stop list failed"));
         },
       },
     });
@@ -106,6 +139,23 @@ export function buildJobs(
         name: `bus-eta:${feed}`,
         intervalMs: busMs,
         run: async () => {
+          if (open) {
+            try {
+              const rows = await open.eta();
+              // Our IDs are TDX's with a city code added; a mismatch would silently drop every ETA.
+              const known = state.busEta.knownStopShare(rows);
+              if (known !== null && known < 0.5)
+                throw new Error(`only ${Math.round(known * 100)}% of its stops are in the GTFS`);
+              state.busEta.replace(feed, rows);
+              return;
+            } catch (err) {
+              log.warn({ feed, err: (err as Error).message }, "free bus ETA feed failed; using TDX");
+            }
+          }
+          if (!state.busDemand.isActive(feed)) {
+            state.busEta.drop(feed);
+            return;
+          }
           state.busEta.replace(feed, await getBusEta(tdx, feed, feed === "InterCity" ? intercityRoutes : undefined));
         },
       },

@@ -86,10 +86,12 @@ export function createServer(deps: ServerDeps): FastifyInstance {
     internal.post("/internal/bus-eta", async (req, reply) => {
       const parsed = EtaRequest.safeParse(req.body);
       if (!parsed.success) return reply.code(400).send({ error: "invalid_body" });
+      for (const q of parsed.data.queries) state.busDemand.touch(q.stopUid);
       return { results: parsed.data.queries.map((q) => state.busEta.find(q)) };
     });
 
     internal.get<{ Params: { stopUid: string } }>("/internal/bus-eta/stop/:stopUid", async (req) => {
+      state.busDemand.touch(req.params.stopUid);
       return { results: state.busEta.atStop(req.params.stopUid) };
     });
   });

@@ -35,6 +35,8 @@ export function nextDelayMs(intervalMs: number, elapsedMs: number, consecutiveFa
 export class Scheduler {
   /** The pending timer of each job. */
   private timers = new Map<string, NodeJS.Timeout>();
+  /** Run a job now (see `trigger`). */
+  private runNow = new Map<string, () => void>();
   private stopped = false;
 
   constructor(
@@ -45,8 +47,15 @@ export class Scheduler {
   add(job: Job, initialDelayMs = 0): void {
     this.health.register(job.name, job.intervalMs);
     let failures = 0;
+    let running = false;
+    let again = false;
     const tick = async () => {
       if (this.stopped) return;
+      if (running) {
+        again = true;
+        return;
+      }
+      running = true;
       const started = Date.now();
       try {
         await job.run();
@@ -57,10 +66,22 @@ export class Scheduler {
         this.health.failure(job.name, err);
         this.log.warn({ job: job.name, failures, err: (err as Error).message }, "job failed");
       }
+      running = false;
       if (this.stopped) return;
-      this.timers.set(job.name, setTimeout(tick, nextDelayMs(job.intervalMs, Date.now() - started, failures)));
+      const delay = again ? 0 : nextDelayMs(job.intervalMs, Date.now() - started, failures);
+      again = false;
+      this.timers.set(job.name, setTimeout(tick, delay));
     };
+    this.runNow.set(job.name, () => {
+      clearTimeout(this.timers.get(job.name));
+      void tick();
+    });
     this.timers.set(job.name, setTimeout(tick, initialDelayMs));
+  }
+
+  /** Run a job now instead of at its next turn; a run in progress is followed by one more. */
+  trigger(name: string): void {
+    if (!this.stopped) this.runNow.get(name)?.();
   }
 
   stop(): void {

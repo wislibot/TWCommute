@@ -4,7 +4,8 @@ import { ThemedText } from "@/components/themed-text";
 
 /**
  * Source credit required by the TDX data license (資料授權利用條款 §5-2): wherever TDX data is
- * shown, name 「交通部運輸資料流通服務平臺」. Without it the data counts as unlicensed.
+ * shown, name 「交通部運輸資料流通服務平臺」. Without it the data counts as unlicensed. City open data
+ * (政府資料開放授權條款) needs its agencies named too: in full in `settings.dataSource`.
  */
 export function DataCredit() {
   const { t } = useTranslation();

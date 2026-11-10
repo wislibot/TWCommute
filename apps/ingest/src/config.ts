@@ -1,5 +1,7 @@
 import { BIKE_CITIES, type BikeCity, BUS_CITIES, type BusCity, ROUTE_UID_PATTERN } from "@twc/tdx";
 import { z } from "zod";
+import { OPEN_BIKE_FEEDS } from "./bike/open-data";
+import { OPEN_BUS_FEEDS } from "./bus/open-data";
 
 function cityList<T extends string>(all: readonly T[], fallback: string) {
   return z
@@ -67,6 +69,16 @@ const EnvSchema = z.object({
    * routes; or a comma list of RouteUIDs (THB5608,THB9003). Still one request per poll.
    */
   BUS_INTERCITY_ROUTES: routeList,
+  /**
+   * Use the cities' free feeds where they exist (Taipei and New Taipei buses; YouBike in Taipei,
+   * New Taipei, Taoyuan, Taichung and Kaohsiung), falling back to TDX when one fails.
+   */
+  FREE_CITY_FEEDS: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  /** Poll a TDX bus ETA feed only while riders asked about it in the last N minutes; 0 always polls. */
+  BUS_IDLE_MINUTES: z.coerce.number().int().min(0).default(15),
   BIKE_AVAILABILITY_INTERVAL_S: seconds(120),
   BIKE_STATIONS_INTERVAL_S: seconds(6 * 3600),
   BUS_ETA_INTERVAL_S: seconds(60),
@@ -85,16 +97,19 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 }
 
 /**
- * Average TDX calls per minute for this configuration. TDX limits per API key, and this number
- * does not depend on how many people use the app.
+ * Most TDX calls per minute for this configuration: free city feeds are left out, and with
+ * BUS_IDLE_MINUTES quiet bus feeds cost nothing. It does not depend on how many people use the app.
  */
 export function estimatedCallsPerMinute(c: Config): number {
+  const free = (city: string, feeds: object) => c.FREE_CITY_FEEDS && city in feeds;
   const busFeeds = c.BUS_CITIES.length + (c.BUS_INTERCITY ? 1 : 0);
+  const tdxBusEta = busFeeds - c.BUS_CITIES.filter((city) => free(city, OPEN_BUS_FEEDS)).length;
+  const tdxBikes = c.BIKE_CITIES.filter((city) => !free(city, OPEN_BIKE_FEEDS)).length;
   return (
     60 *
-    (busFeeds / c.BUS_ETA_INTERVAL_S +
-      c.BIKE_CITIES.length / c.BIKE_AVAILABILITY_INTERVAL_S +
-      c.BIKE_CITIES.length / c.BIKE_STATIONS_INTERVAL_S +
+    (tdxBusEta / c.BUS_ETA_INTERVAL_S +
+      tdxBikes / c.BIKE_AVAILABILITY_INTERVAL_S +
+      tdxBikes / c.BIKE_STATIONS_INTERVAL_S +
       busFeeds / (12 * 3600) +
       1 / c.TRA_DELAY_INTERVAL_S)
   );

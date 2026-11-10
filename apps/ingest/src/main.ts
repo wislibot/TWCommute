@@ -1,5 +1,6 @@
 import { TdxClient } from "@twc/tdx";
 import { BikeStore } from "./bike/store";
+import { BusDemand } from "./bus/demand";
 import { BusEtaStore } from "./bus/eta-store";
 import { estimatedCallsPerMinute, loadConfig } from "./config";
 import { gtfsPaths, readIfExists } from "./gtfs/files";
@@ -16,6 +17,7 @@ async function main() {
   const state: State = {
     bikes: new BikeStore(),
     busEta: new BusEtaStore(),
+    busDemand: new BusDemand(config.BUS_IDLE_MINUTES * 60_000),
     traIndex: emptyTraIndex(),
     traTripUpdates: null,
   };
@@ -73,6 +75,7 @@ async function main() {
 
   const scheduler = new Scheduler(health, log);
   for (const { job, delayMs } of buildJobs(config, tdx, state, log, intercityRoutes)) scheduler.add(job, delayMs);
+  state.busDemand.onWake((feed) => scheduler.trigger(`bus-eta:${feed}`));
 
   const shutdown = async () => {
     scheduler.stop();
