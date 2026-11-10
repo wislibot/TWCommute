@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "app.twcommute"
+      "bundleIdentifier": "app.twcommute",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true },
+        "NSLocalNetworkUsageDescription": "TWCommute looks for your TWCommute server on this Wi-Fi network."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -55,6 +59,7 @@
           }
         }
       ],
+      "./plugins/with-ios-scene-lifecycle",
       "expo-localization",
       [
         "expo-location",
