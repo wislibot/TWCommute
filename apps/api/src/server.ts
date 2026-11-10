@@ -3,7 +3,7 @@ import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { BBox, Locale, PlanRequest } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { IngestClient } from "./lib/ingest-client";
 import type { OtpClient } from "./otp/client";
@@ -30,6 +30,16 @@ function sameKey(given: string, expected: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/**
+ * The phone's address. Behind a Cloudflare Tunnel every request comes from cloudflared on this
+ * machine, so trust its CF-Connecting-IP header then, and only then (anyone else could fake it).
+ */
+function clientIp(req: FastifyRequest): string {
+  const cf = req.headers["cf-connecting-ip"];
+  const loopback = req.ip === "127.0.0.1" || req.ip === "::1" || req.ip === "::ffff:127.0.0.1";
+  return loopback && typeof cf === "string" && cf ? cf : req.ip;
+}
+
 const SearchQuery = z.object({
   q: z.string().trim().min(2).max(60),
   locale: Locale.default("en"),
@@ -45,7 +55,7 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: deps.logger ?? false });
   const stopIndex = new StopIndex(deps.otp);
   await app.register(cors, { origin: true, methods: ["GET", "POST"] });
-  await app.register(rateLimit, { global: false });
+  await app.register(rateLimit, { global: false, keyGenerator: clientIp });
 
   const { apiToken } = deps;
   if (apiToken) {

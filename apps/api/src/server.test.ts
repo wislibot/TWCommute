@@ -61,6 +61,19 @@ describe("API server", () => {
     expect(codes).toEqual([200, 200, 429]);
   });
 
+  it("rate-limits each phone behind a Cloudflare Tunnel, trusting the header only from loopback", async () => {
+    const app = await createServer(deps());
+    const send = (ip: string, remoteAddress = "127.0.0.1") =>
+      app
+        .inject({ method: "POST", url: "/v1/plan", payload: body, remoteAddress, headers: { "cf-connecting-ip": ip } })
+        .then((r) => r.statusCode);
+    expect([await send("1.1.1.1"), await send("1.1.1.1"), await send("1.1.1.1")]).toEqual([200, 200, 429]);
+    expect(await send("2.2.2.2")).toBe(200);
+    // From the LAN the header is ignored, so changing it doesn't buy a fresh limit.
+    expect([await send("3.3.3.3", "192.168.0.5"), await send("4.4.4.4", "192.168.0.5")]).toEqual([200, 200]);
+    expect(await send("5.5.5.5", "192.168.0.5")).toBe(429);
+  });
+
   it("validates bike bbox and lists TPASS passes", async () => {
     const app = await createServer(deps());
     expect((await app.inject("/v1/bikes?minLat=25&minLon=121.5&maxLat=25.05&maxLon=121.55")).statusCode).toBe(200);
