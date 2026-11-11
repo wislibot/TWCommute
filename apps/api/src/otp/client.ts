@@ -14,6 +14,18 @@ export interface OtpClientOptions {
   timeoutMs?: number;
 }
 
+const NAMED: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: "\u00a0" };
+
+/** TDX's English names (GTFS translations.txt) carry HTML entities such as &#39; and &amp;. */
+export function decodeEntities(s: string): string {
+  if (!s.includes("&")) return s;
+  return s.replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, (m, e: string) => {
+    if (e[0] !== "#") return NAMED[e.toLowerCase()] ?? m;
+    const code = e[1] === "x" || e[1] === "X" ? Number.parseInt(e.slice(2), 16) : Number(e.slice(1));
+    return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+  });
+}
+
 /** Minimal GraphQL client for OTP's GTFS GraphQL API. */
 export class OtpClient {
   private readonly fetchImpl: typeof fetch;
@@ -35,7 +47,10 @@ export class OtpClient {
       throw new OtpError(`OTP unreachable: ${(err as Error).message}`, null);
     }
     if (!res.ok) throw new OtpError(`OTP HTTP ${res.status}`, res.status);
-    const body = (await res.json()) as { data?: T; errors?: { message: string }[] };
+    const body = JSON.parse(await res.text(), (_k, v) => (typeof v === "string" ? decodeEntities(v) : v)) as {
+      data?: T;
+      errors?: { message: string }[];
+    };
     if (body.errors?.length && !body.data) {
       throw new OtpError(`OTP GraphQL error: ${body.errors.map((e) => e.message).join("; ")}`, res.status);
     }
