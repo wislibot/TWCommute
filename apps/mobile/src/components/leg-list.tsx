@@ -137,9 +137,14 @@ function Stretch({ leg, segment }: { leg: Leg; segment: Segment }) {
         <View style={[styles.body, styles.ride]}>
           <View style={styles.inline}>
             <ModeChip mode={leg.mode} label={leg.route?.shortName} color={leg.route?.color} size={36} />
-            {leg.headsign && (
+            {(leg.headsign || leg.route?.trainClass) && (
               <ThemedText type="small" style={[styles.flexShrink, styles.semibold]} numberOfLines={2}>
-                {t("leg.towards", { headsign: leg.headsign })}
+                {[
+                  leg.route?.trainClass && t(`train.${leg.route.trainClass}`),
+                  leg.headsign && t("leg.towards", { headsign: leg.headsign }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </ThemedText>
             )}
           </View>

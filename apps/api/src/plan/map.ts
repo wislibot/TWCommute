@@ -1,5 +1,6 @@
 import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, Realtime } from "@twc/contracts";
 import { parseIsoDuration } from "../lib/duration";
+import { routeLabel } from "../lib/ids";
 import type { OtpItinerary, OtpLeg, OtpLegTime, OtpPlace, OtpRentalStation } from "../otp/types";
 
 const MODE_MAP: Record<string, LegMode> = {
@@ -63,6 +64,7 @@ function realtimeOf(leg: OtpLeg): Realtime {
 
 export function mapLeg(leg: OtpLeg): Leg {
   const mode = mapMode(leg.mode);
+  const label = routeLabel(leg.route?.gtfsId ?? "", leg.route?.shortName, leg.headsign);
   return {
     mode,
     from: place(leg.from),
@@ -76,7 +78,8 @@ export function mapLeg(leg: OtpLeg): Leg {
       ? {
           route: {
             id: leg.route.gtfsId,
-            ...(leg.route.shortName ? { shortName: leg.route.shortName } : {}),
+            ...(label.shortName ? { shortName: label.shortName } : {}),
+            ...(label.trainClass ? { trainClass: label.trainClass } : {}),
             ...(leg.route.longName ? { longName: leg.route.longName } : {}),
             ...(leg.route.color ? { color: `#${leg.route.color}` } : {}),
             ...(leg.route.textColor ? { textColor: `#${leg.route.textColor}` } : {}),
@@ -84,7 +87,7 @@ export function mapLeg(leg: OtpLeg): Leg {
           },
         }
       : {}),
-    ...(leg.headsign ? { headsign: leg.headsign } : {}),
+    ...(label.headsign ? { headsign: label.headsign } : {}),
     ...(leg.trip ? { tripId: leg.trip.gtfsId } : {}),
     realtime: leg.transitLeg ? realtimeOf(leg) : "scheduled",
     rentedBike: leg.rentedBike ?? false,

@@ -81,6 +81,15 @@
     "getOff": "下車",
     "arriveAt": "抵達 {{place}}"
   },
+  "train": {
+    "taroko": "太魯閣",
+    "puyuma": "普悠瑪",
+    "tc3000": "自強(3000)",
+    "tzeChiang": "自強",
+    "chuKuang": "莒光",
+    "local": "區間",
+    "fastLocal": "區間快"
+  },
   "realtime": {
     "live": "即時",
     "scheduled": "表定",

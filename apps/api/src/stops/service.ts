@@ -1,5 +1,5 @@
 import type { Departure, DepartureBoard, StopSummary } from "@twc/contracts";
-import { localId, tdxRouteKey } from "../lib/ids";
+import { localId, routeLabel, tdxRouteKey } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
@@ -83,11 +83,13 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       const trip = st.trip!;
       const base = (st.serviceDay ?? 0) * 1000;
       const hasRt = st.realtime === true && st.realtimeDeparture !== null;
+      const label = routeLabel(trip.route.gtfsId, trip.route.shortName, st.headsign);
       const dep: Departure = {
         routeId: trip.route.gtfsId,
-        ...(trip.route.shortName ? { routeShortName: trip.route.shortName } : {}),
+        ...(label.shortName ? { routeShortName: label.shortName } : {}),
+        ...(label.trainClass ? { trainClass: label.trainClass } : {}),
         mode: mapMode(trip.route.mode),
-        ...(st.headsign ? { headsign: st.headsign } : {}),
+        ...(label.headsign ? { headsign: label.headsign } : {}),
         scheduled: new Date(base + (st.scheduledDeparture ?? 0) * 1000).toISOString(),
         ...(hasRt ? { estimated: new Date(base + (st.realtimeDeparture ?? 0) * 1000).toISOString() } : {}),
         realtime: hasRt ? "live" : "scheduled",

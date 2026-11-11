@@ -20,10 +20,12 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   const locale = useLocale();
   const live = dep.realtime === "live";
   const minutes = minutesFromNow(dep, now);
-  // Bus numbers fit the chip; TRA "routes" are end-to-end names (屏東-七堵) that read better as the
-  // title next to a plain "Train" chip.
-  const longName = dep.mode === "RAIL" || (dep.routeShortName?.length ?? 0) > 6;
-  const title = dep.headsign ? t("leg.towards", { headsign: dep.headsign }) : longName ? dep.routeShortName : null;
+  // Bus and TRA train numbers fit the chip; other rail "routes" are end-to-end names that read better
+  // as the title next to a plain "Train" chip.
+  const longName =
+    (dep.mode === "RAIL" && !/^\d+$/.test(dep.routeShortName ?? "")) || (dep.routeShortName?.length ?? 0) > 6;
+  const towards = dep.headsign ? t("leg.towards", { headsign: dep.headsign }) : longName ? dep.routeShortName : null;
+  const title = [dep.trainClass && t(`train.${dep.trainClass}`), towards].filter(Boolean).join(" · ") || null;
   // Bus timetables are too rough for "late"; trains run to the minute.
   const late =
     live && dep.mode !== "BUS" && dep.estimated

@@ -125,9 +125,15 @@ export const LegPlace = z.object({
 });
 export type LegPlace = z.infer<typeof LegPlace>;
 
+/** TRA train classes the app names (the class code in TDX route ids; see api lib/ids.ts). */
+export const TrainClass = z.enum(["taroko", "puyuma", "tc3000", "tzeChiang", "chuKuang", "local", "fastLocal"]);
+export type TrainClass = z.infer<typeof TrainClass>;
+
 export const RouteInfo = z.object({
   id: z.string(),
+  /** For a TRA train, its train number. */
   shortName: z.string().optional(),
+  trainClass: TrainClass.optional(),
   longName: z.string().optional(),
   color: z.string().optional(),
   textColor: z.string().optional(),
@@ -220,7 +226,9 @@ export type StopSummary = z.infer<typeof StopSummary>;
 
 export const Departure = z.object({
   routeId: z.string(),
+  /** For a TRA train, its train number. */
   routeShortName: z.string().optional(),
+  trainClass: TrainClass.optional(),
   mode: LegMode,
   headsign: z.string().optional(),
   /**

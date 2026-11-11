@@ -1,6 +1,6 @@
 import type { Itinerary, Leg, LegPlace } from "@twc/contracts";
 import { type City, cityFromUid, evaluateCoverage, type FareLeg, findPass } from "@twc/fares";
-import { feedId, localId } from "../lib/ids";
+import { feedId, localId, traTrain } from "../lib/ids";
 import { cityAt } from "./city";
 
 /** A place's city: from its TDX id when it carries a city code, else from where it is. */
@@ -19,7 +19,7 @@ const TRA_EXCLUDED = new Set(["1101", "1107", "110G", "110H", "110K", "110M"]);
 const TRA_ACCEPTED = new Set(["1108", "1109", "110A", "110F", "1110", "1131", "1132"]);
 
 function traClass(leg: Leg): "accepted" | "excluded" | "unknown" {
-  const type = /^TRA_[0-9A-Za-z]+_\d+_([0-9A-Za-z]+)$/.exec(localId(leg.route?.id) ?? "")?.[1];
+  const type = traTrain(leg.route?.id)?.type;
   if (!type) return "unknown";
   return TRA_EXCLUDED.has(type) ? "excluded" : TRA_ACCEPTED.has(type) ? "accepted" : "unknown";
 }

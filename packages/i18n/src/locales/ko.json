@@ -81,6 +81,15 @@
     "getOff": "하차",
     "arriveAt": "{{place}} 도착"
   },
+  "train": {
+    "taroko": "타이루거호",
+    "puyuma": "푸유마호",
+    "tc3000": "쯔창호(3000)",
+    "tzeChiang": "쯔창호",
+    "chuKuang": "쥐광호",
+    "local": "구간차",
+    "fastLocal": "구간쾌차"
+  },
   "realtime": {
     "live": "실시간",
     "scheduled": "시간표",

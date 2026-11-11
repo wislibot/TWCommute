@@ -81,6 +81,15 @@
     "getOff": "Get off",
     "arriveAt": "Arrive at {{place}}"
   },
+  "train": {
+    "taroko": "Taroko",
+    "puyuma": "Puyuma",
+    "tc3000": "Tze-Chiang 3000",
+    "tzeChiang": "Tze-Chiang",
+    "chuKuang": "Chu-Kuang",
+    "local": "Local",
+    "fastLocal": "Fast Local"
+  },
   "realtime": {
     "live": "Live",
     "scheduled": "Scheduled",
