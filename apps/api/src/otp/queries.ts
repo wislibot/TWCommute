@@ -82,7 +82,7 @@ export const STOPS_NEARBY_QUERY = /* GraphQL */ `
       edges {
         node {
           distance
-          stop { gtfsId name code lat lon vehicleMode }
+          stop { gtfsId name nameEn: name(language: "en") code lat lon vehicleMode }
         }
       }
     }
@@ -94,6 +94,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
     stop(id: $id) {
       gtfsId
       name
+      nameEn: name(language: "en")
       code
       lat
       lon

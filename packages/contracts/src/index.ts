@@ -208,6 +208,8 @@ export type PlanResponse = z.infer<typeof PlanResponse>;
 export const StopSummary = z.object({
   id: z.string(),
   name: z.string(),
+  /** The stop's English name, when the GTFS has one. */
+  nameEn: z.string().optional(),
   code: z.string().optional(),
   lat: z.number(),
   lon: z.number(),

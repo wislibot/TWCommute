@@ -25,7 +25,7 @@ import { errorText } from "@/lib/api";
 import { DEFAULT_CENTER } from "@/lib/config";
 import type { StopGroup } from "@/lib/departures";
 import { bikesGeoJson, bikesOutOfService, spreadPins } from "@/lib/geo";
-import { useBikes, useCurrentPosition, useNearbyStops, usePinyin } from "@/lib/hooks";
+import { useBikes, useCurrentPosition, useLocale, useNearbyStops, usePinyin } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
 import { useDraft, useSettings } from "@/lib/store";
 
@@ -51,11 +51,15 @@ function PlacePin({ place }: { place: StopGroup }) {
   const theme = useTheme();
   const dark = useColorScheme() === "dark";
   const mode = place.modes[0] ?? "OTHER";
+  // One line fits one name: English outside Chinese, unless pinyin is on to match the signs.
+  const locale = useLocale();
+  const pinyin = usePinyin();
+  const english = locale !== "zh-TW" && !pinyin ? place.nameEn : undefined;
   return (
     <View style={[styles.pin, { backgroundColor: legColor(mode, undefined, dark), shadowColor: theme.shadow }]}>
       <Icon name={MODE_ICONS[mode]} size={14} color="#FFFFFF" />
-      <ThemedText type="small" lang="zh" style={styles.pinText} numberOfLines={1}>
-        {place.name}
+      <ThemedText type="small" lang={english ? undefined : "zh"} style={styles.pinText} numberOfLines={1}>
+        {english ?? place.name}
       </ThemedText>
     </View>
   );

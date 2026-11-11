@@ -3,6 +3,7 @@ import type { Departure, StopSummary } from "@twc/contracts";
 /** Nearby stops sharing a name (a bus stop's two directions, a station's platforms), as one place. */
 export interface StopGroup {
   name: string;
+  nameEn?: string;
   /** The nearest stop's position, where the place's pin goes. */
   lat: number;
   lon: number;
@@ -27,6 +28,7 @@ export function groupStopsByName(stops: readonly StopSummary[], maxIds: number):
     } else {
       groups.push({
         name: s.name,
+        nameEn: s.nameEn,
         lat: s.lat,
         lon: s.lon,
         distanceMeters: s.distanceMeters,

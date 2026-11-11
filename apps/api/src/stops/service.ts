@@ -13,6 +13,11 @@ export interface StopDeps {
   now?: () => Date;
 }
 
+/** OTP gives the Chinese name again when a stop has no English one. */
+function english(zh: string, en: string | null): { nameEn?: string } {
+  return en && en !== zh ? { nameEn: en } : {};
+}
+
 export async function nearbyStops(
   lat: number,
   lon: number,
@@ -29,6 +34,7 @@ export async function nearbyStops(
       return {
         id: s.gtfsId,
         name: s.name,
+        ...english(s.name, s.nameEn),
         ...(s.code ? { code: s.code } : {}),
         lat: s.lat,
         lon: s.lon,
@@ -180,6 +186,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     stop: {
       id: stop.gtfsId,
       name: stop.name,
+      ...english(stop.name, stop.nameEn),
       ...(stop.code ? { code: stop.code } : {}),
       lat: stop.lat,
       lon: stop.lon,

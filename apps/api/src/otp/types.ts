@@ -74,6 +74,7 @@ export interface OtpStopsNearbyData {
             stop: {
               gtfsId: string;
               name: string;
+              nameEn: string | null;
               code: string | null;
               lat: number;
               lon: number;
@@ -103,6 +104,7 @@ export interface OtpStopDeparturesData {
   stop: {
     gtfsId: string;
     name: string;
+    nameEn: string | null;
     code: string | null;
     lat: number;
     lon: number;

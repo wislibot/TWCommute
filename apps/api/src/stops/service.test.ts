@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EtaQuery, EtaResult } from "../lib/ingest-client";
 import type { OtpStopDeparturesData, OtpStoptime } from "../otp/types";
-import { stopDepartures } from "./service";
+import { nearbyStops, stopDepartures } from "./service";
 
 // 2026-10-12 00:00 +08:00, the service day OTP reports for Taipei.
 const SERVICE_DAY = Date.parse("2026-10-12T00:00:00+08:00") / 1000;
@@ -34,6 +34,7 @@ function board(stoptimes: OtpStoptime[], patterns: Pattern[] = []): OtpStopDepar
     stop: {
       gtfsId: "tw:TPE15209",
       name: "臺北車站(忠孝)",
+      nameEn: "Taipei Main Station (Zhongxiao)",
       code: null,
       lat: 25.046,
       lon: 121.517,
@@ -179,5 +180,29 @@ describe("stopDepartures with live predictions only", () => {
     const out = await stopDepartures("tw:TPE15209", d);
     expect(d.ingest.busEta).toHaveBeenCalledTimes(1);
     expect(out?.departures).toEqual([]);
+  });
+});
+
+describe("stop names", () => {
+  it("adds the English name, unless OTP only repeats the Chinese one", async () => {
+    const stop = (name: string, nameEn: string | null) => ({
+      distance: 10,
+      stop: { gtfsId: `tw:${name}`, name, nameEn, code: null, lat: 25, lon: 121.5, vehicleMode: "BUS" },
+    });
+    const otp = {
+      query: vi.fn().mockResolvedValue({
+        stopsByRadius: { edges: [{ node: stop("市政府", "Taipei City Hall") }, { node: stop("新站", "新站") }] },
+      }),
+    };
+    const out = await nearbyStops(25, 121.5, 500, { otp });
+    expect(out.map((s) => [s.name, s.nameEn])).toEqual([
+      ["市政府", "Taipei City Hall"],
+      ["新站", undefined],
+    ]);
+    const board = await stopDepartures(
+      "tw:TPE15209",
+      deps([], async () => []),
+    );
+    expect(board?.stop.nameEn).toBe("Taipei Main Station (Zhongxiao)");
   });
 });

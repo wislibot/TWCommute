@@ -95,6 +95,11 @@ export default function StopScreen() {
                 <ThemedText type="title" lang="zh" accessibilityRole="header">
                   {stop?.name ?? t("stop.departures")}
                 </ThemedText>
+                {stop?.nameEn && (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {stop.nameEn}
+                  </ThemedText>
+                )}
                 <View style={styles.tags}>
                   {mode && (mode === "BUS" || mode === "COACH") && (
                     <View style={[styles.modeTag, { backgroundColor: theme.liveTint }]}>

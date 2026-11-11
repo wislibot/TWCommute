@@ -80,9 +80,9 @@ function PlaceHeader({ place }: { place: StopGroup }) {
         <ThemedText type="headline" lang="zh" style={styles.placeName} numberOfLines={2}>
           {place.name}
         </ThemedText>
-        {mode && (
-          <ThemedText type="footnote" themeColor="textSecondary">
-            {t(`leg.${mode}`)}
+        {(place.nameEn || mode) && (
+          <ThemedText type="footnote" themeColor="textSecondary" numberOfLines={2}>
+            {[place.nameEn, mode && t(`leg.${mode}`)].filter(Boolean).join(" · ")}
           </ThemedText>
         )}
       </View>
