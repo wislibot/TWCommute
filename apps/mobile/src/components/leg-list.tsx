@@ -118,6 +118,8 @@ function Node({
 function Stretch({ leg, segment }: { leg: Leg; segment: Segment }) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const locale = useLocale();
+  const headsign = (locale !== "zh-TW" && leg.headsignEn) || leg.headsign;
   const transit = leg.mode !== "WALK" && leg.mode !== "BICYCLE";
   const minutes = durationMinutes(leg.durationSeconds);
   return (
@@ -137,11 +139,11 @@ function Stretch({ leg, segment }: { leg: Leg; segment: Segment }) {
         <View style={[styles.body, styles.ride]}>
           <View style={styles.inline}>
             <ModeChip mode={leg.mode} label={leg.route?.shortName} color={leg.route?.color} size={36} />
-            {(leg.headsign || leg.route?.trainClass) && (
+            {(headsign || leg.route?.trainClass) && (
               <ThemedText type="small" style={[styles.flexShrink, styles.semibold]} numberOfLines={2}>
                 {[
                   leg.route?.trainClass && t(`train.${leg.route.trainClass}`),
-                  leg.headsign && t("leg.towards", { headsign: leg.headsign }),
+                  headsign && t("leg.towards", { headsign }),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

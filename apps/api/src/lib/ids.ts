@@ -1,4 +1,5 @@
 import type { TrainClass } from "@twc/contracts";
+import traStations from "./tra-stations.json";
 
 /** OTP ids are `FeedId:LocalId`; TDX ids are the local part. */
 export function localId(otpId: string | null | undefined): string | undefined {
@@ -65,13 +66,31 @@ export function routeLabel(
   otpRouteId: string,
   shortName: string | null | undefined,
   headsign: string | null | undefined,
-): { shortName?: string; trainClass?: TrainClass; headsign?: string } {
+): { shortName?: string; trainClass?: TrainClass; headsign?: string; headsignEn?: string } {
   const train = traTrain(otpRouteId);
   const end = train && !headsign ? shortName?.split("-").at(-1)?.trim() : undefined;
   const head = headsign || end;
+  const headEn = train ? traStationEnByName(head) : undefined;
   return {
     ...(train ? { shortName: train.trainNo } : shortName ? { shortName } : {}),
     ...(train?.trainClass ? { trainClass: train.trainClass } : {}),
     ...(head ? { headsign: head } : {}),
+    ...(headEn ? { headsignEn: headEn } : {}),
   };
+}
+
+/** TRA stations' [Chinese, English] names by StationID (TDX /v2/Rail/TRA/Station, 2026-11-11): the GTFS has no English. */
+const TRA_STATIONS: Record<string, string[]> = traStations;
+const sameTai = (zh: string) => zh.trim().replace(/台/g, "臺");
+const TRA_EN_BY_ZH = new Map(Object.values(TRA_STATIONS).map(([zh = "", en = ""]) => [sameTai(zh), en]));
+
+/** A TRA station's English name from its stop id (`TRA_1210` → Hsinchu). */
+export function traStationEn(otpStopId: string | null | undefined): string | undefined {
+  const m = /^TRA[_-](\d{3,5})$/.exec(localId(otpStopId) ?? "");
+  return m?.[1] ? TRA_STATIONS[m[1]]?.[1] : undefined;
+}
+
+/** A TRA station's English name from its Chinese one (彰化 → Changhua; 台 and 臺 alike). */
+export function traStationEnByName(zh: string | null | undefined): string | undefined {
+  return zh ? TRA_EN_BY_ZH.get(sameTai(zh)) : undefined;
 }

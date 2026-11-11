@@ -3,6 +3,21 @@ import { parseIsoDuration } from "../lib/duration";
 import { itineraryWithVia } from "../otp/fixtures";
 import { mapItinerary } from "./map";
 
+describe("TRA station names in plans", () => {
+  const leg = itineraryWithVia.legs[1];
+  const train = leg && {
+    ...leg,
+    from: { ...leg.from, name: "新竹", stop: { gtfsId: "tw:TRA_1210", code: null } },
+  };
+  const tra = { ...itineraryWithVia, legs: [train ?? null] };
+
+  it("uses the English name outside Chinese, which the GTFS lacks", () => {
+    expect(mapItinerary(tra, "t", "en").legs[0]?.from.name).toBe("Hsinchu");
+    expect(mapItinerary(tra, "t", "zh-TW").legs[0]?.from.name).toBe("新竹");
+    expect(mapItinerary(tra, "t").legs[0]?.from.name).toBe("新竹");
+  });
+});
+
 describe("mapItinerary", () => {
   const it0 = mapItinerary(itineraryWithVia, "x-0");
 

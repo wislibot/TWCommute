@@ -170,6 +170,8 @@ export const Leg = z.object({
   geometry: z.string().optional(),
   route: RouteInfo.optional(),
   headsign: z.string().optional(),
+  /** The headsign in English, when it is a TRA station (the GTFS has no English for those). */
+  headsignEn: z.string().optional(),
   tripId: z.string().optional(),
   realtime: Realtime,
   live: LiveArrival.optional(),
@@ -231,6 +233,8 @@ export const Departure = z.object({
   trainClass: TrainClass.optional(),
   mode: LegMode,
   headsign: z.string().optional(),
+  /** The headsign in English, when it is a TRA station (the GTFS has no English for those). */
+  headsignEn: z.string().optional(),
   /**
    * Timetabled time. For a bus with no timetabled departure in the board's window (headway
    * trips, or a timetable that misses buses TDX tracks) it is the predicted time, as `estimated`.

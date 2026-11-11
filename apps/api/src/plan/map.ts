@@ -1,6 +1,6 @@
-import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, Realtime } from "@twc/contracts";
+import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, Locale, Realtime } from "@twc/contracts";
 import { parseIsoDuration } from "../lib/duration";
-import { routeLabel } from "../lib/ids";
+import { routeLabel, traStationEn } from "../lib/ids";
 import type { OtpItinerary, OtpLeg, OtpLegTime, OtpPlace, OtpRentalStation } from "../otp/types";
 
 const MODE_MAP: Record<string, LegMode> = {
@@ -44,10 +44,12 @@ function dockInfo(s: OtpRentalStation | null, fallback: OtpPlace): DockInfo | un
   };
 }
 
-function place(p: OtpPlace): LegPlace {
+function place(p: OtpPlace, locale?: Locale): LegPlace {
   const bikeStation = dockInfo(p.vehicleRentalStation, p);
+  // OTP has English for bus stops but not TRA stations, so those come from TDX's station list.
+  const en = locale && locale !== "zh-TW" ? traStationEn(p.stop?.gtfsId) : undefined;
   return {
-    name: p.name ?? p.vehicleRentalStation?.name ?? "",
+    name: en ?? p.name ?? p.vehicleRentalStation?.name ?? "",
     lat: p.lat,
     lon: p.lon,
     ...(p.stop ? { stopId: p.stop.gtfsId, ...(p.stop.code ? { stopCode: p.stop.code } : {}) } : {}),
@@ -62,13 +64,13 @@ function realtimeOf(leg: OtpLeg): Realtime {
     : "scheduled";
 }
 
-export function mapLeg(leg: OtpLeg): Leg {
+export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
   const mode = mapMode(leg.mode);
   const label = routeLabel(leg.route?.gtfsId ?? "", leg.route?.shortName, leg.headsign);
   return {
     mode,
-    from: place(leg.from),
-    to: place(leg.to),
+    from: place(leg.from, locale),
+    to: place(leg.to, locale),
     start: legTime(leg.start),
     end: legTime(leg.end),
     durationSeconds: leg.duration ?? 0,
@@ -88,6 +90,7 @@ export function mapLeg(leg: OtpLeg): Leg {
         }
       : {}),
     ...(label.headsign ? { headsign: label.headsign } : {}),
+    ...(label.headsignEn ? { headsignEn: label.headsignEn } : {}),
     ...(leg.trip ? { tripId: leg.trip.gtfsId } : {}),
     realtime: leg.transitLeg ? realtimeOf(leg) : "scheduled",
     rentedBike: leg.rentedBike ?? false,
@@ -95,8 +98,8 @@ export function mapLeg(leg: OtpLeg): Leg {
 }
 
 /** Map an OTP itinerary. Stops on the way are marked by `joinSegments` (chain.ts). */
-export function mapItinerary(it: OtpItinerary, id: string): Itinerary {
-  const legs = it.legs.filter((l): l is OtpLeg => l !== null).map(mapLeg);
+export function mapItinerary(it: OtpItinerary, id: string, locale?: Locale): Itinerary {
+  const legs = it.legs.filter((l): l is OtpLeg => l !== null).map((l) => mapLeg(l, locale));
   const first = legs[0];
   const last = legs.at(-1);
   return {

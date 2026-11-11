@@ -24,7 +24,8 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   // as the title next to a plain "Train" chip.
   const longName =
     (dep.mode === "RAIL" && !/^\d+$/.test(dep.routeShortName ?? "")) || (dep.routeShortName?.length ?? 0) > 6;
-  const towards = dep.headsign ? t("leg.towards", { headsign: dep.headsign }) : longName ? dep.routeShortName : null;
+  const headsign = (locale !== "zh-TW" && dep.headsignEn) || dep.headsign;
+  const towards = headsign ? t("leg.towards", { headsign }) : longName ? dep.routeShortName : null;
   const title = [dep.trainClass && t(`train.${dep.trainClass}`), towards].filter(Boolean).join(" · ") || null;
   // Bus timetables are too rough for "late"; trains run to the minute.
   const late =

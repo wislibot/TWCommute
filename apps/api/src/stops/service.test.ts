@@ -191,13 +191,21 @@ describe("stop names", () => {
     });
     const otp = {
       query: vi.fn().mockResolvedValue({
-        stopsByRadius: { edges: [{ node: stop("市政府", "Taipei City Hall") }, { node: stop("新站", "新站") }] },
+        stopsByRadius: {
+          edges: [
+            { node: stop("市政府", "Taipei City Hall") },
+            { node: stop("新站", "新站") },
+            { node: { ...stop("新竹", "新竹"), stop: { ...stop("新竹", "新竹").stop, gtfsId: "tw:TRA_1210" } } },
+          ],
+        },
       }),
     };
     const out = await nearbyStops(25, 121.5, 500, { otp });
     expect(out.map((s) => [s.name, s.nameEn])).toEqual([
       ["市政府", "Taipei City Hall"],
       ["新站", undefined],
+      // TRA stations have no English in the GTFS: it comes from TDX's station list.
+      ["新竹", "Hsinchu"],
     ]);
     const board = await stopDepartures(
       "tw:TPE15209",

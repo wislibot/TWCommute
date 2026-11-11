@@ -1,5 +1,5 @@
 import type { Departure, DepartureBoard, StopSummary } from "@twc/contracts";
-import { localId, routeLabel, tdxRouteKey } from "../lib/ids";
+import { localId, routeLabel, tdxRouteKey, traStationEn } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
@@ -13,9 +13,10 @@ export interface StopDeps {
   now?: () => Date;
 }
 
-/** OTP gives the Chinese name again when a stop has no English one. */
-function english(zh: string, en: string | null): { nameEn?: string } {
-  return en && en !== zh ? { nameEn: en } : {};
+/** OTP gives the Chinese name again when a stop has no English one; TRA stations have none in the GTFS. */
+function english(id: string, zh: string, en: string | null): { nameEn?: string } {
+  const name = en && en !== zh ? en : traStationEn(id);
+  return name ? { nameEn: name } : {};
 }
 
 export async function nearbyStops(
@@ -34,7 +35,7 @@ export async function nearbyStops(
       return {
         id: s.gtfsId,
         name: s.name,
-        ...english(s.name, s.nameEn),
+        ...english(s.gtfsId, s.name, s.nameEn),
         ...(s.code ? { code: s.code } : {}),
         lat: s.lat,
         lon: s.lon,
@@ -90,6 +91,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
         ...(label.trainClass ? { trainClass: label.trainClass } : {}),
         mode: mapMode(trip.route.mode),
         ...(label.headsign ? { headsign: label.headsign } : {}),
+        ...(label.headsignEn ? { headsignEn: label.headsignEn } : {}),
         scheduled: new Date(base + (st.scheduledDeparture ?? 0) * 1000).toISOString(),
         ...(hasRt ? { estimated: new Date(base + (st.realtimeDeparture ?? 0) * 1000).toISOString() } : {}),
         realtime: hasRt ? "live" : "scheduled",
@@ -188,7 +190,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     stop: {
       id: stop.gtfsId,
       name: stop.name,
-      ...english(stop.name, stop.nameEn),
+      ...english(stop.gtfsId, stop.name, stop.nameEn),
       ...(stop.code ? { code: stop.code } : {}),
       lat: stop.lat,
       lon: stop.lon,

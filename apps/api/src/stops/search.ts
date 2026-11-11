@@ -1,4 +1,5 @@
 import type { Locale, SearchResult } from "@twc/contracts";
+import { traStationEn } from "../lib/ids";
 import type { OtpClient } from "../otp/client";
 import { SEARCH_INDEX_QUERY } from "../otp/queries";
 import type { OtpSearchIndexData, OtpSearchStop } from "../otp/types";
@@ -46,17 +47,19 @@ function fromEachWord(name: string): string[] {
 }
 
 function toEntry(s: OtpSearchStop, kind: Entry["kind"]): Entry {
+  // OTP repeats the Chinese name when there is no English one; TRA stations have none in the GTFS.
+  const en = s.en && s.en !== s.zh ? s.en : (traStationEn(s.gtfsId) ?? s.en);
   return {
     id: s.gtfsId,
     kind,
     zh: s.zh,
-    en: s.en,
+    en,
     lat: s.lat,
     lon: s.lon,
     modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
     ...(s.parentStation ? { parent: s.parentStation.gtfsId } : {}),
-    keys: [...new Set([normalizeName(s.zh), normalizeName(s.en)])],
-    wordStarts: [...new Set([...fromEachWord(s.zh), ...fromEachWord(s.en)])],
+    keys: [...new Set([normalizeName(s.zh), normalizeName(en)])],
+    wordStarts: [...new Set([...fromEachWord(s.zh), ...fromEachWord(en)])],
   };
 }
 

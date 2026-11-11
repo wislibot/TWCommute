@@ -45,7 +45,7 @@ async function planDirect(req: PlanRequest, deps: PlanDeps, now: Date): Promise<
   return {
     itineraries: (conn.edges ?? [])
       .filter((e): e is NonNullable<typeof e> => e !== null)
-      .map((e, i) => mapItinerary(e.node, `${conn.pageInfo.startCursor ?? "p"}-${i}`)),
+      .map((e, i) => mapItinerary(e.node, `${conn.pageInfo.startCursor ?? "p"}-${i}`, req.locale)),
     errors: conn.routingErrors.map((e) => ({ code: e.code, message: e.description })),
     ...(conn.pageInfo.hasNextPage && conn.pageInfo.endCursor ? { nextCursor: `next:${conn.pageInfo.endCursor}` } : {}),
     ...(conn.pageInfo.hasPreviousPage && conn.pageInfo.startCursor

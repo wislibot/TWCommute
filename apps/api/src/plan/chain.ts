@@ -117,7 +117,7 @@ async function searchSegment(
   const conn = data.planConnection;
   const options = (conn?.edges ?? [])
     .filter((e): e is NonNullable<typeof e> => e !== null)
-    .map((e, i) => mapItinerary(e.node, `s${segment}.${i}`))
+    .map((e, i) => mapItinerary(e.node, `s${segment}.${i}`, req.locale))
     .filter((it) => it.legs.length > 0);
   const errors = (conn?.routingErrors ?? []).map((e) => ({
     code: e.code,
