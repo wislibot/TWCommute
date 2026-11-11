@@ -82,6 +82,10 @@
     ],
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": { "projectId": "e1edd7e0-eb69-4707-b3f8-8e527cf249cf" }
+    },
+    "owner": "tuanmudawisli"
   }
 }
