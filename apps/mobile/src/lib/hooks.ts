@@ -91,28 +91,33 @@ export function useNow(ms = 30_000): number {
   return now;
 }
 
-/** Current position if the user allows it; null otherwise (the app works without it). */
+/**
+ * Current position if the user allows it; null otherwise (the app works without it).
+ * `locate` asks again, for a user who allowed location after the first ask failed.
+ */
 export function useCurrentPosition() {
   const [pos, setPos] = useState<{ lat: number; lon: number } | null>(null);
-  const [denied, setDenied] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt is the retry trigger.
   useEffect(() => {
     let cancelled = false;
+    let sub: Location.LocationSubscription | undefined;
+    const set = (l: Location.LocationObject | null) => {
+      if (l && !cancelled) setPos({ lat: l.coords.latitude, lon: l.coords.longitude });
+    };
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        if (!cancelled) setDenied(true);
-        return;
-      }
-      const last = await Location.getLastKnownPositionAsync();
-      if (last && !cancelled) setPos({ lat: last.coords.latitude, lon: last.coords.longitude });
-      const fresh = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      if (!cancelled) setPos({ lat: fresh.coords.latitude, lon: fresh.coords.longitude });
-    })().catch(() => {
-      if (!cancelled) setDenied(true);
-    });
+      if (status !== "granted" || cancelled) return;
+      set(await Location.getLastKnownPositionAsync());
+      // Watch, not ask once: Android's one-shot request fails when it has no fresh fix (after install, indoors).
+      const s = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, distanceInterval: 25 }, set);
+      if (cancelled) s.remove();
+      else sub = s;
+    })().catch(() => {});
     return () => {
       cancelled = true;
+      sub?.remove();
     };
-  }, []);
-  return { pos, denied };
+  }, [attempt]);
+  return { pos, locate: () => setAttempt((n) => n + 1) };
 }

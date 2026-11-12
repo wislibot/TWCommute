@@ -75,7 +75,7 @@ export default function HomeScreen() {
   const theme = useTheme();
   const dark = useColorScheme() === "dark";
   const camera = useRef<CameraRef>(null);
-  const { pos } = useCurrentPosition();
+  const { pos, locate } = useCurrentPosition();
   const [bbox, setBbox] = useState<BBox | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [zoom, setZoom] = useState(15);
@@ -98,9 +98,13 @@ export default function HomeScreen() {
     if (targetLat !== undefined && targetLon !== undefined)
       camera.current?.flyTo({ center: [targetLon, targetLat], zoom: 15 });
   };
+  // Center by itself only until the first GPS fix; after that the position updates as the user moves, and must not pull the map away from where they panned.
+  const centered = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: recenter reads exactly these values.
   useEffect(() => {
-    if (mapReady) recenter();
+    if (!mapReady || centered.current) return;
+    recenter();
+    if (pos) centered.current = true;
   }, [targetLat, targetLon, mapReady]);
 
   // Remember the position to about 100 m, so GPS jitter does not rewrite storage.
@@ -208,7 +212,16 @@ export default function HomeScreen() {
       )}
 
       <BottomSheet
-        accessory={<MapButton icon="locate" onPress={recenter} accessibilityLabel={t("home.locate")} />}
+        accessory={
+          <MapButton
+            icon="locate"
+            onPress={() => {
+              recenter();
+              if (!pos) locate();
+            }}
+            accessibilityLabel={t("home.locate")}
+          />
+        }
         header={
           <>
             <View style={styles.searchRow}>
