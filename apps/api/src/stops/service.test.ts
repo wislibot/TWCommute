@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EtaQuery, EtaResult } from "../lib/ingest-client";
 import type { OtpStopDeparturesData, OtpStoptime } from "../otp/types";
-import { nearbyStops, stopDepartures } from "./service";
+import { lineAround, nearbyStops, stopDepartures } from "./service";
 
 // 2026-10-12 00:00 +08:00, the service day OTP reports for Taipei.
 const SERVICE_DAY = Date.parse("2026-10-12T00:00:00+08:00") / 1000;
@@ -212,5 +212,30 @@ describe("stop names", () => {
       deps([], async () => []),
     );
     expect(board?.stop.nameEn).toBe("Taipei Main Station (Zhongxiao)");
+  });
+});
+
+describe("lineAround", () => {
+  const st = (id: string, name: string, at: number) => ({
+    scheduledDeparture: at,
+    stop: { gtfsId: id, name, nameEn: null },
+  });
+  const trip = [st("a", "A", 100), st("b", "B", 160), st("c", "C", 220), st("d", "D", 300), st("b", "B", 400)];
+
+  it("keeps the stops before the boarding stop and one after, with offsets from it", () => {
+    expect(lineAround(trip, "c", 220)).toEqual({
+      stops: [
+        { name: "A", offsetSeconds: -120 },
+        { name: "B", offsetSeconds: -60 },
+        { name: "C", offsetSeconds: 0 },
+        { name: "D", offsetSeconds: 80 },
+      ],
+      boardIndex: 2,
+    });
+  });
+
+  it("picks the visit at this departure's time on a loop, and nothing when the stop is not on the trip", () => {
+    expect(lineAround(trip, "b", 400)?.boardIndex).toBe(4);
+    expect(lineAround(trip, "z", 220)).toBeUndefined();
   });
 });

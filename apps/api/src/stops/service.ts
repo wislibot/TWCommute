@@ -1,9 +1,9 @@
-import type { Departure, DepartureBoard, StopSummary } from "@twc/contracts";
+import type { Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
 import { localId, routeLabel, tdxRouteKey, traStationEn } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
-import type { OtpStopDeparturesData, OtpStopsNearbyData } from "../otp/types";
+import type { OtpStopDeparturesData, OtpStopsNearbyData, OtpStoptime } from "../otp/types";
 import { mapMode } from "../plan/map";
 import { serviceAlert, silentFeeds } from "../plan/service-alert";
 
@@ -43,6 +43,34 @@ export async function nearbyStops(
         modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
       };
     });
+}
+
+/** Stops drawn on a departure's line: this many before the boarding stop, and after it. */
+const LINE_BEFORE = 4;
+const LINE_AFTER = 1;
+
+/**
+ * The trip's stops around the boarding stop, for the app's line strip. The boarding stop is the one
+ * with this stop's id at this departure's time (a loop route passes a stop twice).
+ */
+export function lineAround(
+  stoptimes: NonNullable<OtpStoptime["trip"]>["stoptimes"],
+  stopId: string,
+  departure: number,
+): Departure["line"] | undefined {
+  const times = (stoptimes ?? []).filter(
+    (t): t is { scheduledDeparture: number; stop: { gtfsId: string; name: string; nameEn: string | null } } =>
+      !!t?.stop && t.scheduledDeparture !== null,
+  );
+  const board = times.findIndex((t) => t.stop.gtfsId === stopId && t.scheduledDeparture === departure);
+  if (board < 0) return undefined;
+  const from = Math.max(0, board - LINE_BEFORE);
+  const stops: LineStop[] = times.slice(from, board + LINE_AFTER + 1).map((t) => ({
+    name: t.stop.name,
+    ...english(t.stop.gtfsId, t.stop.name, t.stop.nameEn),
+    offsetSeconds: t.scheduledDeparture - departure,
+  }));
+  return { stops, boardIndex: board - from };
 }
 
 /** The ingest endpoint accepts at most this many queries per call. */
@@ -96,6 +124,8 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
         ...(hasRt ? { estimated: new Date(base + (st.realtimeDeparture ?? 0) * 1000).toISOString() } : {}),
         realtime: hasRt ? "live" : "scheduled",
       };
+      const line = lineAround(trip.stoptimes, stop.gtfsId, st.scheduledDeparture ?? 0);
+      if (line) dep.line = line;
       const route = tdxRouteKey(trip.route.gtfsId);
       if (hasRt || !stopUid || !route || (dep.mode !== "BUS" && dep.mode !== "COACH")) return { dep };
       const direction = route.direction ?? (trip.directionId === null ? undefined : Number(trip.directionId));

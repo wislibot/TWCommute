@@ -1,111 +1,66 @@
-import {
-  type CameraRef,
-  GeoJSONSource,
-  Layer,
-  Marker,
-  type ViewStateChangeEvent,
-} from "@maplibre/maplibre-react-native";
-import type { BBox, StopSummary } from "@twc/contracts";
+import type { Departure, LegMode } from "@twc/contracts";
 import { router } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type NativeSyntheticEvent, ScrollView, StyleSheet, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
 import { Icon, MODE_ICONS } from "@/components/icon";
-import { NearbyBikes, NearbyDepartures, nearbyPlaces } from "@/components/nearby";
-import { BottomSheet } from "@/components/sheet";
+import { BikeCard, nearbyPlaces } from "@/components/nearby";
+import { RouteCard } from "@/components/route-card";
 import { ThemedText } from "@/components/themed-text";
-import { TransitMap } from "@/components/transit-map";
-import { Chip, IconButton, MapButton, SearchField, Segmented } from "@/components/ui";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { ThemedView } from "@/components/themed-view";
+import { FilterChip, pressed } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { errorText } from "@/lib/api";
 import { DEFAULT_CENTER } from "@/lib/config";
-import type { StopGroup } from "@/lib/departures";
-import { bikesGeoJson, bikesOutOfService, spreadPins } from "@/lib/geo";
-import { useBikes, useCurrentPosition, useLocale, useNearbyStops, usePinyin } from "@/lib/hooks";
-import { legColor } from "@/lib/modes";
+import { departureTime, nextByRoute, routeKey, type StopGroup } from "@/lib/departures";
+import { formatDistance } from "@/lib/format";
+import { bboxAround, bikesOutOfService, distanceMeters } from "@/lib/geo";
+import { useBikes, useBoards, useCurrentPosition, useLocale, useNearbyStops, useNow, usePinyin } from "@/lib/hooks";
 import { useDraft, useSettings } from "@/lib/store";
 
-/** Only load bike stations once zoomed in far enough for the pins to be useful. */
-const MIN_BIKE_ZOOM = 14;
+type Filter = "all" | "bus" | "train" | "bike";
 
-type Tab = "departures" | "bikes";
+/** Route cards on the home screen, nearest stop's routes first among equals, soonest first. */
+const MAX_CARDS = 8;
+const BUS_MODES: readonly LegMode[] = ["BUS", "COACH"];
 
-function stopsGeoJson(stops: readonly StopSummary[], dark: boolean): GeoJSON.FeatureCollection<GeoJSON.Point> {
-  return {
-    type: "FeatureCollection",
-    features: stops.map((s) => ({
-      type: "Feature",
-      id: s.id,
-      properties: { color: legColor(s.modes[0] ?? "OTHER", undefined, dark) },
-      geometry: { type: "Point", coordinates: [s.lon, s.lat] },
-    })),
-  };
-}
-
-/** A nearby place as a labelled pin: a React Native view over the map, so its name carries pinyin. */
-function PlacePin({ place }: { place: StopGroup }) {
-  const theme = useTheme();
-  const dark = useColorScheme() === "dark";
-  const mode = place.modes[0] ?? "OTHER";
-  // One line fits one name: English outside Chinese, unless pinyin is on to match the signs.
-  const locale = useLocale();
-  const pinyin = usePinyin();
-  const english = locale !== "zh-TW" && !pinyin ? place.nameEn : undefined;
-  return (
-    <View style={[styles.pin, { backgroundColor: legColor(mode, undefined, dark), shadowColor: theme.shadow }]}>
-      <Icon name={MODE_ICONS[mode]} size={14} color="#FFFFFF" />
-      <ThemedText type="small" lang={english ? undefined : "zh"} style={styles.pinText} numberOfLines={1}>
-        {english ?? place.name}
-      </ThemedText>
-    </View>
-  );
+/** A route at one nearby place, with every departure of it there, for one card. */
+interface RouteGroup {
+  key: string;
+  place: StopGroup;
+  deps: Departure[];
 }
 
 /**
- * The map with a sheet over it: search, the pinyin switch and settings at the top of the sheet, two
- * shortcuts, then a Departures / YouBike switch that changes both the list and the pins on the map.
+ * Home, as a "Live Line": where you are, then each route leaving near you as a line with its buses
+ * and trains moving toward your stop, the nearest YouBike station, and one ink bar to go somewhere.
+ * The map is one tap away.
  */
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const dark = useColorScheme() === "dark";
-  const camera = useRef<CameraRef>(null);
-  const { pos, locate } = useCurrentPosition();
-  const [bbox, setBbox] = useState<BBox | null>(null);
-  const [mapReady, setMapReady] = useState(false);
-  const [zoom, setZoom] = useState(15);
-  const [tab, setTab] = useState<Tab>("departures");
-  const bikes = useBikes(bbox);
-  const { lastPosition, setLastPosition, setPinyin } = useSettings();
+  const insets = useSafeAreaInsets();
+  const locale = useLocale();
   const pinyin = usePinyin();
-  const { bikeShare, setBikeShare } = useDraft();
+  const now = useNow(15_000);
+  const { pos } = useCurrentPosition();
+  const { lastPosition, setLastPosition, setPinyin } = useSettings();
+  const [filter, setFilter] = useState<Filter>("all");
+  const [showPlaces, setShowPlaces] = useState(false);
+
   // Until the phone's location arrives, start where the user was last seen rather than on Taipei.
   const target = pos ?? lastPosition;
   const nearby = useNearbyStops(target ?? { lat: DEFAULT_CENTER[1], lon: DEFAULT_CENTER[0] });
   const stops = nearby.data?.stops ?? [];
   const places = useMemo(() => nearbyPlaces(stops), [stops]);
-  const pins = useMemo(() => spreadPins(places, zoom), [places, zoom]);
+  const ids = places.flatMap((p) => p.ids);
+  const boards = useBoards(ids);
+  const bikes = useBikes(target ? bboxAround(target, 0.006) : null);
   const outage = bikes.data !== undefined && bikesOutOfService(bikes.data.stations);
-
-  // A position that arrives before the map has loaded would be dropped, leaving the map on Taipei.
-  const [targetLat, targetLon] = [target?.lat, target?.lon];
-  const recenter = () => {
-    if (targetLat !== undefined && targetLon !== undefined)
-      camera.current?.flyTo({ center: [targetLon, targetLat], zoom: 15 });
-  };
-  // Center by itself only until the first GPS fix; after that the position updates as the user moves, and must not pull the map away from where they panned.
-  const centered = useRef(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: recenter reads exactly these values.
-  useEffect(() => {
-    if (!mapReady || centered.current) return;
-    recenter();
-    if (pos) centered.current = true;
-  }, [targetLat, targetLon, mapReady]);
+  const here = places[0];
 
   // Remember the position to about 100 m, so GPS jitter does not rewrite storage.
   useEffect(() => {
@@ -114,202 +69,286 @@ export default function HomeScreen() {
     if (rounded.lat !== lastPosition?.lat || rounded.lon !== lastPosition?.lon) setLastPosition(rounded);
   }, [pos, lastPosition, setLastPosition]);
 
-  const onRegionDidChange = (e: NativeSyntheticEvent<ViewStateChangeEvent>) => {
-    const { zoom, bounds } = e.nativeEvent;
-    setZoom(Math.round(zoom * 2) / 2);
-    if (zoom < MIN_BIKE_ZOOM) return setBbox(null);
-    const [minLon, minLat, maxLon, maxLat] = bounds;
-    setBbox({ minLon, minLat, maxLon, maxLat });
-  };
+  // One card per route and direction; a route at two nearby places is drawn at the nearer one.
+  const routes: RouteGroup[] = [];
+  const seen = new Set<string>();
+  for (const place of places) {
+    const deps = place.ids.flatMap((id) => boards[ids.indexOf(id)]?.data?.departures ?? []);
+    for (const first of nextByRoute(deps, now, 6)) {
+      const key = routeKey(first);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const same = deps.filter((d) => routeKey(d) === key && departureTime(d) >= now - 60_000);
+      routes.push({ key, place, deps: same.sort((a, b) => departureTime(a) - departureTime(b)) });
+    }
+  }
+  const shown = routes
+    .filter((r) => {
+      const mode = r.deps[0]?.mode ?? "OTHER";
+      if (filter === "bus") return BUS_MODES.includes(mode);
+      if (filter === "train") return !BUS_MODES.includes(mode);
+      return filter === "all";
+    })
+    .sort((a, b) => departureTime(a.deps[0] as Departure) - departureTime(b.deps[0] as Departure))
+    .slice(0, MAX_CARDS);
+  const loading = nearby.isLoading || boards.some((b) => b.isLoading);
 
-  const openStop = (id: string | undefined) => id && router.push({ pathname: "/stop/[id]", params: { id } });
+  const stations = useMemo(() => {
+    if (!bikes.data || !target) return [];
+    return bikes.data.stations
+      .map((s) => ({ s, d: distanceMeters(target, s) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, filter === "bike" ? 8 : 1);
+  }, [bikes.data, target, filter]);
+
+  const placeName = (p: StopGroup) => (locale !== "zh-TW" && !pinyin && p.nameEn) || p.name;
+  const within = places.reduce((m, p) => Math.max(m, p.distanceMeters ?? 0), 0);
   const planWithStops = () => {
     const draft = useDraft.getState();
     if (draft.vias.length === 0) draft.addVia();
     router.push("/plan");
   };
-  // Empty stations amber-ringed, out-of-service ones grey; the number is bikes to rent.
-  const quiet = dark ? "#22262D" : "#FFFFFF";
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.map }]}>
-      <TransitMap
-        center={DEFAULT_CENTER}
-        cameraRef={camera}
-        showUser
-        onRegionDidChange={onRegionDidChange}
-        onReady={() => setMapReady(true)}
+    <ThemedView style={styles.flex}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 96 }]}
       >
-        {tab === "bikes" && bikes.data && (
-          <GeoJSONSource id="bikes" data={bikesGeoJson(bikes.data.stations)}>
-            <Layer
-              id="bike-pins"
-              type="circle"
-              paint={{
-                "circle-radius": 15,
-                "circle-color": ["match", ["get", "level"], "ok", "#FFB400", "few", "#FFB400", quiet],
-                "circle-stroke-width": 2.5,
-                "circle-stroke-color": [
-                  "match",
-                  ["get", "level"],
-                  "none",
-                  "#F59E0B",
-                  "unknown",
-                  dark ? "#3A404A" : "#C3C9D2",
-                  "#FFFFFF",
-                ],
-              }}
-            />
-            <Layer
-              id="bike-counts"
-              type="symbol"
-              layout={{
-                "text-field": ["case", [">=", ["get", "bikes"], 0], ["to-string", ["get", "bikes"]], "–"],
-                "text-font": ["Noto Sans Bold"],
-                "text-size": 14,
-                "text-allow-overlap": true,
-                "text-ignore-placement": true,
-              }}
-              paint={{
-                "text-color": ["match", ["get", "level"], "none", theme.cautionBody, "unknown", theme.icon, "#1A1300"],
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {tab === "departures" && stops.length > 0 && (
-          <GeoJSONSource id="stops" data={stopsGeoJson(stops, dark)}>
-            <Layer
-              id="stop-dots"
-              type="circle"
-              paint={{
-                "circle-radius": 6,
-                "circle-color": quiet,
-                "circle-stroke-width": 3,
-                "circle-stroke-color": ["get", "color"],
-              }}
-            />
-          </GeoJSONSource>
-        )}
-        {tab === "departures" &&
-          pins.map((p) => (
-            <Marker
-              key={p.name}
-              id={p.ids[0]}
-              lngLat={[p.lon, p.lat]}
-              anchor="bottom"
-              offset={[0, -10]}
-              onPress={() => openStop(p.ids[0])}
-            >
-              <PlacePin place={p} />
-            </Marker>
-          ))}
-      </TransitMap>
-
-      {outage && (
-        <SafeAreaView edges={["top"]} style={styles.top} pointerEvents="box-none">
-          <BikeOutageNotice floating />
-        </SafeAreaView>
-      )}
-
-      <BottomSheet
-        accessory={
-          <MapButton
-            icon="locate"
-            onPress={() => {
-              recenter();
-              if (!pos) locate();
-            }}
-            accessibilityLabel={t("home.locate")}
-          />
-        }
-        header={
-          <>
-            <View style={styles.searchRow}>
-              <View style={styles.flex}>
-                <SearchField placeholder={t("plan.toPlaceholder")} onPress={() => router.push("/plan")} />
-              </View>
-              <IconButton
-                size={52}
-                on={pinyin}
-                onPress={() => setPinyin(!pinyin)}
-                accessibilityLabel={t("home.pinyin")}
-              >
-                <ThemedText
-                  lang="zh"
-                  style={[styles.pinyinGlyph, { color: pinyin ? theme.brandOnTint : theme.onFill }]}
-                >
-                  拼
-                </ThemedText>
-              </IconButton>
-              <IconButton
-                size={52}
-                icon="tune"
-                onPress={() => router.push("/settings")}
-                accessibilityLabel={t("settings.title")}
-              />
-            </View>
-            <View style={styles.chips}>
-              <Chip icon="route" label={t("home.planStops")} tint onPress={planWithStops} />
-              <Chip icon="bike" label={t("home.bikeTransit")} on={bikeShare} onPress={() => setBikeShare(!bikeShare)} />
-            </View>
-            <Segmented<Tab>
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: "departures", label: t("home.departures") },
-                { value: "bikes", label: t("leg.BICYCLE") },
-              ]}
-            />
-          </>
-        }
-      >
-        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 16 }]}>
-          {tab === "departures" ? (
-            places.length > 0 ? (
-              <NearbyDepartures places={places} />
-            ) : (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-                {nearby.isError
-                  ? t(errorText(nearby.error))
-                  : nearby.isLoading
-                    ? t("common.loading")
-                    : t("home.noStops")}
+        <View style={styles.topRow}>
+          <ThemedText type="label" themeColor="textTertiary" style={styles.flex}>
+            {pos ? t("home.youreAt") : t("home.near")}
+          </ThemedText>
+          <RoundButton small glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
+          <RoundButton small icon="tune" label={t("settings.title")} onPress={() => router.push("/settings")} />
+        </View>
+        <View style={styles.header}>
+          <Pressable
+            style={styles.flex}
+            onPress={() => setShowPlaces((s) => !s)}
+            disabled={places.length === 0}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showPlaces }}
+          >
+            <View style={styles.placeRow}>
+              <ThemedText type="title" lang="zh" numberOfLines={2} style={[styles.flexShrink, styles.placeName]}>
+                {here ? placeName(here) : nearby.isLoading ? t("common.loading") : t("home.noStops")}
               </ThemedText>
-            )
-          ) : (
-            <NearbyBikes stations={bikes.data?.stations} from={target} />
-          )}
-          <DataCredit />
+              {here && <Icon name="chevronDown" size={18} color={theme.text} />}
+            </View>
+            {here && (
+              <ThemedText type="footnote" lang="zh" themeColor="textSecondary" numberOfLines={1}>
+                {[
+                  placeName(here) !== here.name ? here.name : null,
+                  t("home.stopsWithin", { count: places.length, distance: formatDistance(within) }),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </ThemedText>
+            )}
+          </Pressable>
+          <RoundButton icon="map" label={t("home.map")} onPress={() => router.push("/map")} />
+        </View>
+
+        {showPlaces && (
+          <View style={[styles.places, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
+            {places.map((p, i) => (
+              <Pressable
+                key={p.name}
+                onPress={() => p.ids[0] && router.push({ pathname: "/stop/[id]", params: { id: p.ids[0] } })}
+                accessibilityRole="button"
+                style={({ pressed: down }) => [
+                  styles.placeItem,
+                  i > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                  down && { opacity: 0.6 },
+                ]}
+              >
+                <Icon name={MODE_ICONS[p.modes[0] ?? "OTHER"]} size={18} color={theme.textSecondary} />
+                <ThemedText lang="zh" style={styles.flex} numberOfLines={1}>
+                  {placeName(p)}
+                </ThemedText>
+                {p.distanceMeters !== undefined && (
+                  <ThemedText type="small" themeColor="textTertiary">
+                    {formatDistance(p.distanceMeters)}
+                  </ThemedText>
+                )}
+                <Icon name="chevron" size={14} color={theme.icon} />
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+          {(
+            [
+              ["all", t("home.all")],
+              ["bus", t("leg.BUS")],
+              ["train", t("leg.RAIL")],
+              ["bike", t("leg.BICYCLE")],
+            ] as const
+          ).map(([value, label]) => (
+            <FilterChip key={value} label={label} on={filter === value} onPress={() => setFilter(value)} />
+          ))}
         </ScrollView>
-      </BottomSheet>
-    </View>
+
+        {outage && <BikeOutageNotice />}
+
+        {filter !== "bike" &&
+          shown.map((r) => (
+            <RouteCard
+              key={`${r.place.name}|${r.key}`}
+              deps={r.deps}
+              now={now}
+              stop={places.length > 1 ? placeName(r.place) : undefined}
+              onPress={() => r.place.ids[0] && router.push({ pathname: "/stop/[id]", params: { id: r.place.ids[0] } })}
+            />
+          ))}
+        {filter !== "bike" && shown.length === 0 && (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+            {nearby.isError ? t(errorText(nearby.error)) : loading ? t("common.loading") : t("stop.noDepartures")}
+          </ThemedText>
+        )}
+
+        {stations.map(({ s, d }) => (
+          <BikeCard key={s.id} station={s} distance={d} />
+        ))}
+        {filter === "bike" && stations.length === 0 && (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+            {bikes.isLoading ? t("common.loading") : t("bike.none")}
+          </ThemedText>
+        )}
+        <DataCredit />
+      </ScrollView>
+
+      <View style={[styles.dock, { paddingBottom: insets.bottom + 8, backgroundColor: theme.background }]}>
+        <Pressable
+          onPress={() => router.push("/plan")}
+          accessibilityRole="search"
+          style={({ pressed: down }) => [styles.whereTo, { backgroundColor: theme.tint }, down && pressed]}
+        >
+          <Icon name="search" size={20} color="#FFFFFF" />
+          <ThemedText type="headline" style={[styles.flex, styles.onInk]} numberOfLines={1}>
+            {t("home.whereTo")}
+          </ThemedText>
+          <Pressable
+            onPress={planWithStops}
+            accessibilityRole="button"
+            style={({ pressed: down }) => [styles.planDay, { backgroundColor: theme.inkSoft }, down && pressed]}
+          >
+            <ThemedText type="caption" style={[styles.bold, styles.onInk]} numberOfLines={1}>
+              {t("home.planDay")}
+            </ThemedText>
+          </Pressable>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/ask")}
+          accessibilityRole="button"
+          accessibilityLabel={t("ask.title")}
+          style={({ pressed: down }) => [styles.mic, { backgroundColor: theme.tint }, down && pressed]}
+        >
+          <Icon name="mic" size={22} color="#FFFFFF" />
+        </Pressable>
+      </View>
+    </ThemedView>
+  );
+}
+
+/** A round button: 48 pt with its label under it (Map), or `small`, 36 pt with the label for screen readers only. */
+function RoundButton({
+  icon,
+  glyph,
+  label,
+  on,
+  small,
+  onPress,
+}: {
+  icon?: "map" | "tune";
+  glyph?: string;
+  label: string;
+  on?: boolean;
+  small?: boolean;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={on === undefined ? "button" : "switch"}
+      accessibilityState={on === undefined ? undefined : { checked: on }}
+      accessibilityLabel={label}
+      hitSlop={small ? 4 : undefined}
+      style={({ pressed: down }) => [styles.round, down && pressed]}
+    >
+      <View
+        style={[
+          styles.roundFace,
+          small && styles.smallFace,
+          { backgroundColor: on ? theme.brandTint : theme.surface, borderColor: on ? theme.brandTint : theme.cardEdge },
+        ]}
+      >
+        {icon ? (
+          <Icon name={icon} size={20} color={theme.text} />
+        ) : (
+          <ThemedText lang="zh" plain style={[styles.glyph, { color: on ? theme.brandOnTint : theme.text }]}>
+            {glyph}
+          </ThemedText>
+        )}
+      </View>
+      {!small && (
+        <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1} style={styles.roundLabel}>
+          {label}
+        </ThemedText>
+      )}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
   flex: { flex: 1 },
-  top: { position: "absolute", top: 0, left: 16, right: 16, paddingTop: 8 },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  pinyinGlyph: { fontSize: 19, lineHeight: 24, fontWeight: 700 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  body: { paddingHorizontal: 16, gap: 8 },
+  flexShrink: { flexShrink: 1 },
+  bold: { fontWeight: 700 },
+  onInk: { color: "#FFFFFF" },
+  content: { paddingHorizontal: 16, gap: 10 },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: -6 },
+  header: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingBottom: 2 },
+  placeName: { fontSize: 28, lineHeight: 34 },
+  placeRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  round: { alignItems: "center", gap: 3 },
+  roundFace: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  smallFace: { width: 36, height: 36, borderRadius: 18 },
+  roundLabel: { fontSize: 11 },
+  glyph: { fontSize: 18, lineHeight: 22, fontWeight: 700 },
+  places: { borderRadius: 16, borderWidth: 1.5, paddingHorizontal: 14 },
+  placeItem: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50 },
+  filters: { gap: 8, paddingVertical: 2 },
   hint: { textAlign: "center", padding: 16 },
-  pin: {
+  dock: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    minHeight: 38,
-    borderRadius: 10,
-    paddingLeft: 7,
-    paddingRight: 10,
-    paddingVertical: 3,
-    borderWidth: 1.5,
-    borderColor: "#FFFFFF",
-    shadowOpacity: 0.22,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 8,
   },
-  pinText: { color: "#FFFFFF", fontWeight: 700 },
+  whereTo: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    height: 58,
+    borderRadius: 29,
+    paddingLeft: 20,
+    paddingRight: 10,
+  },
+  planDay: { height: 38, borderRadius: 19, paddingHorizontal: 14, justifyContent: "center" },
+  mic: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center" },
 });

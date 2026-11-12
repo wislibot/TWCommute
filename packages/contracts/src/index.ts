@@ -226,6 +226,15 @@ export const StopSummary = z.object({
 });
 export type StopSummary = z.infer<typeof StopSummary>;
 
+/** A stop on a departure's trip, near the boarding stop (see `Departure.line`). */
+export const LineStop = z.object({
+  name: z.string(),
+  nameEn: z.string().optional(),
+  /** Timetabled seconds from the boarding stop to this one: negative before it, positive after. */
+  offsetSeconds: z.number().int(),
+});
+export type LineStop = z.infer<typeof LineStop>;
+
 export const Departure = z.object({
   routeId: z.string(),
   /** For a TRA train, its train number. */
@@ -244,6 +253,11 @@ export const Departure = z.object({
   realtime: Realtime,
   live: LiveArrival.optional(),
   serviceAlert: ServiceAlert.optional(),
+  /**
+   * The trip's stops around the boarding stop, in order, for drawing the route as a line: a few
+   * before it (where the vehicle comes from) and one after. Absent for headway-only buses.
+   */
+  line: z.object({ stops: z.array(LineStop), boardIndex: z.number().int().min(0) }).optional(),
 });
 export type Departure = z.infer<typeof Departure>;
 
@@ -310,3 +324,26 @@ export type SearchResult = z.infer<typeof SearchResult>;
 
 export const SearchResponse = z.object({ results: z.array(SearchResult) });
 export type SearchResponse = z.infer<typeof SearchResponse>;
+
+/** One turn of an Ask conversation, as the app shows it. */
+export const AskMessage = z.object({
+  role: z.enum(["user", "assistant"]),
+  text: z.string().trim().min(1).max(1000),
+});
+export type AskMessage = z.infer<typeof AskMessage>;
+
+/** Ask: plan by talking. The conversation so far, newest last, and where the rider is. */
+export const AskRequest = z.object({
+  messages: z.array(AskMessage).min(1).max(20),
+  locale: Locale.default("en"),
+  position: z.object({ lat: Latitude, lon: Longitude }).optional(),
+});
+export type AskRequest = z.infer<typeof AskRequest>;
+export type AskRequestInput = z.input<typeof AskRequest>;
+
+export const AskResponse = z.object({
+  reply: z.string(),
+  /** The trip the answer is about, so the app can open its routes. */
+  plan: PlanRequest.optional(),
+});
+export type AskResponse = z.infer<typeof AskResponse>;

@@ -41,7 +41,8 @@
     "later": "15분 늦추기",
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "경유지 {{n}}",
-    "titleStops": "여러 곳 들르는 일정"
+    "titleStops": "하루 노선",
+    "lineHint": "장소를 눌러 변경 · 중간 경유지 추가"
   },
   "results": {
     "title": "경로",
@@ -128,7 +129,10 @@
     "none": "여기에는 대여소가 없어요",
     "zoomIn": "지도를 확대하면 YouBike 대여소가 보여요.",
     "empty": "자전거 없음",
-    "toRent": "대 대여 가능"
+    "toRent": "대 대여 가능",
+    "fewDocks": "빈 거치대 적음",
+    "fine": "거치대 여유",
+    "counts": "자전거 {{bikes}}대 · 전기 {{ebikes}}대 · 빈 거치대 {{docks}}"
   },
   "tpass": {
     "title": "TPASS",
@@ -182,7 +186,14 @@
     "noStops": "근처에 정류장이 없어요.",
     "pinyin": "병음",
     "planStops": "여러 곳 들르기",
-    "bikeTransit": "YouBike 함께 타기"
+    "bikeTransit": "YouBike 함께 타기",
+    "youreAt": "현재 위치",
+    "near": "근처",
+    "stopsWithin": "{{distance}} 안에 정류장 {{count}}곳",
+    "map": "지도",
+    "all": "전체",
+    "whereTo": "어디로 갈까요?",
+    "planDay": "하루 계획"
   },
   "pick": {
     "hint": "핀이 장소에 오도록 지도를 움직이세요.",
@@ -198,5 +209,37 @@
     "noMatch": "‘{{q}}’ 검색 결과가 없어요",
     "tryOther": "영어 이름이나 정류장 표지판의 이름으로 찾아 보세요.",
     "clear": "지우기"
+  },
+  "line": {
+    "you": "현재 위치",
+    "to": "{{headsign}} 방면",
+    "hideMap": "지도 닫기",
+    "boardAt": "승차",
+    "getOffAt": "{{place}}에서 하차 · {{time}}"
+  },
+  "ask": {
+    "title": "물어보기",
+    "greeting": "어디로 가세요?",
+    "sub": "버스, 기차, YouBike에 대해 물어보세요. 입력하거나 마이크를 길게 눌러 말하세요.",
+    "placeholder": "예: “타이베이행 다음 기차”",
+    "send": "보내기",
+    "hold": "길게 눌러 말하기",
+    "listening": "듣는 중…",
+    "thinking": "찾는 중…",
+    "seeRoutes": "경로 보기",
+    "unavailable": "이 서버에서는 아직 물어보기를 쓸 수 없어요.",
+    "busy": "질문이 너무 많아요. 1분 뒤에 다시 해 보세요.",
+    "micDenied": "설정에서 마이크와 음성 인식을 허용해 주세요.",
+    "voiceFailed": "잘 듣지 못했어요. 다시 말하거나 입력해 주세요.",
+    "tile": {
+      "rides": "근처 교통편",
+      "day": "하루 계획",
+      "somewhere": "목적지 가기"
+    },
+    "prompt": {
+      "rides": "근처에서 다음 버스나 기차는 언제예요?",
+      "day": "오후 계획: 디화제에서 90분, 그다음 다다오청 부두.",
+      "somewhere": "타이베이역은 어떻게 가요?"
+    }
   }
 }

@@ -344,6 +344,29 @@ export function Chip({
   );
 }
 
+/** A Live Line filter pill, 40 pt: ink when chosen, outlined otherwise. */
+export function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: on }}
+      style={({ pressed: down }) => [
+        styles.filter,
+        on
+          ? { backgroundColor: theme.tint, borderColor: theme.tint }
+          : { backgroundColor: theme.surface, borderColor: theme.lineAhead },
+        down && pressed,
+      ]}
+    >
+      <ThemedText type="small" style={[styles.bold, { color: on ? "#FFFFFF" : theme.text }]} numberOfLines={1}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
 /** A small neutral fact (stop code, distance, "Direct · walk 320 m"): 30 pt, never a status. */
 export function Tag({ icon, label }: { icon?: IconName; label: string }) {
   const theme = useTheme();
@@ -464,6 +487,14 @@ const styles = StyleSheet.create({
     paddingLeft: 11,
     paddingRight: 14,
     paddingVertical: 4,
+  },
+  filter: {
+    minHeight: 40,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    paddingHorizontal: 18,
+    alignItems: "center",
+    justifyContent: "center",
   },
   tag: {
     flexDirection: "row",

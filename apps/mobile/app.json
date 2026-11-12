@@ -68,6 +68,13 @@
         }
       ],
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "TWCommute uses the microphone while you hold the mic button to ask about a trip.",
+          "speechRecognitionPermission": "TWCommute turns what you say into text so it can plan your trip."
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

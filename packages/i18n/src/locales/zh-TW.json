@@ -41,7 +41,8 @@
     "later": "延後 15 分鐘",
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "停留點 {{n}}",
-    "titleStops": "多站行程"
+    "titleStops": "你的一天路線",
+    "lineHint": "點地點可更換 · 可在途中加站"
   },
   "results": {
     "title": "路線",
@@ -128,7 +129,10 @@
     "none": "這裡沒有站點",
     "zoomIn": "放大地圖即可看到 YouBike 站點。",
     "empty": "無車",
-    "toRent": "輛可借"
+    "toRent": "輛可借",
+    "fewDocks": "空位不多",
+    "fine": "空位充足",
+    "counts": "{{bikes}} 輛可借 · {{ebikes}} 輛電輔車 · {{docks}} 個空位"
   },
   "tpass": {
     "title": "TPASS",
@@ -182,7 +186,14 @@
     "noStops": "附近沒有站牌。",
     "pinyin": "拼音",
     "planStops": "安排多站行程",
-    "bikeTransit": "搭配 YouBike"
+    "bikeTransit": "搭配 YouBike",
+    "youreAt": "你在",
+    "near": "附近",
+    "stopsWithin": "{{distance}} 內有 {{count}} 個站",
+    "map": "地圖",
+    "all": "全部",
+    "whereTo": "要去哪裡？",
+    "planDay": "規劃一天"
   },
   "pick": {
     "hint": "移動地圖，讓圖釘對準地點。",
@@ -198,5 +209,37 @@
     "noMatch": "找不到「{{q}}」",
     "tryOther": "試試英文名稱，或站牌上的名稱。",
     "clear": "清除"
+  },
+  "line": {
+    "you": "你在這",
+    "to": "往 {{headsign}}",
+    "hideMap": "收起地圖",
+    "boardAt": "上車站",
+    "getOffAt": "在 {{place}} 下車 · {{time}}"
+  },
+  "ask": {
+    "title": "問問看",
+    "greeting": "你要去哪裡？",
+    "sub": "問公車、火車和 YouBike。打字，或按住麥克風說話。",
+    "placeholder": "問問看… 例如「下一班去臺北的火車」",
+    "send": "送出",
+    "hold": "按住說話",
+    "listening": "正在聽…",
+    "thinking": "查詢中…",
+    "seeRoutes": "看路線",
+    "unavailable": "這台伺服器還沒開啟「問問看」。",
+    "busy": "問題太多了，請一分鐘後再試。",
+    "micDenied": "請在設定中允許麥克風和語音辨識。",
+    "voiceFailed": "沒聽清楚，請再說一次或打字。",
+    "tile": {
+      "rides": "附近的車",
+      "day": "規劃一天",
+      "somewhere": "去某個地方"
+    },
+    "prompt": {
+      "rides": "我附近下一班公車或火車是幾點？",
+      "day": "幫我排下午：迪化街待 90 分鐘，再去大稻埕碼頭。",
+      "somewhere": "怎麼去臺北車站？"
+    }
   }
 }

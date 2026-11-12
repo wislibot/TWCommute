@@ -8,6 +8,7 @@ import { DataCredit } from "@/components/data-credit";
 import { DepartureRow } from "@/components/departure-row";
 import { BackButton, ErrorState } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
+import { RouteCard } from "@/components/route-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -16,6 +17,7 @@ import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
+import { departureTime, nextByRoute, routeKey } from "@/lib/departures";
 import { formatDistance, formatTime } from "@/lib/format";
 import { useDepartures, useLocale, useNow } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
@@ -34,6 +36,12 @@ export default function StopScreen() {
   const stop = board.data?.stop;
   const departures = board.data?.departures ?? [];
   const mode = stop?.modes[0];
+  // One Live Line card per route and direction, with all its departures on the strip.
+  const routes = nextByRoute(departures, now, 8).map((first) =>
+    departures
+      .filter((d) => routeKey(d) === routeKey(first) && departureTime(d) >= now - 60_000)
+      .sort((a, b) => departureTime(a) - departureTime(b)),
+  );
 
   const startHere = () => {
     if (!stop) return;
@@ -115,6 +123,9 @@ export default function StopScreen() {
                   {stop?.code && <Tag label={t("stop.code", { code: stop.code })} />}
                   {stop?.distanceMeters !== undefined && <Tag label={formatDistance(stop.distanceMeters)} />}
                 </View>
+                {routes.map((deps) => (
+                  <RouteCard key={deps[0] ? routeKey(deps[0]) : ""} deps={deps} now={now} />
+                ))}
                 <View style={styles.boardHeader}>
                   <GroupHeader
                     title={t("stop.nextHour")}

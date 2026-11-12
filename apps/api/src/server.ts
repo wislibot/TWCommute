@@ -1,10 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
+import type Anthropic from "@anthropic-ai/sdk";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
-import { BBox, Locale, PlanRequest } from "@twc/contracts";
+import { AskRequest, BBox, Locale, PlanRequest } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
+import { ask } from "./ask/service";
 import type { IngestClient } from "./lib/ingest-client";
 import type { OtpClient } from "./otp/client";
 import { OtpError } from "./otp/client";
@@ -17,6 +19,8 @@ export interface ApiDeps {
   ingest: Pick<IngestClient, "busEta" | "bikesNearby" | "bikesInBBox" | "health">;
   liveWindowMinutes: number;
   planRateLimitPerMin: number;
+  /** Ask (the talking trip planner): off without a Claude client. Each question costs API money. */
+  ask?: { claude: Pick<Anthropic, "beta">; model?: string; rateLimitPerMin: number };
   /** When set, /v1 routes other than /v1/health need `Authorization: Bearer <apiToken>`. */
   apiToken?: string;
   now?: () => Date;
@@ -84,6 +88,17 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
       const parsed = PlanRequest.safeParse(req.body);
       if (!parsed.success) return reply.code(400).send({ error: "invalid_request", issues: parsed.error.issues });
       return plan(parsed.data, deps);
+    },
+  );
+
+  app.post(
+    "/v1/ask",
+    { config: { rateLimit: { max: deps.ask?.rateLimitPerMin ?? 1, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      if (!deps.ask) return reply.code(503).send({ error: "ask_unavailable" });
+      const parsed = AskRequest.safeParse(req.body);
+      if (!parsed.success) return reply.code(400).send({ error: "invalid_request", issues: parsed.error.issues });
+      return ask(parsed.data, { ...deps, index: stopIndex, claude: deps.ask.claude, model: deps.ask.model });
     },
   );
 

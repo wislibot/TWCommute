@@ -199,6 +199,69 @@ export function NearbyBikes({
   );
 }
 
+/**
+ * A YouBike station as a Live Line card: its name, distance and a word on how it stands, then one
+ * bar of the station's racks (bikes, e-bikes, free docks) and the three counts in words.
+ */
+export function BikeCard({ station: s, distance }: { station: BikeStation; distance?: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const locale = useLocale();
+  const name = stationName(s, locale);
+  const active = s.status === "active";
+  const bikes = s.bikes ?? 0;
+  const ebikes = Math.min(s.ebikes ?? 0, bikes);
+  const docks = s.docks ?? 0;
+  const total = Math.max(1, s.capacity ?? bikes + docks);
+  const status = !active
+    ? { text: t("bike.closed"), color: theme.textSecondary, warn: false }
+    : bikes === 0
+      ? { text: t("bike.empty"), color: theme.cautionBody, warn: true }
+      : docks <= 2
+        ? { text: t("bike.fewDocks"), color: theme.cautionBody, warn: true }
+        : { text: t("bike.fine"), color: theme.success, warn: false };
+  return (
+    <View style={[styles.bikeCard, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
+      <View style={styles.bikeTop}>
+        <View style={styles.bikeIcon}>
+          <Icon name="bike" size={16} color="#1A1300" />
+        </View>
+        <View style={styles.flex}>
+          <ThemedText type="headline" lang="zh" numberOfLines={2}>
+            {name.secondary && locale !== "zh-TW" ? name.secondary : name.primary}
+          </ThemedText>
+          <ThemedText type="caption" lang="zh" themeColor="textSecondary" numberOfLines={1}>
+            {[
+              name.secondary && locale !== "zh-TW" ? name.primary : name.secondary,
+              distance === undefined ? null : formatDistance(distance),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </ThemedText>
+        </View>
+        <View style={styles.inline}>
+          {status.warn ? <Icon name="warning" size={13} color={theme.notice} /> : active && <LiveDot size={6} />}
+          <ThemedText type="caption" style={[styles.bold, { color: status.color }]}>
+            {status.text}
+          </ThemedText>
+        </View>
+      </View>
+      {active && (
+        <>
+          <View style={[styles.rack, { backgroundColor: theme.border }]}>
+            <View style={{ flex: bikes - ebikes, backgroundColor: "#F5B400" }} />
+            <View style={{ flex: ebikes, backgroundColor: "#E8731A" }} />
+            <View style={{ flex: Math.max(0, total - bikes) }} />
+          </View>
+          <ThemedText type="caption" style={styles.bold}>
+            {t("bike.counts", { bikes, ebikes, docks })}
+          </ThemedText>
+        </>
+      )}
+    </View>
+  );
+}
+
 function Count({
   value,
   label,
@@ -237,6 +300,17 @@ const styles = StyleSheet.create({
   placeName: { fontSize: 18, lineHeight: 23 },
   empty: { paddingVertical: 14 },
   hint: { textAlign: "center", padding: 16 },
+  bikeCard: { borderRadius: 16, borderWidth: 1.5, padding: 14, gap: 10 },
+  bikeTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  bikeIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#F5B400",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rack: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden" },
   bikeRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 6 },
   counts: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   countRule: { width: StyleSheet.hairlineWidth, height: 40 },

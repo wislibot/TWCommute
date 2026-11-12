@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed, Tag } from "@/components/ui";
-import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { durationMinutes, formatDistance, formatTime, splitDuration } from "@/lib/format";
@@ -215,28 +214,38 @@ export function HeroCard({ itinerary, now, onPress }: { itinerary: Itinerary; no
   );
 }
 
-/** The legs as a bar in proportion to their time: dotted while walking, solid in the mode's colour. */
-function LegBar({ itinerary }: { itinerary: Itinerary }) {
+/**
+ * The trip as a Live Line, each leg in proportion to its time: rides solid in the mode's colour,
+ * walks dotted, a ring where you board or change, the ink stop where you arrive.
+ */
+export function LegBar({ itinerary }: { itinerary: Itinerary }) {
   const theme = useTheme();
   const dark = useColorScheme() === "dark";
   const legs = itinerary.legs.filter((l) => l.mode !== "WALK" || l.durationSeconds >= 60);
   return (
     <View style={styles.bar} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {legs.map((leg) => {
+      {legs.map((leg, i) => {
         const minutes = durationMinutes(leg.durationSeconds);
         const walk = leg.mode === "WALK";
+        const color = walk ? theme.textTertiary : legColor(leg.mode, leg.route?.color, dark);
         return (
-          <View key={legKey(leg)} style={[styles.barLeg, { flex: Math.max(minutes, 2) }]}>
-            {walk ? (
-              <View style={styles.dots}>
-                {Array.from({ length: Math.min(12, Math.max(2, minutes)) }, (_, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: identical dots, by position.
-                  <View key={i} style={[styles.barDot, { backgroundColor: theme.textTertiary }]} />
-                ))}
-              </View>
-            ) : (
-              <View style={[styles.barRide, { backgroundColor: legColor(leg.mode, leg.route?.color, dark) }]} />
-            )}
+          <View key={legKey(leg)} style={[styles.barLeg, { flex: Math.max(minutes, 3) }]}>
+            <View style={styles.barTrack}>
+              {walk ? (
+                <View style={styles.dots}>
+                  {Array.from({ length: Math.min(12, Math.max(2, minutes)) }, (_, k) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: identical dots, by position.
+                    <View key={k} style={[styles.barDot, { backgroundColor: color }]} />
+                  ))}
+                </View>
+              ) : (
+                <View style={[styles.barRide, { backgroundColor: color }]} />
+              )}
+              {!walk && <View style={[styles.barNode, { borderColor: color, backgroundColor: theme.surface }]} />}
+              {i === legs.length - 1 && (
+                <View style={[styles.barEnd, { backgroundColor: theme.tint, borderColor: theme.surface }]} />
+              )}
+            </View>
             <View style={styles.walk}>
               <Icon name={MODE_ICONS[leg.mode]} size={13} color={theme.textSecondary} />
               <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
@@ -272,6 +281,7 @@ export function ItineraryCard({ itinerary, onPress }: { itinerary: Itinerary; on
     >
       <View style={styles.cardMain}>
         <LegSequence itinerary={itinerary} />
+        <LegBar itinerary={itinerary} />
         <ThemedText type="footnote" themeColor="textSecondary" style={styles.semibold}>
           {formatTime(itinerary.start, locale)} – {formatTime(itinerary.end, locale)}
           {live ? "" : ` · ${t("realtime.scheduled")}`}
@@ -296,39 +306,29 @@ const styles = StyleSheet.create({
   walk: { flexDirection: "row", alignItems: "center", gap: 2 },
   warning: { flexDirection: "row", alignItems: "center", gap: 5 },
   badges: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  hero: {
-    borderRadius: Radii.hero,
-    padding: 16,
-    gap: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-  },
-  lastCall: { borderWidth: 2 },
+  hero: { borderRadius: 16, padding: 16, gap: 12, borderWidth: 1.5 },
+  lastCall: { borderWidth: 2.5 },
   board: { flexDirection: "row", alignItems: "center", gap: 10 },
   heroMiddle: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 8 },
   countdown: { flexDirection: "row", alignItems: "baseline", gap: 5, flexWrap: "wrap" },
   heroClock: { fontSize: 48, lineHeight: 52 },
   total: { alignItems: "flex-end", gap: 2 },
-  bar: { flexDirection: "row", gap: 4, alignItems: "flex-start" },
+  bar: { flexDirection: "row", alignItems: "flex-start", paddingRight: 8 },
   barLeg: { minWidth: 0, gap: 6 },
-  barRide: { height: 6, borderRadius: 3 },
-  dots: { height: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", overflow: "hidden" },
+  barTrack: { height: 16, justifyContent: "center" },
+  barRide: { height: 4 },
+  barNode: { position: "absolute", left: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2.5 },
+  barEnd: { position: "absolute", right: -8, width: 16, height: 16, borderRadius: 8, borderWidth: 3 },
+  dots: { height: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between", overflow: "hidden" },
   barDot: { width: 4, height: 4, borderRadius: 2 },
   card: {
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 12,
-    borderRadius: Radii.card,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.06,
-    shadowRadius: 2,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
+    borderWidth: 1.5,
   },
   cardMain: { flex: 1, gap: 8 },
 });

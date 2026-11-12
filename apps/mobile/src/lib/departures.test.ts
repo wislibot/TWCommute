@@ -1,6 +1,6 @@
 import type { Departure, StopSummary } from "@twc/contracts";
 import { describe, expect, it } from "vitest";
-import { groupStopsByName, minutesFromNow, nextByRoute } from "./departures";
+import { groupStopsByName, minutesFromNow, nextByRoute, vehicleAt } from "./departures";
 
 const stop = (id: string, name: string, distanceMeters: number, mode: StopSummary["modes"][number] = "BUS") => ({
   id,
@@ -54,5 +54,35 @@ describe("nearby departures", () => {
     expect(next.map((d) => `${d.routeShortName}>${d.headsign}`)).toEqual(["5608>竹東", "182>竹東", "182>清華大學"]);
     expect(next.map((d) => minutesFromNow(d, now))).toEqual([4, 5, 10]);
     expect(nextByRoute(deps, now, 1)).toHaveLength(1);
+  });
+});
+
+describe("vehicleAt", () => {
+  const now = Date.parse("2026-11-12T10:00:00+08:00");
+  const dep = (minutes: number): Departure => ({
+    routeId: "r",
+    mode: "BUS",
+    scheduled: new Date(now + minutes * 60_000).toISOString(),
+    realtime: "scheduled",
+    line: {
+      stops: [
+        { name: "A", offsetSeconds: -600 },
+        { name: "B", offsetSeconds: -300 },
+        { name: "You", offsetSeconds: 0 },
+        { name: "D", offsetSeconds: 120 },
+      ],
+      boardIndex: 2,
+    },
+  });
+
+  it("puts the vehicle between the stops its time falls between", () => {
+    expect(vehicleAt(dep(5), now)).toBe(1);
+    expect(vehicleAt(dep(2.5), now)).toBeCloseTo(1.5);
+  });
+
+  it("is at your stop once due, and before the strip when further away", () => {
+    expect(vehicleAt(dep(0), now)).toBe(2);
+    expect(vehicleAt(dep(15), now)).toBe(-1);
+    expect(vehicleAt({ ...dep(5), line: undefined }, now)).toBeNull();
   });
 });

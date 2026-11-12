@@ -1,4 +1,6 @@
 import type {
+  AskRequestInput,
+  AskResponse,
   BBox,
   BikeStation,
   DepartureBoard,
@@ -50,6 +52,7 @@ const qs = (params: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
 
 export const api = {
+  ask: (req: AskRequestInput) => request<AskResponse>("/v1/ask", { method: "POST", body: JSON.stringify(req) }),
   plan: (req: PlanRequestInput) => request<PlanResponse>("/v1/plan", { method: "POST", body: JSON.stringify(req) }),
   search: (q: string, locale: Locale) => request<SearchResponse>(`/v1/search?${qs({ q, locale })}`),
   nearbyStops: (lat: number, lon: number, radius = 500) =>

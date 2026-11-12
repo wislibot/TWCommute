@@ -115,6 +115,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
           gtfsId
           directionId
           route { gtfsId shortName mode }
+          stoptimes { scheduledDeparture stop { gtfsId name nameEn: name(language: "en") } }
         }
       }
     }

@@ -3,37 +3,43 @@ import "@/global.css";
 import { Platform } from "react-native";
 
 /**
- * TWCommute design tokens (the Claude Design "Foundations" board), light and dark. Every text pair
- * passes WCAG 2.1 AA. Status colour always comes with a word or an icon, never colour alone.
+ * TWCommute design tokens: the "Live Line" direction (Figma, Layout explorations · 2), light and
+ * dark. Ink navy and white like the LED strips in Taiwanese buses and trains; every text pair passes
+ * WCAG 2.1 AA. Status colour always comes with a word or an icon, never colour alone.
  *
  * - `background` full-page screens, `map` behind map tiles, `sheet` the sheet over the map,
  *   `surface` cards and list groups, `fill` search fields and segmented tracks, `backgroundSelected`
- *   the raised segment, `border` hairlines.
- * - `tint` Magpie Blue; `brandTint`/`brandOnTint` the soft chip and the text on it.
+ *   the raised segment, `border` hairlines and card outlines (`cardEdge`).
+ * - `tint` ink navy: primary buttons, the "You" stop, chosen chips; `brandTint`/`brandOnTint` the
+ *   soft chip and the text on it; `inkSoft` a button inside an ink bar.
+ * - `lineAhead` the part of a route still to come (after your stop); `urgent` a ride leaving in 2 min.
  * - `success` live times; `warning` lateness; `danger` not running; `notice` caution glyphs, with
  *   `cautionBg`/`cautionText` for caution notices.
  */
 export const Colors = {
   light: {
-    text: "#0E1424",
-    textSecondary: "#576071",
-    textTertiary: "#5D6577",
+    text: "#111827",
+    textSecondary: "#4B5563",
+    textTertiary: "#6B7280",
     /** Chevrons and other quiet glyphs. */
-    icon: "#8B93A0",
-    background: "#F2F4F7",
+    icon: "#9CA3AF",
+    background: "#F6F7F9",
     map: "#EEF0F3",
     sheet: "#FFFFFF",
     surface: "#FFFFFF",
     backgroundElement: "#FFFFFF",
     backgroundSelected: "#FFFFFF",
-    fill: "#EEF0F4",
+    fill: "#EEF0F3",
     /** Text on `fill` tags. */
-    onFill: "#3C4455",
-    border: "#E4E7EC",
-    tint: "#2453E8",
-    brandTint: "#E8EEFF",
-    brandOnTint: "#1C44C9",
-    success: "#0B7A3B",
+    onFill: "#374151",
+    border: "#E5E7EB",
+    tint: "#13294B",
+    inkSoft: "#2B4A7A",
+    brandTint: "#E6ECF5",
+    brandOnTint: "#13294B",
+    lineAhead: "#D1D5DB",
+    urgent: "#C8102E",
+    success: "#0A7A3D",
     liveDot: "#16A34A",
     liveTint: "#E5F5EA",
     liveOnTint: "#0B6B34",
@@ -44,27 +50,30 @@ export const Colors = {
     cautionBg: "#FFF4DB",
     cautionText: "#5A3A00",
     cautionBody: "#7A4300",
-    /** Card outline in dark mode; light cards use a shadow instead. */
-    cardEdge: "transparent",
-    shadow: "#0E1424",
+    /** Card outline: Live Line cards are outlined, not shadowed. */
+    cardEdge: "#E5E7EB",
+    shadow: "#111827",
   },
   dark: {
     text: "#F2F4F8",
     textSecondary: "#A3AAB8",
     textTertiary: "#9AA3B2",
     icon: "#6B7383",
-    background: "#111318",
+    background: "#0E1320",
     map: "#16191E",
-    sheet: "#181A20",
-    surface: "#1C1F26",
-    backgroundElement: "#1C1F26",
-    backgroundSelected: "#3A3F4A",
-    fill: "#262A33",
+    sheet: "#151B29",
+    surface: "#1A2131",
+    backgroundElement: "#1A2131",
+    backgroundSelected: "#33405A",
+    fill: "#242C3D",
     onFill: "#C9D0DC",
-    border: "#2A2E36",
-    tint: "#3F66F5",
-    brandTint: "#5B7CFF2E",
-    brandOnTint: "#B5C4FF",
+    border: "#2A3345",
+    tint: "#4A72C4",
+    inkSoft: "#5B82D2",
+    brandTint: "#4A72C433",
+    brandOnTint: "#BFD2F5",
+    lineAhead: "#3A4458",
+    urgent: "#FF7A85",
     success: "#4ADE80",
     liveDot: "#22C55E",
     liveTint: "#22C55E29",
@@ -76,7 +85,7 @@ export const Colors = {
     cautionBg: "#33260A",
     cautionText: "#FFD58A",
     cautionBody: "#FFC56B",
-    cardEdge: "#FFFFFF0F",
+    cardEdge: "#2A3345",
     shadow: "#000000",
   },
 } as const;

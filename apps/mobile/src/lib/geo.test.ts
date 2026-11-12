@@ -52,8 +52,8 @@ describe("geo", () => {
 describe("modes", () => {
   it("prefers valid route colors and picks readable text", () => {
     expect(legColor("SUBWAY", "#E3002C")).toBe("#E3002C");
-    expect(legColor("BUS", "bad")).toBe("#0F7F40");
-    expect(legColor("RAIL", undefined, true)).toBe("#31458F");
+    expect(legColor("BUS", "bad")).toBe("#0F7B3F");
+    expect(legColor("RAIL", undefined, true)).toBe("#3A6BC4");
     expect(textOn("#FFFF00")).toBe("#000000");
     expect(textOn("#0070BD")).toBe("#FFFFFF");
   });

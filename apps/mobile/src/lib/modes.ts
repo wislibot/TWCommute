@@ -6,11 +6,11 @@ import type { LegMode } from "@twc/contracts";
  */
 export const MODE_COLORS: Record<LegMode, string> = {
   WALK: "#6B7280",
-  BICYCLE: "#FFB400",
+  BICYCLE: "#F5B400",
   SUBWAY: "#5B6472",
-  RAIL: "#1B2A6B",
-  BUS: "#0F7F40",
-  COACH: "#0F7F40",
+  RAIL: "#1D4E9E",
+  BUS: "#0F7B3F",
+  COACH: "#0F7B3F",
   TRAM: "#7C3AED",
   FERRY: "#0891B2",
   GONDOLA: "#B45309",
@@ -18,8 +18,8 @@ export const MODE_COLORS: Record<LegMode, string> = {
   OTHER: "#5B6472",
 };
 
-/** TRA navy is too dark against the dark sheet. */
-const DARK_MODE_COLORS: Partial<Record<LegMode, string>> = { RAIL: "#31458F" };
+/** TRA blue is too dark against the dark sheet. */
+const DARK_MODE_COLORS: Partial<Record<LegMode, string>> = { RAIL: "#3A6BC4" };
 
 export function legColor(mode: LegMode, routeColor?: string, dark?: boolean): string {
   if (routeColor && /^#[0-9a-f]{6}$/i.test(routeColor)) return routeColor;

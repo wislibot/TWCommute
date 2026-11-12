@@ -41,7 +41,8 @@
     "later": "15 min later",
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "Stop {{n}}",
-    "titleStops": "Plan a day with stops"
+    "titleStops": "Your day as a line",
+    "lineHint": "Tap a place to change it · add stops along the way"
   },
   "results": {
     "title": "Routes",
@@ -128,7 +129,10 @@
     "none": "No stations here",
     "zoomIn": "Zoom in on the map to see YouBike stations.",
     "empty": "No bikes",
-    "toRent": "bikes to rent"
+    "toRent": "bikes to rent",
+    "fewDocks": "Few free docks",
+    "fine": "Docks fine",
+    "counts": "{{bikes}} bikes · {{ebikes}} e-bikes · {{docks}} free docks"
   },
   "tpass": {
     "title": "TPASS",
@@ -182,7 +186,14 @@
     "noStops": "No stops nearby.",
     "pinyin": "Pinyin",
     "planStops": "Plan a day with stops",
-    "bikeTransit": "Bike + transit"
+    "bikeTransit": "Bike + transit",
+    "youreAt": "You're at",
+    "near": "Near",
+    "stopsWithin": "{{count}} stops within {{distance}}",
+    "map": "Map",
+    "all": "All",
+    "whereTo": "Where to?",
+    "planDay": "Plan a day"
   },
   "pick": {
     "hint": "Move the map until the pin is on the place.",
@@ -198,5 +209,37 @@
     "noMatch": "Nothing matches “{{q}}”",
     "tryOther": "Try the English name, or the name on the stop sign.",
     "clear": "Clear"
+  },
+  "line": {
+    "you": "You",
+    "to": "To {{headsign}}",
+    "hideMap": "Hide map",
+    "boardAt": "Board at",
+    "getOffAt": "Get off at {{place}} · {{time}}"
+  },
+  "ask": {
+    "title": "Ask",
+    "greeting": "Where are you going?",
+    "sub": "Ask about buses, trains and YouBike. Type, or hold the mic and talk.",
+    "placeholder": "Ask… e.g. “next train to Taipei”",
+    "send": "Send",
+    "hold": "Hold to talk",
+    "listening": "Listening…",
+    "thinking": "Looking it up…",
+    "seeRoutes": "See routes",
+    "unavailable": "Ask isn't turned on for this server yet.",
+    "busy": "Too many questions at once. Try again in a minute.",
+    "micDenied": "Allow the microphone and speech recognition in Settings to talk.",
+    "voiceFailed": "Couldn't hear that. Try again, or type.",
+    "tile": {
+      "rides": "Rides near me",
+      "day": "Plan a day",
+      "somewhere": "Get somewhere"
+    },
+    "prompt": {
+      "rides": "When is the next bus or train near me?",
+      "day": "Plan my afternoon: Dihua Street for 90 minutes, then Dadaocheng Wharf.",
+      "somewhere": "How do I get to Taipei Main Station?"
+    }
   }
 }

@@ -41,7 +41,8 @@
     "later": "15分遅く",
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "立ち寄り先 {{n}}",
-    "titleStops": "立ち寄り先のあるルート"
+    "titleStops": "1日のルート",
+    "lineHint": "場所をタップして変更 · 途中に立ち寄り先を追加"
   },
   "results": {
     "title": "ルート",
@@ -128,7 +129,10 @@
     "none": "ここにはステーションがありません",
     "zoomIn": "地図を拡大すると YouBike ステーションが表示されます。",
     "empty": "空車なし",
-    "toRent": "台貸出可"
+    "toRent": "台貸出可",
+    "fewDocks": "空きドック少",
+    "fine": "ドックに空きあり",
+    "counts": "自転車 {{bikes}} 台 · 電動 {{ebikes}} 台 · 空き {{docks}}"
   },
   "tpass": {
     "title": "TPASS",
@@ -182,7 +186,14 @@
     "noStops": "近くに停留所がありません。",
     "pinyin": "ピンイン",
     "planStops": "立ち寄り先を追加",
-    "bikeTransit": "YouBike も使う"
+    "bikeTransit": "YouBike も使う",
+    "youreAt": "現在地",
+    "near": "付近",
+    "stopsWithin": "{{distance}}以内に{{count}}か所",
+    "map": "地図",
+    "all": "すべて",
+    "whereTo": "どこへ行く？",
+    "planDay": "1日を計画"
   },
   "pick": {
     "hint": "ピンが場所に重なるように地図を動かしてください。",
@@ -198,5 +209,37 @@
     "noMatch": "「{{q}}」は見つかりません",
     "tryOther": "英語名か、停留所の看板にある名前で試してください。",
     "clear": "クリア"
+  },
+  "line": {
+    "you": "現在地",
+    "to": "{{headsign}}行き",
+    "hideMap": "地図を閉じる",
+    "boardAt": "乗車駅",
+    "getOffAt": "{{place}}で降車 · {{time}}"
+  },
+  "ask": {
+    "title": "質問",
+    "greeting": "どこへ行きますか？",
+    "sub": "バス・電車・YouBikeについて質問できます。入力するか、マイクを長押しして話してください。",
+    "placeholder": "例：「台北行きの次の電車」",
+    "send": "送信",
+    "hold": "長押しで話す",
+    "listening": "聞いています…",
+    "thinking": "調べています…",
+    "seeRoutes": "ルートを見る",
+    "unavailable": "このサーバーでは「質問」がまだ使えません。",
+    "busy": "質問が多すぎます。1分後にもう一度お試しください。",
+    "micDenied": "設定でマイクと音声認識を許可してください。",
+    "voiceFailed": "聞き取れませんでした。もう一度話すか、入力してください。",
+    "tile": {
+      "rides": "近くの乗り物",
+      "day": "1日を計画",
+      "somewhere": "目的地へ"
+    },
+    "prompt": {
+      "rides": "近くの次のバスか電車はいつ？",
+      "day": "午後の予定：迪化街で90分、そのあと大稻埕埠頭へ。",
+      "somewhere": "台北駅への行き方は？"
+    }
   }
 }

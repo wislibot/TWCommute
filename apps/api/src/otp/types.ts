@@ -97,6 +97,13 @@ export interface OtpStoptime {
     gtfsId: string;
     directionId: string | null;
     route: { gtfsId: string; shortName: string | null; mode: string | null };
+    /** The trip's stops in order (only on the departure board query). */
+    stoptimes?:
+      | ({
+          scheduledDeparture: number | null;
+          stop: { gtfsId: string; name: string; nameEn: string | null } | null;
+        } | null)[]
+      | null;
   } | null;
 }
 

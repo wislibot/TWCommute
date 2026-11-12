@@ -1,6 +1,7 @@
 import { MAX_VIAS } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { Footer, PrimaryButton, ScreenHeader, Stepper } from "@/components/form";
@@ -8,7 +9,6 @@ import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Group, IconButton, Row, Segmented } from "@/components/ui";
-import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { formatTime } from "@/lib/format";
 import { useCurrentPosition, useLocale } from "@/lib/hooks";
@@ -17,14 +17,36 @@ import { toTaipeiIso } from "@/lib/time";
 
 type When = "now" | "depart" | "arrive";
 
-/** The rail down the trip card: a ring for the start, a dotted line, a dot for the destination. */
-function TripRail() {
+/**
+ * The day as a line: each place sits on one ink line, like a stop on a metro map. A ring for where
+ * you start, an ink dot where you end; stays sit on the line as ink blocks.
+ */
+function OnLine({
+  node,
+  above,
+  below,
+  children,
+}: {
+  node: "start" | "stay" | "add" | "end";
+  above: boolean;
+  below: boolean;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   return (
-    <View style={styles.rail} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={[styles.ring, { borderColor: theme.tint }]} />
-      <View style={[styles.dashes, { borderColor: theme.textTertiary }]} />
-      <View style={[styles.dot, { backgroundColor: theme.tint }]} />
+    <View style={styles.lineRow}>
+      <View style={styles.lineCol} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.lineSeg, above && { backgroundColor: theme.tint }]} />
+        {node === "start" && (
+          <View style={[styles.ring, { borderColor: theme.tint, backgroundColor: theme.surface }]} />
+        )}
+        {node === "end" && (
+          <View style={[styles.endDot, { backgroundColor: theme.tint, borderColor: theme.surface }]} />
+        )}
+        {node === "add" && <Icon name="plus" size={22} color={theme.tint} />}
+        <View style={[styles.lineSeg, below && { backgroundColor: theme.tint }]} />
+      </View>
+      <View style={styles.flex}>{children}</View>
     </View>
   );
 }
@@ -76,23 +98,27 @@ function PlaceField({
   );
 }
 
-/** A stop on a multi-stop day: where, and how long to stay there. */
+/** A stop on a multi-stop day, as an ink block on the line: where, and how long to stay. */
 function ViaField({ via, index, onPress }: { via: DraftVia; index: number; onPress: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const draft = useDraft();
   return (
-    <View style={[styles.via, { borderBottomColor: theme.border }]}>
+    <View style={[styles.stayBlock, { backgroundColor: theme.tint }]}>
       <View style={styles.viaTop}>
-        <View style={styles.flex}>
-          <PlaceField
-            label={t("plan.stopN", { n: index + 1 })}
-            value={via.place?.label}
-            placeholder={t("plan.addStop")}
-            onPress={onPress}
-            last
-          />
-        </View>
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel={`${t("plan.stopN", { n: index + 1 })}: ${via.place?.label ?? t("plan.addStop")}`}
+          style={({ pressed }) => [styles.flex, pressed && { opacity: 0.6 }]}
+        >
+          <ThemedText type="caption" style={[styles.semibold, styles.onInkSoft]}>
+            {t("plan.stopN", { n: index + 1 })}
+          </ThemedText>
+          <ThemedText type="headline" lang="zh" style={styles.onInk} numberOfLines={2}>
+            {via.place?.label ?? t("plan.addStop")}
+          </ThemedText>
+        </Pressable>
         <Pressable
           onPress={() => draft.removeVia(index)}
           accessibilityRole="button"
@@ -100,17 +126,17 @@ function ViaField({ via, index, onPress }: { via: DraftVia; index: number; onPre
           hitSlop={8}
           style={styles.remove}
         >
-          <Icon name="close" size={22} color={theme.textTertiary} />
+          <Icon name="close" size={22} color="#C9D4E5" />
         </Pressable>
       </View>
       <View style={styles.stay}>
-        <ThemedText type="small" themeColor="textSecondary">
+        <ThemedText type="small" style={styles.onInkSoft}>
           {t("plan.stayFor")}
         </ThemedText>
-        <ThemedText type="numCount" style={styles.stayNumber}>
+        <ThemedText type="numCount" style={[styles.stayNumber, styles.onInk]}>
           {via.dwellMinutes}
         </ThemedText>
-        <ThemedText type="small" style={styles.bold}>
+        <ThemedText type="small" style={[styles.bold, styles.onInk]}>
           {t("common.minUnit")}
         </ThemedText>
         <View style={styles.flex} />
@@ -153,50 +179,57 @@ export default function PlanScreen() {
     <ThemedView style={styles.flex}>
       <ScreenHeader title={draft.vias.length > 0 ? t("plan.titleStops") : t("plan.title")} />
       <ScrollView contentContainerStyle={styles.content}>
-        <View
-          style={[
-            styles.trip,
-            { backgroundColor: theme.surface, borderColor: theme.cardEdge, shadowColor: theme.shadow },
-          ]}
-        >
-          <TripRail />
+        {draft.vias.length > 0 && (
+          <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+            {t("plan.lineHint")}
+          </ThemedText>
+        )}
+        <View style={[styles.trip, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
           <View style={styles.flex}>
-            <PlaceField
-              label={t("common.from")}
-              value={draft.from?.label ?? t("common.currentLocation")}
-              placeholder=""
-              icon={draft.from ? undefined : "locate"}
-              onPress={() => pick("from")}
-            />
+            <OnLine node="start" above={false} below>
+              <PlaceField
+                label={t("common.from")}
+                value={draft.from?.label ?? t("common.currentLocation")}
+                placeholder=""
+                icon={draft.from ? undefined : "locate"}
+                onPress={() => pick("from")}
+                last
+              />
+            </OnLine>
             {draft.vias.map((via, i) => (
-              <ViaField key={via.id} via={via} index={i} onPress={() => pick(`via:${i}`)} />
+              <OnLine key={via.id} node="stay" above below>
+                <ViaField via={via} index={i} onPress={() => pick(`via:${i}`)} />
+              </OnLine>
             ))}
             {draft.vias.length < MAX_VIAS && (
-              <Pressable
-                onPress={draft.addVia}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.addStop,
-                  { borderBottomColor: theme.border },
-                  pressed && { opacity: 0.6 },
-                ]}
-              >
-                <Icon name="plus" size={20} color={theme.brandOnTint} />
-                <ThemedText type="smallBold" style={[styles.flex, styles.bold, { color: theme.brandOnTint }]}>
-                  {t("plan.addStop")}
-                </ThemedText>
-                <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
-                  {t("plan.stopsCount", { count: draft.vias.length, max: MAX_VIAS })}
-                </ThemedText>
-              </Pressable>
+              <OnLine node="add" above below>
+                <Pressable
+                  onPress={draft.addVia}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [
+                    styles.addStop,
+                    { borderColor: theme.lineAhead },
+                    pressed && { opacity: 0.6 },
+                  ]}
+                >
+                  <ThemedText type="smallBold" style={[styles.flex, styles.bold, { color: theme.brandOnTint }]}>
+                    {t("plan.addStop")}
+                  </ThemedText>
+                  <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
+                    {t("plan.stopsCount", { count: draft.vias.length, max: MAX_VIAS })}
+                  </ThemedText>
+                </Pressable>
+              </OnLine>
             )}
-            <PlaceField
-              label={t("common.to")}
-              value={draft.to?.label}
-              placeholder={t("plan.toPlaceholder")}
-              onPress={() => pick("to")}
-              last
-            />
+            <OnLine node="end" above below={false}>
+              <PlaceField
+                label={t("common.to")}
+                value={draft.to?.label}
+                placeholder={t("plan.toPlaceholder")}
+                onPress={() => pick("to")}
+                last
+              />
+            </OnLine>
           </View>
           <View style={styles.swap}>
             <IconButton icon="swap" onPress={draft.swap} accessibilityLabel={t("plan.swap")} />
@@ -291,33 +324,37 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: 8, gap: 20 },
   trip: {
     flexDirection: "row",
-    gap: 12,
-    paddingVertical: 4,
-    paddingLeft: 14,
-    paddingRight: 10,
-    borderRadius: Radii.hero,
-    borderWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
+    gap: 8,
+    paddingVertical: 6,
+    paddingLeft: 10,
+    paddingRight: 8,
+    borderRadius: 18,
+    borderWidth: 1.5,
   },
-  rail: { width: 14, alignItems: "center", paddingVertical: 30 },
-  dashes: { flex: 1, width: 0, marginVertical: 4, borderLeftWidth: 2, borderStyle: "dotted", opacity: 0.5 },
-  ring: { width: 12, height: 12, borderRadius: 6, borderWidth: 3 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  place: { minHeight: 70, justifyContent: "center", gap: 2, paddingVertical: 8 },
-  via: { borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: 8 },
+  hint: { marginBottom: -12 },
+  lineRow: { flexDirection: "row", gap: 10 },
+  lineCol: { width: 22, alignItems: "center" },
+  lineSeg: { flex: 1, width: 5 },
+  ring: { width: 18, height: 18, borderRadius: 9, borderWidth: 4 },
+  endDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 4 },
+  place: { minHeight: 66, justifyContent: "center", gap: 2, paddingVertical: 8 },
+  stayBlock: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, marginVertical: 6, gap: 6 },
+  onInk: { color: "#FFFFFF" },
+  onInkSoft: { color: "#C9D4E5" },
   viaTop: { flexDirection: "row", alignItems: "center" },
   remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  stay: { flexDirection: "row", alignItems: "baseline", gap: 6 },
+  stay: { flexDirection: "row", alignItems: "center", gap: 6 },
   stayNumber: { fontSize: 24, lineHeight: 28 },
   addStop: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    minHeight: 54,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    minHeight: 48,
+    marginVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
   },
   swap: { justifyContent: "center" },
   time: {
@@ -328,8 +365,8 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 8,
     paddingVertical: 6,
-    borderRadius: Radii.card,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 16,
+    borderWidth: 1.5,
   },
   timeGap: { marginTop: 8 },
   timeText: { fontSize: 24, lineHeight: 28 },

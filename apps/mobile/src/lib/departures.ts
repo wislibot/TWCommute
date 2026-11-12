@@ -71,3 +71,26 @@ export function nextByRoute(departures: readonly Departure[], now: number, max: 
   }
   return out;
 }
+
+/**
+ * Where a departure's vehicle is on its line (`Departure.line`), as a fractional stop index: the
+ * boarding stop's index once it is due, -1 when it has not reached the first stop shown, null without
+ * a line. The trip's timetabled gaps between stops are shifted to the live (or estimated) time.
+ */
+export function vehicleAt(d: Departure, now: number): number | null {
+  if (!d.line) return null;
+  const { stops, boardIndex } = d.line;
+  const due = departureTime(d);
+  if (now >= due) return boardIndex;
+  for (let i = boardIndex; i > 0; i--) {
+    const from = due + (stops[i - 1]?.offsetSeconds ?? 0) * 1000;
+    const to = due + (stops[i]?.offsetSeconds ?? 0) * 1000;
+    if (now >= from) return i - 1 + (to > from ? (now - from) / (to - from) : 1);
+  }
+  return -1;
+}
+
+/** A route and direction at a stop: what the home screen and a stop's board draw as one card. */
+export function routeKey(d: Departure): string {
+  return `${d.routeShortName ?? d.routeId}|${d.headsign ?? ""}`;
+}
