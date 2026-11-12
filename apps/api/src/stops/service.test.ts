@@ -150,7 +150,14 @@ describe("stopDepartures for routes that run on headways", () => {
       // 307莒光 runs only on headways (frequencies.txt); 307 also has timetabled trips listed above.
       [
         pattern("tw:TPE103070_0", "307", 0),
-        pattern("tw:TPE157462_1", "307莒光往板橋前站", 1),
+        {
+          ...pattern("tw:TPE157462_1", "307莒光往板橋前站", 1),
+          stops: [
+            { gtfsId: "tw:TPE1", name: "西門", nameEn: "Ximen" },
+            { gtfsId: "tw:TPE15209", name: "臺北車站(忠孝)", nameEn: null },
+            { gtfsId: "tw:TPE2", name: "板橋前站", nameEn: "Banqiao" },
+          ],
+        },
         pattern("tw:TPE99_0", "x", 0),
       ],
     );
@@ -166,6 +173,15 @@ describe("stopDepartures for routes that run on headways", () => {
       ["tw:TPE157462_1", "live", "2026-10-12T01:05:36.000Z"],
     ]);
     expect(out?.departures[1]).toMatchObject({ routeShortName: "307莒光往板橋前站", headsign: "板橋前站" });
+    // Its line comes from the route's stop order, spaced as a typical city bus.
+    expect(out?.departures[1]?.line).toEqual({
+      stops: [
+        { name: "西門", nameEn: "Ximen", offsetSeconds: -90 },
+        { name: "臺北車站(忠孝)", offsetSeconds: 0 },
+        { name: "板橋前站", nameEn: "Banqiao", offsetSeconds: 90 },
+      ],
+      boardIndex: 1,
+    });
   });
 });
 

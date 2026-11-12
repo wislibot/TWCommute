@@ -77,6 +77,11 @@ export function lineAround(
   return { stops, boardIndex: board - from };
 }
 
+/** A city bus's typical time between stops, for headway routes that have no stop times. */
+const HEADWAY_STOP_S = 90;
+
+type Pattern = NonNullable<NonNullable<NonNullable<OtpStopDeparturesData["stop"]>["patterns"]>[number]>;
+
 /** The ingest endpoint accepts at most this many queries per call. */
 const ETA_BATCH = 50;
 /** A board shows departures in the next hour, at most this many in total across routes. */
@@ -164,6 +169,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     {
       route: { gtfsId: string; shortName: string | null; mode: string | null };
       headsign: string | null;
+      stops: Pattern["stops"];
       query: EtaQuery;
     }
   >();
@@ -178,6 +184,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     headway.set(key, {
       route: p.route,
       headsign: p.headsign,
+      stops: p.stops,
       query: { stopUid, ...route, ...(direction !== undefined ? { direction } : {}) },
     });
   }
@@ -211,7 +218,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       continue;
     }
     const due = new Date(dueMs).toISOString();
-    extra.push({
+    const dep: Departure = {
       routeId: h.route.gtfsId,
       ...(h.route.shortName ? { routeShortName: h.route.shortName } : {}),
       mode: mapMode(h.route.mode),
@@ -221,7 +228,23 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       estimated: due,
       realtime: "live",
       live: { etaSeconds: eta.etaSeconds, asOf: eta.asOf, source: "tdx-eta", isLastBus: eta.isLastBus },
-    });
+    };
+    // shortcut: headway trips have no stop times, so the line spaces stops HEADWAY_STOP_S apart; use
+    // TDX's per-stop ETAs if the vehicle's place on the strip needs to be exact.
+    const stops = (h.stops ?? []).filter((x): x is NonNullable<typeof x> => !!x);
+    const at = stops.findIndex((x) => x.gtfsId === stop.gtfsId);
+    if (at >= 0) {
+      const timed = stops.map((x, i) => ({ scheduledDeparture: i * HEADWAY_STOP_S, stop: x }));
+      const line = lineAround(timed, stop.gtfsId, at * HEADWAY_STOP_S);
+      if (line) dep.line = line;
+      const end = stops.at(-1);
+      if (!dep.headsign && end && end.gtfsId !== stop.gtfsId) {
+        dep.headsign = end.name;
+        const en = english(end.gtfsId, end.name, end.nameEn).nameEn;
+        if (en) dep.headsignEn = en;
+      }
+    }
+    extra.push(dep);
   }
 
   const departures = [...rows.map((r) => r.dep), ...extra].sort(

@@ -103,6 +103,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
         directionId
         headsign
         route { gtfsId shortName mode }
+        stops { gtfsId name nameEn: name(language: "en") }
       }
       stoptimesWithoutPatterns(startTime: $startTime, timeRange: $timeRange, numberOfDepartures: $n, omitNonPickups: true) {
         scheduledDeparture

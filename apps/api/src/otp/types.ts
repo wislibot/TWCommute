@@ -121,6 +121,8 @@ export interface OtpStopDeparturesData {
           directionId: number | null;
           headsign: string | null;
           route: { gtfsId: string; shortName: string | null; mode: string | null };
+          /** The pattern's stops in order (for headway routes, which have no trip times on the board). */
+          stops?: ({ gtfsId: string; name: string; nameEn: string | null } | null)[] | null;
         } | null)[]
       | null;
     stoptimesWithoutPatterns: (OtpStoptime | null)[] | null;

@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 7,
     overflow: "hidden",
-    maxWidth: 150,
+    maxWidth: 200,
   },
   expressPad: { paddingLeft: 11 },
   express: { position: "absolute", left: 0, top: 0, bottom: 0, width: 5, backgroundColor: "#E8731A" },
