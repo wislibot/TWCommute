@@ -14,6 +14,7 @@ export interface StripVehicle {
 }
 
 const PAD = 18;
+const BUBBLE = 52;
 const LINE_Y = 40;
 
 /**
@@ -43,7 +44,13 @@ export function LineStrip({
   const n = stops.length;
   const gap = n > 1 ? (width - PAD * 2) / (n - 1) : 0;
   const x = (i: number) => (n > 1 ? PAD + i * gap : width / 2);
-  const labelWidth = Math.max(40, gap + 4);
+  const labelWidth = Math.min(110, Math.max(44, gap + 4));
+  // A label centred under its stop, pulled back inside the strip at either end.
+  const labelAt = (i: number) => {
+    const left = Math.min(width - labelWidth, Math.max(0, x(i) - labelWidth / 2));
+    const align = left === 0 && i === 0 ? "left" : left === width - labelWidth && i === n - 1 ? "right" : "center";
+    return { left, width: labelWidth, textAlign: align } as const;
+  };
 
   return (
     <View
@@ -78,7 +85,7 @@ export function LineStrip({
                   numberOfLines={1}
                   style={[
                     styles.label,
-                    { left: x(i) - labelWidth / 2, width: labelWidth },
+                    labelAt(i),
                     mine
                       ? [styles.youLabel, { color: theme.brandOnTint }]
                       : { color: ahead ? theme.icon : theme.textTertiary },
@@ -90,7 +97,8 @@ export function LineStrip({
             );
           })}
           {vehicles.map((v) => {
-            const left = Math.max(10, x(Math.max(v.at, -0.45)));
+            const left = Math.max(PAD - 4, x(Math.max(v.at, -0.45)));
+            const bubbleLeft = Math.min(width - BUBBLE, Math.max(0, left - BUBBLE / 2));
             const bubble = v.urgent
               ? { bg: theme.urgent, fg: "#FFFFFF" }
               : v.later
@@ -98,7 +106,7 @@ export function LineStrip({
                 : { bg: theme.text, fg: theme.background };
             return (
               <View key={`${v.at}-${v.label}`} pointerEvents="none">
-                <View style={[styles.bubble, { left: left - 24, backgroundColor: bubble.bg }]}>
+                <View style={[styles.bubble, { left: bubbleLeft, backgroundColor: bubble.bg }]}>
                   <Text style={[styles.bubbleText, { color: bubble.fg }]} numberOfLines={1}>
                     {v.label}
                   </Text>
@@ -116,7 +124,7 @@ export function LineStrip({
 }
 
 const styles = StyleSheet.create({
-  strip: { height: 66, marginHorizontal: -6 },
+  strip: { height: 66 },
   line: { position: "absolute", top: LINE_Y - 2, height: 4, borderRadius: 2 },
   node: { position: "absolute", top: LINE_Y - 5, width: 10, height: 10, borderRadius: 5, borderWidth: 2.5 },
   you: {
@@ -136,7 +144,7 @@ const styles = StyleSheet.create({
   bubble: {
     position: "absolute",
     top: 4,
-    width: 48,
+    width: BUBBLE,
     height: 18,
     borderRadius: 9,
     alignItems: "center",

@@ -45,9 +45,12 @@ export async function nearbyStops(
     });
 }
 
-/** Stops drawn on a departure's line: this many before the boarding stop, and after it. */
+/**
+ * Stops drawn on a departure's line: up to this many before the boarding stop, and the rest of six
+ * after it (at least one), so a trip that starts here still fills the strip.
+ */
 const LINE_BEFORE = 4;
-const LINE_AFTER = 1;
+const LINE_STOPS = 6;
 
 /**
  * The trip's stops around the boarding stop, for the app's line strip. The boarding stop is the one
@@ -65,7 +68,8 @@ export function lineAround(
   const board = times.findIndex((t) => t.stop.gtfsId === stopId && t.scheduledDeparture === departure);
   if (board < 0) return undefined;
   const from = Math.max(0, board - LINE_BEFORE);
-  const stops: LineStop[] = times.slice(from, board + LINE_AFTER + 1).map((t) => ({
+  const after = Math.max(1, LINE_STOPS - 1 - (board - from));
+  const stops: LineStop[] = times.slice(from, board + after + 1).map((t) => ({
     name: t.stop.name,
     ...english(t.stop.gtfsId, t.stop.name, t.stop.nameEn),
     offsetSeconds: t.scheduledDeparture - departure,

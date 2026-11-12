@@ -219,6 +219,11 @@ export default function HomeScreen() {
         <DataCredit />
       </ScrollView>
 
+      {/* Cards scroll under the status bar otherwise. */}
+      <View
+        pointerEvents="none"
+        style={[styles.statusCover, { height: insets.top, backgroundColor: theme.background }]}
+      />
       <View style={[styles.dock, { paddingBottom: insets.bottom + 8, backgroundColor: theme.background }]}>
         <Pressable
           onPress={() => router.push("/plan")}
@@ -328,6 +333,7 @@ const styles = StyleSheet.create({
   placeItem: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 50 },
   filters: { gap: 8, paddingVertical: 2 },
   hint: { textAlign: "center", padding: 16 },
+  statusCover: { position: "absolute", top: 0, left: 0, right: 0 },
   dock: {
     position: "absolute",
     left: 0,

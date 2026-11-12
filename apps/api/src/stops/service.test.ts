@@ -222,16 +222,18 @@ describe("lineAround", () => {
   });
   const trip = [st("a", "A", 100), st("b", "B", 160), st("c", "C", 220), st("d", "D", 300), st("b", "B", 400)];
 
-  it("keeps the stops before the boarding stop and one after, with offsets from it", () => {
+  it("keeps the stops before the boarding stop and fills the rest after it, with offsets from it", () => {
     expect(lineAround(trip, "c", 220)).toEqual({
       stops: [
         { name: "A", offsetSeconds: -120 },
         { name: "B", offsetSeconds: -60 },
         { name: "C", offsetSeconds: 0 },
         { name: "D", offsetSeconds: 80 },
+        { name: "B", offsetSeconds: 180 },
       ],
       boardIndex: 2,
     });
+    expect(lineAround(trip, "a", 100)?.stops.map((s) => s.name)).toEqual(["A", "B", "C", "D", "B"]);
   });
 
   it("picks the visit at this departure's time on a loop, and nothing when the stop is not on the trip", () => {
