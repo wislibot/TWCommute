@@ -44,7 +44,7 @@ export function LineStrip({
   const n = stops.length;
   const gap = n > 1 ? (width - PAD * 2) / (n - 1) : 0;
   const x = (i: number) => (n > 1 ? PAD + i * gap : width / 2);
-  const labelWidth = Math.min(110, Math.max(44, gap + 4));
+  const labelWidth = Math.min(110, Math.max(44, gap - 6));
   // A label centred under its stop, pulled back inside the strip at either end.
   const labelAt = (i: number) => {
     const left = Math.min(width - labelWidth, Math.max(0, x(i) - labelWidth / 2));

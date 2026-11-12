@@ -130,6 +130,13 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       };
       const line = lineAround(trip.stoptimes, stop.gtfsId, st.scheduledDeparture ?? 0);
       if (line) dep.line = line;
+      // Some feeds (e.g. Hsinchu city buses) leave the headsign blank: the trip's last stop says where it goes.
+      const end = trip.stoptimes?.at(-1)?.stop;
+      if (!dep.headsign && end && end.gtfsId !== stop.gtfsId) {
+        dep.headsign = end.name;
+        const en = english(end.gtfsId, end.name, end.nameEn).nameEn;
+        if (en) dep.headsignEn = en;
+      }
       const route = tdxRouteKey(trip.route.gtfsId);
       if (hasRt || !stopUid || !route || (dep.mode !== "BUS" && dep.mode !== "COACH")) return { dep };
       const direction = route.direction ?? (trip.directionId === null ? undefined : Number(trip.directionId));

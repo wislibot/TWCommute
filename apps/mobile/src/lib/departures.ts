@@ -74,14 +74,15 @@ export function nextByRoute(departures: readonly Departure[], now: number, max: 
 
 /**
  * Where a departure's vehicle is on its line (`Departure.line`), as a fractional stop index: the
- * boarding stop's index once it is due, -1 when it has not reached the first stop shown, null without
+ * boarding stop's index once it is due or when the trip starts there, -1 when it has not reached the first stop shown, null without
  * a line. The trip's timetabled gaps between stops are shifted to the live (or estimated) time.
  */
 export function vehicleAt(d: Departure, now: number): number | null {
   if (!d.line) return null;
   const { stops, boardIndex } = d.line;
   const due = departureTime(d);
-  if (now >= due) return boardIndex;
+  // The trip starts here: the vehicle waits at your stop, it is not coming from anywhere.
+  if (now >= due || boardIndex === 0) return boardIndex;
   for (let i = boardIndex; i > 0; i--) {
     const from = due + (stops[i - 1]?.offsetSeconds ?? 0) * 1000;
     const to = due + (stops[i]?.offsetSeconds ?? 0) * 1000;

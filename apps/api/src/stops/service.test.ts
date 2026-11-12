@@ -86,6 +86,20 @@ describe("stopDepartures", () => {
     ]);
   });
 
+  it("names a trip with no headsign after its last stop", async () => {
+    const st = stoptime("5801", "09:10");
+    const trip = st.trip as NonNullable<OtpStoptime["trip"]>;
+    trip.stoptimes = [
+      { scheduledDeparture: at("09:10"), stop: { gtfsId: "tw:TPE15209", name: "臺北車站(忠孝)", nameEn: null } },
+      { scheduledDeparture: at("09:30"), stop: { gtfsId: "tw:TPE9", name: "圓山", nameEn: "Yuanshan" } },
+    ];
+    const res = await stopDepartures(
+      "tw:TPE15209",
+      deps([st], async (q) => q.map(() => null)),
+    );
+    expect(res?.departures[0]).toMatchObject({ headsign: "圓山", headsignEn: "Yuanshan" });
+  });
+
   it("skips departures that already have realtime data and non-bus routes", async () => {
     const d = deps(
       [

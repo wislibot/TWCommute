@@ -85,4 +85,9 @@ describe("vehicleAt", () => {
     expect(vehicleAt(dep(15), now)).toBe(-1);
     expect(vehicleAt({ ...dep(5), line: undefined }, now)).toBeNull();
   });
+
+  it("waits at your stop when the trip starts there", () => {
+    const d = dep(15);
+    expect(vehicleAt({ ...d, line: { stops: d.line?.stops.slice(2) ?? [], boardIndex: 0 } }, now)).toBe(0);
+  });
 });

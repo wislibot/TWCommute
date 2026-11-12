@@ -241,8 +241,9 @@ export const Departure = z.object({
   routeShortName: z.string().optional(),
   trainClass: TrainClass.optional(),
   mode: LegMode,
+  /** Where it goes; the trip's last stop when the feed gives no headsign. */
   headsign: z.string().optional(),
-  /** The headsign in English, when it is a TRA station (the GTFS has no English for those). */
+  /** The headsign in English: a TRA station's, or the last stop's English name. */
   headsignEn: z.string().optional(),
   /**
    * Timetabled time. For a bus with no timetabled departure in the board's window (headway
