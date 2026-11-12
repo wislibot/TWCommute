@@ -241,5 +241,12 @@
       "day": "오후 계획: 디화제에서 90분, 그다음 다다오청 부두.",
       "somewhere": "타이베이역은 어떻게 가요?"
     }
+  },
+  "day": {
+    "stay": "{{place}} · {{minutes}}분 머물기",
+    "stayKey": "머물기",
+    "arrive": "도착",
+    "stepByStep": "단계별 경로",
+    "others": "다른 방법"
   }
 }

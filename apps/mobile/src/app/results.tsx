@@ -1,12 +1,16 @@
 import type { Itinerary } from "@twc/contracts";
 import { router } from "expo-router";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TpassBadge } from "@/components/badges";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
-import { BackButton, ErrorState } from "@/components/form";
-import { HeroCard, ItineraryCard } from "@/components/itinerary-card";
+import { DayLine } from "@/components/day-line";
+import { DayOverview } from "@/components/day-overview";
+import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
+import { DurationText, HeroCard, ItineraryCard } from "@/components/itinerary-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Chip, IconButton, Notice } from "@/components/ui";
@@ -51,8 +55,17 @@ export default function ResultsScreen() {
     0,
     itineraries.findIndex((it) => boardsAt(it) >= now - 60_000),
   );
-  const hero = itineraries[heroIndex];
-  const rest = itineraries.filter((_, i) => i !== heroIndex);
+  // A day with stops is drawn as one line; the other options swap into it instead of opening.
+  const day = (request?.vias?.length ?? 0) > 0;
+  const [chosen, setChosen] = useState<string | null>(null);
+  const list = useRef<FlatList<Itinerary>>(null);
+  const shownIndex = Math.max(
+    0,
+    itineraries.findIndex((it) => it.id === chosen),
+  );
+  const heroAt = day && chosen ? shownIndex : heroIndex;
+  const hero = itineraries[heroAt];
+  const rest = itineraries.filter((_, i) => i !== heroAt);
   const notice = serviceNotice(itineraries);
   const bikeShare = request?.bikeShare !== false;
 
@@ -95,7 +108,33 @@ export default function ResultsScreen() {
         />
       )}
       {outage && <BikeOutageNotice />}
-      {hero && <HeroCard itinerary={hero} now={now} onPress={() => open(hero)} />}
+      {hero && day && (
+        <View style={[styles.dayCard, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
+          <ThemedText type="title3">{t("plan.titleStops")}</ThemedText>
+          <DayOverview itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
+          <View style={[styles.rule, { backgroundColor: theme.border }]} />
+          <DayLine itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
+          <View style={[styles.dayFoot, { borderTopColor: theme.border }]}>
+            <View style={styles.flex}>
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.bold}>
+                {t("day.arrive")}
+              </ThemedText>
+              <ThemedText type="title">{formatTime(hero.end, locale)}</ThemedText>
+            </View>
+            <View style={styles.dayFacts}>
+              <DurationText seconds={hero.durationSeconds} />
+              {hero.tpass && <TpassBadge tpass={hero.tpass} />}
+            </View>
+          </View>
+          <PrimaryButton title={t("day.stepByStep")} kind="tint" onPress={() => open(hero)} />
+        </View>
+      )}
+      {hero && !day && <HeroCard itinerary={hero} now={now} onPress={() => open(hero)} />}
+      {day && rest.length > 0 && (
+        <ThemedText type="label" themeColor="textTertiary" style={styles.others}>
+          {t("day.others")}
+        </ThemedText>
+      )}
     </View>
   );
 
@@ -136,6 +175,7 @@ export default function ResultsScreen() {
         </View>
       ) : (
         <FlatList
+          ref={list}
           data={rest}
           keyExtractor={(it) => it.id}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
@@ -148,7 +188,16 @@ export default function ResultsScreen() {
             )
           }
           ListFooterComponent={<DataCredit />}
-          renderItem={({ item }) => <ItineraryCard itinerary={item} onPress={() => open(item)} />}
+          renderItem={({ item }) => (
+            <ItineraryCard
+              itinerary={item}
+              onPress={() => {
+                if (!day) return open(item);
+                setChosen(item.id);
+                list.current?.scrollToOffset({ offset: 0, animated: true });
+              }}
+            />
+          )}
         />
       )}
     </ThemedView>
@@ -184,6 +233,17 @@ const styles = StyleSheet.create({
   places: { flex: 1, gap: 8 },
   list: { paddingHorizontal: 16, paddingTop: 8, gap: 10 },
   header: { gap: 12 },
+  dayCard: { borderRadius: 18, borderWidth: 1.5, padding: 16, gap: 12 },
+  dayFoot: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 12,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  dayFacts: { alignItems: "flex-end", gap: 6 },
+  others: { paddingLeft: 4, paddingTop: 4 },
+  rule: { height: StyleSheet.hairlineWidth },
   chips: { marginHorizontal: -16 },
   chipRow: { gap: 8, paddingHorizontal: 16 },
 });

@@ -241,5 +241,12 @@
       "day": "Plan my afternoon: Dihua Street for 90 minutes, then Dadaocheng Wharf.",
       "somewhere": "How do I get to Taipei Main Station?"
     }
+  },
+  "day": {
+    "stay": "{{place}} · {{minutes}} min",
+    "stayKey": "Stay",
+    "arrive": "You arrive",
+    "stepByStep": "Step by step",
+    "others": "Other ways to do the day"
   }
 }

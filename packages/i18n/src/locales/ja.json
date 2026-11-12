@@ -241,5 +241,12 @@
       "day": "午後の予定：迪化街で90分、そのあと大稻埕埠頭へ。",
       "somewhere": "台北駅への行き方は？"
     }
+  },
+  "day": {
+    "stay": "{{place}} · {{minutes}}分滞在",
+    "stayKey": "滞在",
+    "arrive": "到着",
+    "stepByStep": "詳しいルート",
+    "others": "ほかの回り方"
   }
 }

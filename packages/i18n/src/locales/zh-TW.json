@@ -241,5 +241,12 @@
       "day": "幫我排下午：迪化街待 90 分鐘，再去大稻埕碼頭。",
       "somewhere": "怎麼去臺北車站？"
     }
+  },
+  "day": {
+    "stay": "{{place}} · 停 {{minutes}} 分",
+    "stayKey": "停留",
+    "arrive": "抵達",
+    "stepByStep": "逐步路線",
+    "others": "其他走法"
   }
 }
