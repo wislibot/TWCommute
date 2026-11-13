@@ -40,6 +40,7 @@ export interface OtpLeg {
     gtfsId: string;
     shortName: string | null;
     longName: string | null;
+    longNameEn?: string | null;
     color: string | null;
     textColor: string | null;
     agency: { gtfsId: string; name: string } | null;
@@ -96,7 +97,13 @@ export interface OtpStoptime {
   trip: {
     gtfsId: string;
     directionId: string | null;
-    route: { gtfsId: string; shortName: string | null; mode: string | null };
+    route: {
+      gtfsId: string;
+      shortName: string | null;
+      longName?: string | null;
+      longNameEn?: string | null;
+      mode: string | null;
+    };
     /** The trip's stops in order (only on the departure board query). */
     stoptimes?:
       | ({
@@ -120,7 +127,13 @@ export interface OtpStopDeparturesData {
       | ({
           directionId: number | null;
           headsign: string | null;
-          route: { gtfsId: string; shortName: string | null; mode: string | null };
+          route: {
+            gtfsId: string;
+            shortName: string | null;
+            longName?: string | null;
+            longNameEn?: string | null;
+            mode: string | null;
+          };
           /** The pattern's stops in order (for headway routes, which have no trip times on the board). */
           stops?: ({ gtfsId: string; name: string; nameEn: string | null } | null)[] | null;
         } | null)[]

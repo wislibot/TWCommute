@@ -247,6 +247,19 @@
     "stayKey": "머물기",
     "arrive": "도착",
     "stepByStep": "단계별 경로",
-    "others": "다른 방법"
+    "others": "다른 방법",
+    "list": "목록",
+    "stayFor": "{{minutes}}분 머물기"
+  },
+  "shared": {
+    "title": "공유한 장소",
+    "finding": "장소를 찾는 중…",
+    "routing": "{{place}}까지 경로를 계획하는 중…",
+    "noPlace": "이 장소의 위치를 알 수 없어요",
+    "noPlaceHint": "링크에 위치 정보가 없어요. 지도에서 핀을 놓거나 Google 지도에서 다시 공유해 주세요.",
+    "place": "공유한 장소",
+    "openDay": "하루 열기",
+    "tooMany_one": "이 경로는 계획할 수 있는 수보다 경유지가 {{count}}곳 많아서 목적지 직전의 경유지를 뺐어요. 경유지는 최대 {{max}}곳이에요.",
+    "tooMany_other": "이 경로는 계획할 수 있는 수보다 경유지가 {{count}}곳 많아서 목적지 직전의 경유지를 뺐어요. 경유지는 최대 {{max}}곳이에요."
   }
 }

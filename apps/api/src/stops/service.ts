@@ -1,5 +1,5 @@
 import type { Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
-import { localId, routeLabel, tdxRouteKey, traStationEn } from "../lib/ids";
+import { localId, routeLabel, routeNameEn, tdxRouteKey, traStationEn } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
@@ -121,10 +121,11 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       const trip = st.trip!;
       const base = (st.serviceDay ?? 0) * 1000;
       const hasRt = st.realtime === true && st.realtimeDeparture !== null;
-      const label = routeLabel(trip.route.gtfsId, trip.route.shortName, st.headsign);
+      const label = routeLabel(trip.route.gtfsId, trip.route.shortName, st.headsign, trip.route);
       const dep: Departure = {
         routeId: trip.route.gtfsId,
         ...(label.shortName ? { routeShortName: label.shortName } : {}),
+        ...(label.shortNameEn ? { routeShortNameEn: label.shortNameEn } : {}),
         ...(label.trainClass ? { trainClass: label.trainClass } : {}),
         mode: mapMode(trip.route.mode),
         ...(label.headsign ? { headsign: label.headsign } : {}),
@@ -221,6 +222,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     const dep: Departure = {
       routeId: h.route.gtfsId,
       ...(h.route.shortName ? { routeShortName: h.route.shortName } : {}),
+      ...(routeNameEn(h.route) ? { routeShortNameEn: routeNameEn(h.route) } : {}),
       mode: mapMode(h.route.mode),
       ...(h.headsign ? { headsign: h.headsign } : {}),
       // No timetable for headway trips: the predicted time is the only time there is.

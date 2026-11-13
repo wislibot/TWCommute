@@ -15,12 +15,15 @@ interface SettingsState {
   lastPosition: { lat: number; lon: number } | null;
   /** Pinyin over Chinese text; null = on unless the app is in Chinese (see usePinyin). */
   pinyin: boolean | null;
+  /** How a day with stops is drawn: the metro-style snake or the vertical list; null = choose by text size. */
+  dayView: "map" | "list" | null;
   setLocale: (locale: Locale | null) => void;
   setPinyin: (on: boolean) => void;
   setTpassId: (id: string | null) => void;
   setApiUrl: (url: string | null) => void;
   setApiToken: (token: string | null) => void;
   setLastPosition: (pos: { lat: number; lon: number }) => void;
+  setDayView: (view: "map" | "list") => void;
 }
 
 let markLoaded: () => void = () => {};
@@ -43,12 +46,14 @@ export const useSettings = create<SettingsState>()(
       apiToken: null,
       lastPosition: null,
       pinyin: null,
+      dayView: null,
       setLocale: (locale) => set({ locale }),
       setPinyin: (pinyin) => set({ pinyin }),
       setTpassId: (tpassId) => set({ tpassId }),
       setApiUrl: (apiUrl) => set({ apiUrl }),
       setApiToken: (apiToken) => set({ apiToken }),
       setLastPosition: (lastPosition) => set({ lastPosition }),
+      setDayView: (dayView) => set({ dayView }),
     }),
     {
       name: "twc-settings",
@@ -89,6 +94,8 @@ interface DraftState {
   setArriveBy: (arriveBy: boolean) => void;
   setBikeShare: (on: boolean) => void;
   swap: () => void;
+  /** Replace the whole trip at once (a route shared from a maps app); stops get the default stay. */
+  loadTrip: (from: PlaceInput | null, vias: PlaceInput[], to: PlaceInput) => void;
 }
 
 export const DEFAULT_DWELL_MINUTES = 60;
@@ -127,6 +134,12 @@ export const useDraft = create<DraftState>()((set) => ({
   setArriveBy: (arriveBy) => set({ arriveBy }),
   setBikeShare: (bikeShare) => set({ bikeShare }),
   swap: () => set((s) => ({ from: s.to, to: s.from })),
+  loadTrip: (from, vias, to) =>
+    set({
+      from,
+      to,
+      vias: vias.slice(0, MAX_VIAS).map((place) => ({ id: newId(), place, dwellMinutes: DEFAULT_DWELL_MINUTES })),
+    }),
 }));
 
 /** Build an API request from the draft; returns null until it is complete. */

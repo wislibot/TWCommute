@@ -7,7 +7,7 @@ import { ThemedText } from "@/components/themed-text";
 import { pressed, Tag } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
-import { durationMinutes, formatDistance, formatTime, splitDuration } from "@/lib/format";
+import { durationMinutes, formatDistance, formatTime, routeName, splitDuration } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 import { legKey } from "@/lib/keys";
 import { legColor } from "@/lib/modes";
@@ -40,6 +40,7 @@ export function DurationText({ seconds }: { seconds: number }) {
 /** The trip as a chain of steps: walking minutes, then route chips, joined by chevrons. */
 export function LegSequence({ itinerary }: { itinerary: Itinerary }) {
   const theme = useTheme();
+  const locale = useLocale();
   const steps = itinerary.legs.filter((l) => l.mode !== "WALK" || l.durationSeconds >= 60);
   return (
     <View style={styles.sequence}>
@@ -54,7 +55,11 @@ export function LegSequence({ itinerary }: { itinerary: Itinerary }) {
               </ThemedText>
             </View>
           ) : (
-            <ModeChip mode={leg.mode} label={leg.route?.shortName} color={leg.route?.color} />
+            <ModeChip
+              mode={leg.mode}
+              label={routeName(leg.route?.shortName, leg.route?.shortNameEn, locale)}
+              color={leg.route?.color}
+            />
           )}
         </Fragment>
       ))}
@@ -140,7 +145,13 @@ export function HeroCard({ itinerary, now, onPress }: { itinerary: Itinerary; no
     >
       {board && (
         <View style={styles.board}>
-          <ModeChip mode={board.mode} label={board.route?.shortName} color={board.route?.color} size={40} icon />
+          <ModeChip
+            mode={board.mode}
+            label={routeName(board.route?.shortName, board.route?.shortNameEn, locale)}
+            color={board.route?.color}
+            size={40}
+            icon
+          />
           <ThemedText type="small" lang="zh" style={[styles.flex, styles.bold]} numberOfLines={2}>
             {board.from.bikeStation?.name ?? board.from.name}
           </ThemedText>

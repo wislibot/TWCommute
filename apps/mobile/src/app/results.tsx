@@ -1,24 +1,32 @@
-import type { Itinerary } from "@twc/contracts";
+import type { Itinerary, Locale } from "@twc/contracts";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TpassBadge } from "@/components/badges";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
 import { DayLine } from "@/components/day-line";
-import { DayOverview } from "@/components/day-overview";
+import { DaySnake } from "@/components/day-snake";
 import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
 import { DurationText, HeroCard, ItineraryCard } from "@/components/itinerary-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Chip, IconButton, Notice } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
-import { formatTime } from "@/lib/format";
+import { formatTime, routeName } from "@/lib/format";
 import { bboxAround, bikesOutOfService } from "@/lib/geo";
 import { useBikes, useLocale, useNow, usePlan } from "@/lib/hooks";
-import { useDraft } from "@/lib/store";
+import { useDraft, useSettings } from "@/lib/store";
 
 /** When an option's first ride leaves; options already gone cannot be the hero. */
 function boardsAt(it: Itinerary): number {
@@ -27,10 +35,14 @@ function boardsAt(it: Itinerary): number {
 }
 
 /** The first operator warning across the options, as one sentence naming the route. */
-function serviceNotice(itineraries: readonly Itinerary[]) {
+function serviceNotice(itineraries: readonly Itinerary[], locale: Locale) {
   for (const it of itineraries)
     for (const leg of it.legs)
-      if (leg.serviceAlert) return { alert: leg.serviceAlert, route: leg.route?.shortName ?? "" };
+      if (leg.serviceAlert)
+        return {
+          alert: leg.serviceAlert,
+          route: routeName(leg.route?.shortName, leg.route?.shortNameEn, locale) ?? "",
+        };
   return null;
 }
 
@@ -57,6 +69,10 @@ export default function ResultsScreen() {
   );
   // A day with stops is drawn as one line; the other options swap into it instead of opening.
   const day = (request?.vias?.length ?? 0) > 0;
+  // The rider's choice of map or list; until they choose, very large text gets the list.
+  const { fontScale } = useWindowDimensions();
+  const { dayView, setDayView } = useSettings();
+  const view = dayView ?? (fontScale > 1.3 ? "list" : "map");
   const [chosen, setChosen] = useState<string | null>(null);
   const list = useRef<FlatList<Itinerary>>(null);
   const shownIndex = Math.max(
@@ -66,7 +82,7 @@ export default function ResultsScreen() {
   const heroAt = day && chosen ? shownIndex : heroIndex;
   const hero = itineraries[heroAt];
   const rest = itineraries.filter((_, i) => i !== heroAt);
-  const notice = serviceNotice(itineraries);
+  const notice = serviceNotice(itineraries, locale);
   const bikeShare = request?.bikeShare !== false;
 
   const swap = () => {
@@ -110,10 +126,32 @@ export default function ResultsScreen() {
       {outage && <BikeOutageNotice />}
       {hero && day && (
         <View style={[styles.dayCard, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
-          <ThemedText type="title3">{t("plan.titleStops")}</ThemedText>
-          <DayOverview itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
-          <View style={[styles.rule, { backgroundColor: theme.border }]} />
-          <DayLine itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
+          <View style={styles.dayHead}>
+            <ThemedText type="title3" style={styles.flex}>
+              {t("plan.titleStops")}
+            </ThemedText>
+            <View style={[styles.switch, { backgroundColor: theme.fill }]} accessibilityRole="tablist">
+              {(["map", "list"] as const).map((v) => (
+                <Pressable
+                  key={v}
+                  onPress={() => setDayView(v)}
+                  hitSlop={6}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: view === v }}
+                  style={[styles.switchItem, view === v && { backgroundColor: theme.tint }]}
+                >
+                  <ThemedText type="caption" style={[styles.bold, { color: view === v ? "#FFFFFF" : theme.onFill }]}>
+                    {v === "map" ? t("home.map") : t("day.list")}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+          {view === "map" ? (
+            <DaySnake itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
+          ) : (
+            <DayLine itinerary={hero} viaNames={request?.vias?.map((v) => v.place.label) ?? []} />
+          )}
           <View style={[styles.dayFoot, { borderTopColor: theme.border }]}>
             <View style={styles.flex}>
               <ThemedText type="caption" themeColor="textSecondary" style={styles.bold}>
@@ -243,7 +281,16 @@ const styles = StyleSheet.create({
   },
   dayFacts: { alignItems: "flex-end", gap: 6 },
   others: { paddingLeft: 4, paddingTop: 4 },
-  rule: { height: StyleSheet.hairlineWidth },
+  dayHead: { flexDirection: "row", alignItems: "center", gap: 8 },
+  switch: { flexDirection: "row", borderRadius: 16, padding: 3 },
+  switchItem: {
+    minWidth: 52,
+    height: 30,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 10,
+  },
   chips: { marginHorizontal: -16 },
   chipRow: { gap: 8, paddingHorizontal: 16 },
 });

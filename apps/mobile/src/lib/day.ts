@@ -40,36 +40,53 @@ export function daySteps(it: Itinerary, viaNames: readonly (string | undefined)[
   return steps;
 }
 
-/** Where a row of the day's overview starts or ends: the start, a stay, or the end. */
-export interface DayAnchor {
-  kind: "start" | "stay" | "end";
-  name: string;
-  time: LegTime;
-  minutes?: number;
-}
+/** A place on the snake: where the day starts, changes, stays or ends. */
+export type SnakeNode =
+  | { kind: "start" | "change" | "end"; name: string; time: LegTime }
+  | { kind: "stay"; name: string; from: LegTime; to: LegTime; minutes: number };
 
-/** One row of the overview: from an anchor, the legs to the next stay; the last row also ends. */
-export interface DayRow {
-  from: DayAnchor;
-  legs: Leg[];
-  to?: DayAnchor;
+/**
+ * One row of the metro-style day: a node, the leg it rides, the node it reaches, and the walk that
+ * turns it into the next row. A row with no leg is the last node alone; `shared` marks a row that
+ * starts where the one above ended, so that node is drawn once.
+ */
+export interface SnakeRow {
+  start: SnakeNode;
+  shared: boolean;
+  leg?: Leg;
+  end?: SnakeNode;
+  turn?: Leg;
 }
 
 /**
- * The day folded into rows for the snake-shaped overview: a new row starts at every stay, so each
- * row is the travel between two places the rider chose, and stations where they change drop out.
+ * Fold the day into rows like a metro map: each leg is a row, except a walk right after a row,
+ * which becomes the turn down to the next one. So rides keep whole rows and short walks between
+ * them become the bends, as in the Figma "Day as a line".
  */
-export function dayRows(steps: readonly DayStep[]): DayRow[] {
-  const rows: DayRow[] = [];
-  let row: DayRow | null = null;
-  for (const s of steps) {
-    if (s.kind === "leg") row?.legs.push(s.leg);
-    else if (s.kind === "stay") {
-      if (row) rows.push(row);
-      row = { from: { kind: "stay", name: s.name, time: s.from, minutes: s.minutes }, legs: [] };
-    } else if (s.role === "start") row = { from: { kind: "start", name: s.name, time: s.time }, legs: [] };
-    else if (s.role === "end" && row) row.to = { kind: "end", name: s.name, time: s.time };
-  }
-  if (row) rows.push(row);
+export function snakeRows(steps: readonly DayStep[]): SnakeRow[] {
+  const node = (s: DayStep | undefined): SnakeNode | undefined =>
+    s?.kind === "place"
+      ? { kind: s.role, name: s.name, time: s.time }
+      : s?.kind === "stay"
+        ? { kind: "stay", name: s.name, from: s.from, to: s.to, minutes: s.minutes }
+        : undefined;
+  const first = node(steps[0]);
+  if (!first) return [];
+  const rows: SnakeRow[] = [{ start: first, shared: false }];
+  steps.forEach((s, i) => {
+    if (s.kind !== "leg") return;
+    const to = node(steps[i + 1]);
+    const row = rows[rows.length - 1] as SnakeRow;
+    if (!to) return;
+    if (!row.leg) {
+      row.leg = s.leg;
+      row.end = to;
+    } else if (s.leg.mode === "WALK") {
+      row.turn = s.leg;
+      rows.push({ start: to, shared: false });
+    } else {
+      rows.push({ start: row.end as SnakeNode, shared: true, leg: s.leg, end: to });
+    }
+  });
   return rows;
 }

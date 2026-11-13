@@ -247,6 +247,19 @@
     "stayKey": "停留",
     "arrive": "抵達",
     "stepByStep": "逐步路線",
-    "others": "其他走法"
+    "others": "其他走法",
+    "list": "列表",
+    "stayFor": "停 {{minutes}} 分"
+  },
+  "shared": {
+    "title": "分享的地點",
+    "finding": "正在找這個地點…",
+    "routing": "正在規劃去 {{place}} 的路線…",
+    "noPlace": "無法判斷這個地點在哪裡",
+    "noPlaceHint": "這個連結沒有位置資訊。請在地圖上選擇位置，或從 Google 地圖再分享一次。",
+    "place": "分享的地點",
+    "openDay": "打開這一天",
+    "tooMany_one": "這條路線多了 {{count}} 個停靠點，超出可規劃的數量，所以省略了目的地前的最後幾站。最多可以有 {{max}} 個停靠點。",
+    "tooMany_other": "這條路線多了 {{count}} 個停靠點，超出可規劃的數量，所以省略了目的地前的最後幾站。最多可以有 {{max}} 個停靠點。"
   }
 }

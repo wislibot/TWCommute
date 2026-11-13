@@ -133,6 +133,8 @@ export const RouteInfo = z.object({
   id: z.string(),
   /** For a TRA train, its train number. */
   shortName: z.string().optional(),
+  /** The route's name in English when it has Chinese in it: TDX's translation, or our glossary (lib/ids.ts). */
+  shortNameEn: z.string().optional(),
   trainClass: TrainClass.optional(),
   longName: z.string().optional(),
   color: z.string().optional(),
@@ -239,6 +241,8 @@ export const Departure = z.object({
   routeId: z.string(),
   /** For a TRA train, its train number. */
   routeShortName: z.string().optional(),
+  /** The route's name in English when it has Chinese in it (see `RouteInfo.shortNameEn`). */
+  routeShortNameEn: z.string().optional(),
   trainClass: TrainClass.optional(),
   mode: LegMode,
   /** Where it goes; the trip's last stop when the feed gives no headsign. */

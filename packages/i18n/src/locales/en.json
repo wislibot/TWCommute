@@ -247,6 +247,19 @@
     "stayKey": "Stay",
     "arrive": "You arrive",
     "stepByStep": "Step by step",
-    "others": "Other ways to do the day"
+    "others": "Other ways to do the day",
+    "list": "List",
+    "stayFor": "{{minutes}} min"
+  },
+  "shared": {
+    "title": "Shared place",
+    "finding": "Finding the place…",
+    "routing": "Planning a trip to {{place}}…",
+    "noPlace": "Couldn't tell where this place is",
+    "noPlaceHint": "The link didn't include its location. Drop a pin on the map instead, or share it again from Google Maps.",
+    "place": "Shared place",
+    "tooMany_one": "This route has {{count}} stop more than the app can plan, so the last one before your destination was left out. Up to {{max}} stops fit.",
+    "tooMany_other": "This route has {{count}} more stops than the app can plan, so the last ones before your destination were left out. Up to {{max}} stops fit.",
+    "openDay": "Open the day"
   }
 }

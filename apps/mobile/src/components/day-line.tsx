@@ -7,7 +7,7 @@ import { ThemedText } from "@/components/themed-text";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { type DayStep, daySteps } from "@/lib/day";
-import { durationMinutes, formatTime } from "@/lib/format";
+import { durationMinutes, formatTime, routeName } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
 
@@ -69,7 +69,10 @@ export function DayLine({ itinerary, viaNames }: { itinerary: Itinerary; viaName
         ? "YouBike"
         : leg.mode === "WALK"
           ? t("leg.WALK")
-          : [leg.route?.trainClass ? t(`train.${leg.route.trainClass}`) : t(`leg.${leg.mode}`), leg.route?.shortName]
+          : [
+              leg.route?.trainClass ? t(`train.${leg.route.trainClass}`) : t(`leg.${leg.mode}`),
+              routeName(leg.route?.shortName, leg.route?.shortNameEn, locale),
+            ]
               .filter(Boolean)
               .join(" ");
     return `${route} · ${minutes}`;
@@ -111,8 +114,11 @@ export function DayLine({ itinerary, viaNames }: { itinerary: Itinerary; viaName
             // biome-ignore lint/suspicious/noArrayIndexKey: as above.
             <View key={i} style={styles.stayRow}>
               <View style={[styles.stay, { backgroundColor: theme.tint }]}>
-                <ThemedText type="headline" lang="zh" style={styles.onInk} numberOfLines={2}>
-                  {t("day.stay", { place: step.name, minutes: step.minutes })}
+                <ThemedText type="headline" lang="zh" style={[styles.onInk, styles.stayName]} numberOfLines={2}>
+                  {step.name}
+                </ThemedText>
+                <ThemedText type="headline" style={styles.onInk}>
+                  {` · ${t("day.stayFor", { minutes: step.minutes })}`}
                 </ThemedText>
               </View>
               <ThemedText type="footnote" themeColor="textSecondary" style={[styles.window, styles.bold]}>
@@ -224,7 +230,15 @@ const styles = StyleSheet.create({
   end: { width: 26, height: 26, borderRadius: 13, borderWidth: 3, alignItems: "center", justifyContent: "center" },
   endDot: { width: 8, height: 8, borderRadius: 4 },
   stayRow: { gap: 4, paddingVertical: 4 },
-  stay: { borderRadius: 28, minHeight: 56, paddingHorizontal: 20, paddingVertical: 10, justifyContent: "center" },
+  stay: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 28,
+    minHeight: 56,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  stayName: { flexShrink: 1 },
   window: { paddingLeft: 20 },
   legend: {
     flexDirection: "row",

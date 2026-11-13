@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeLabel, traStationEn, traTrain } from "./ids";
+import { routeLabel, routeNameEn, traStationEn, traTrain } from "./ids";
 
 describe("TRA trains", () => {
   it("reads the train number and class from TDX route ids", () => {
@@ -37,5 +37,35 @@ describe("TRA station names", () => {
     expect(traStationEn("tw:TRA_9999")).toBeUndefined();
     expect(traStationEn("tw:HSZ291311")).toBeUndefined();
     expect(traStationEn(undefined)).toBeUndefined();
+  });
+});
+
+describe("route names in English", () => {
+  const en = (shortName: string) => routeNameEn({ shortName });
+  it("translates the words Hsinchu's routes are made of", () => {
+    expect(en("藍15區")).toBe("Blue 15S");
+    expect(en("藍線")).toBe("Blue Line");
+    expect(en("藍線1區A")).toBe("Blue Line 1SA");
+    expect(en("快捷1號")).toBe("Express 1");
+    expect(en("快捷8號支")).toBe("Express 8 Branch");
+    expect(en("61支線A")).toBe("61 Branch A");
+    expect(en("68路B")).toBe("68B");
+    expect(en("世博5號")).toBe("Expo 5");
+    expect(en("先導公車A")).toBe("Pilot Bus A");
+    expect(en("105副")).toBe("105V");
+  });
+
+  it("leaves names with places in them, and names with no Chinese, alone", () => {
+    expect(en("湖口幸福1號線")).toBeUndefined();
+    expect(en("紅毛港大港巡禮")).toBeUndefined();
+    expect(en("182")).toBeUndefined();
+  });
+
+  it("prefers TDX's translation, and never names a TRA train", () => {
+    expect(routeNameEn({ shortName: "南港-左營", longName: "南港-左營", longNameEn: "Nangang-Zuoying" })).toBe(
+      "Nangang-Zuoying",
+    );
+    expect(routeNameEn({ shortName: "藍15區", longName: "藍15區", longNameEn: "藍15區" })).toBe("Blue 15S");
+    expect(routeLabel("tw:TRA_2551_1_1131", "藍1", null).shortNameEn).toBeUndefined();
   });
 });

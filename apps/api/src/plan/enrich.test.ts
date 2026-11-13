@@ -1,6 +1,7 @@
 import type { BikeStation, Leg, RouteInfo } from "@twc/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { itineraryWithVia } from "../otp/fixtures";
+import { localizeBikeNames } from "./bike-names";
 import { addDockRisk, assessDockRisk } from "./dock-risk";
 import { etaQueryForLeg, overlayLiveBus } from "./live-overlay";
 import { mapItinerary } from "./map";
@@ -173,5 +174,28 @@ describe("TPASS coverage", () => {
     expect(toFareLeg(hsinchuBus)).toEqual({ tpassMode: "city_bus", fromCity: "Hsinchu", toCity: "HsinchuCounty" });
     expect(coverageOf(hsinchuBus, "tchhm")).toBe("covered");
     expect(coverageOf(hsinchuBus, "kpntp")).toBe("not_covered");
+  });
+});
+
+describe("bike station names", () => {
+  const near = (id: string, zh: string, en?: string) =>
+    ({ id, name: { zh, en }, lat: 25.03, lon: 121.54, distanceMeters: 3 }) as BikeStation & { distanceMeters: number };
+
+  it("gives English names for YouBike stations outside zh-TW, and keeps Chinese for zh-TW", async () => {
+    const bikesNearby = vi.fn(async (_lat: number, _lon: number) => [
+      near("TPE500101099", "大安站", "Daan Sta."),
+      near("TPE500101001", "捷運科技大樓站", "MRT Technology Bldg. Sta."),
+    ]);
+    const [out] = await localizeBikeNames([base], "en", { bikesNearby });
+    const bike = out?.legs.find((l) => l.rentedBike);
+    expect(bike?.from.name).toBe("MRT Technology Bldg. Sta.");
+    expect(bike?.from.bikeStation?.name).toBe("MRT Technology Bldg. Sta.");
+    expect(bike?.to.name).toBe("Daan Sta.");
+    expect(await localizeBikeNames([base], "zh-TW", { bikesNearby })).toEqual([base]);
+  });
+
+  it("keeps the Chinese names when ingest is down", async () => {
+    const bikesNearby = vi.fn().mockRejectedValue(new Error("down"));
+    expect(await localizeBikeNames([base], "ja", { bikesNearby })).toEqual([base]);
   });
 });

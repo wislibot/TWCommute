@@ -1,6 +1,6 @@
 import type { Itinerary, Leg } from "@twc/contracts";
 import { describe, expect, it } from "vitest";
-import { dayRows, daySteps } from "./day";
+import { daySteps, snakeRows } from "./day";
 
 const t = (hhmm: string) => ({ scheduled: `2026-11-12T${hhmm}:00+08:00` });
 const leg = (
@@ -50,11 +50,34 @@ describe("daySteps", () => {
     ]);
     const stay = daySteps(it, ["Dihua Street"]).find((s) => s.kind === "stay");
     expect(stay).toMatchObject({ minutes: 90 });
-    // The overview folds it into one row per stretch between chosen places.
-    const rows = dayRows(daySteps(it, ["Dihua Street"]));
-    expect(rows.map((r) => [r.from.name, r.legs.map((l) => l.mode), r.to?.name])).toEqual([
-      ["新竹", ["RAIL", "BICYCLE"], undefined],
-      ["Dihua Street", ["WALK"], "大稻埕碼頭"],
+  });
+});
+
+describe("snakeRows", () => {
+  it("gives each ride a row and turns the walks between rows into bends", () => {
+    const it: Itinerary = {
+      id: "z",
+      start: t("22:03").scheduled,
+      end: t("23:55").scheduled,
+      durationSeconds: 6720,
+      transfers: 1,
+      walkDistanceMeters: 900,
+      legs: [
+        leg("RAIL", "新竹", "竹北", "22:03", "22:11"),
+        leg("WALK", "竹北", "Zhubei", "22:11", "22:21", { to: { name: "Zhubei", lat: 0, lon: 0, viaIndex: 0 } }),
+        leg("WALK", "Zhubei", "圖書館", "23:21", "23:26"),
+        leg("BICYCLE", "圖書館", "SOGO", "23:27", "23:54"),
+        leg("WALK", "SOGO", "Big City Mall", "23:54", "23:55"),
+      ],
+    };
+    const rows = snakeRows(daySteps(it, ["Zhubei"]));
+    expect(
+      rows.map((r) => [r.start.name, r.shared, r.leg?.mode ?? "-", r.end?.name ?? "-", r.turn?.mode ?? "-"]),
+    ).toEqual([
+      ["新竹", false, "RAIL", "竹北", "WALK"],
+      ["Zhubei", false, "WALK", "圖書館", "-"],
+      ["圖書館", true, "BICYCLE", "SOGO", "WALK"],
+      ["Big City Mall", false, "-", "-", "-"],
     ]);
   });
 });

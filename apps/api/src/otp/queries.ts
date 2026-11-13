@@ -66,7 +66,7 @@ export const PLAN_QUERY = /* GraphQL */ `
             end { ${LEG_TIME} }
             from { ${PLACE_FIELDS} }
             to { ${PLACE_FIELDS} }
-            route { gtfsId shortName longName color textColor agency { gtfsId name } }
+            route { gtfsId shortName longName longNameEn: longName(language: "en") color textColor agency { gtfsId name } }
             trip { gtfsId directionId }
             legGeometry { points }
           }
@@ -102,7 +102,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
       patterns {
         directionId
         headsign
-        route { gtfsId shortName mode }
+        route { gtfsId shortName longName longNameEn: longName(language: "en") mode }
         stops { gtfsId name nameEn: name(language: "en") }
       }
       stoptimesWithoutPatterns(startTime: $startTime, timeRange: $timeRange, numberOfDepartures: $n, omitNonPickups: true) {
@@ -115,7 +115,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
         trip {
           gtfsId
           directionId
-          route { gtfsId shortName mode }
+          route { gtfsId shortName longName longNameEn: longName(language: "en") mode }
           stoptimes { scheduledDeparture stop { gtfsId name nameEn: name(language: "en") } }
         }
       }

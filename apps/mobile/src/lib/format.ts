@@ -2,6 +2,11 @@ import type { Locale } from "@twc/contracts";
 
 const TZ = "Asia/Taipei";
 
+/** A route's name in the rider's language: the English one the API sends, outside zh-TW. */
+export function routeName(zh: string | undefined, en: string | undefined, locale: Locale): string | undefined {
+  return (locale !== "zh-TW" && en) || zh;
+}
+
 /** "09:05" in Taipei time regardless of the device time zone (tourists often keep home time). */
 export function formatTime(iso: string, locale: Locale): string {
   const d = new Date(iso);

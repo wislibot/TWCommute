@@ -66,7 +66,7 @@ function realtimeOf(leg: OtpLeg): Realtime {
 
 export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
   const mode = mapMode(leg.mode);
-  const label = routeLabel(leg.route?.gtfsId ?? "", leg.route?.shortName, leg.headsign);
+  const label = routeLabel(leg.route?.gtfsId ?? "", leg.route?.shortName, leg.headsign, leg.route);
   return {
     mode,
     from: place(leg.from, locale),
@@ -81,6 +81,7 @@ export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
           route: {
             id: leg.route.gtfsId,
             ...(label.shortName ? { shortName: label.shortName } : {}),
+            ...(label.shortNameEn ? { shortNameEn: label.shortNameEn } : {}),
             ...(label.trainClass ? { trainClass: label.trainClass } : {}),
             ...(leg.route.longName ? { longName: leg.route.longName } : {}),
             ...(leg.route.color ? { color: `#${leg.route.color}` } : {}),

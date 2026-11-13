@@ -55,6 +55,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" options={{ title: t("app.name") }} />
             <Stack.Screen name="map" options={{ title: t("home.map") }} />
             <Stack.Screen name="ask" options={{ title: t("ask.title") }} />
+            <Stack.Screen name="shared" options={{ title: t("shared.title") }} />
             <Stack.Screen name="plan" options={{ title: t("plan.title") }} />
             <Stack.Screen name="search" options={{ title: t("common.search") }} />
             <Stack.Screen name="pick" options={{ title: t("common.chooseOnMap") }} />

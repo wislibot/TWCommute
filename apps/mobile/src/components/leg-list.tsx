@@ -6,7 +6,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Tag } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
-import { durationMinutes, formatDistance, formatTime, minutesBetween, minutesUntil } from "@/lib/format";
+import { durationMinutes, formatDistance, formatTime, minutesBetween, minutesUntil, routeName } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 import { legKey } from "@/lib/keys";
 import { legColor } from "@/lib/modes";
@@ -138,7 +138,12 @@ function Stretch({ leg, segment }: { leg: Leg; segment: Segment }) {
       ) : (
         <View style={[styles.body, styles.ride]}>
           <View style={styles.inline}>
-            <ModeChip mode={leg.mode} label={leg.route?.shortName} color={leg.route?.color} size={36} />
+            <ModeChip
+              mode={leg.mode}
+              label={routeName(leg.route?.shortName, leg.route?.shortNameEn, locale)}
+              color={leg.route?.color}
+              size={36}
+            />
             {(headsign || leg.route?.trainClass) && (
               <ThemedText type="small" style={[styles.flexShrink, styles.semibold]} numberOfLines={2}>
                 {[

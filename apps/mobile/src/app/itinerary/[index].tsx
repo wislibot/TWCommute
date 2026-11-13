@@ -19,7 +19,7 @@ import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
-import { formatTime } from "@/lib/format";
+import { formatTime, routeName } from "@/lib/format";
 import { boundsOf, itineraryGeoJson } from "@/lib/geo";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
@@ -173,7 +173,7 @@ function TripHeader({ itinerary, onMap }: { itinerary: Itinerary; onMap: () => v
         <View style={styles.inline}>
           <RoutePlate
             mode={first.mode}
-            shortName={first.route?.shortName}
+            shortName={routeName(first.route?.shortName, first.route?.shortNameEn, locale)}
             trainClass={first.route?.trainClass}
             color={first.route?.color}
           />

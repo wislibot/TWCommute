@@ -66,17 +66,65 @@ export function routeLabel(
   otpRouteId: string,
   shortName: string | null | undefined,
   headsign: string | null | undefined,
-): { shortName?: string; trainClass?: TrainClass; headsign?: string; headsignEn?: string } {
+  route?: RouteNames | null,
+): { shortName?: string; shortNameEn?: string; trainClass?: TrainClass; headsign?: string; headsignEn?: string } {
   const train = traTrain(otpRouteId);
+  const nameEn = train ? undefined : routeNameEn({ shortName, ...route });
   const end = train && !headsign ? shortName?.split("-").at(-1)?.trim() : undefined;
   const head = headsign || end;
   const headEn = train ? traStationEnByName(head) : undefined;
   return {
     ...(train ? { shortName: train.trainNo } : shortName ? { shortName } : {}),
+    ...(nameEn ? { shortNameEn: nameEn } : {}),
     ...(train?.trainClass ? { trainClass: train.trainClass } : {}),
     ...(head ? { headsign: head } : {}),
     ...(headEn ? { headsignEn: headEn } : {}),
   };
+}
+
+interface RouteNames {
+  shortName?: string | null;
+  longName?: string | null;
+  longNameEn?: string | null;
+}
+
+const CJK = /[\u3400-\u9fff\uf900-\ufaff]/;
+const COLORS: Record<string, string> = {
+  藍: "Blue",
+  綠: "Green",
+  紅: "Red",
+  橘: "Orange",
+  棕: "Brown",
+  黃: "Yellow",
+  紫: "Purple",
+};
+
+/**
+ * A bus route's name in English, when its name has Chinese in it. TDX's GTFS translates many
+ * routes, but OTP applies the translation only to `longName`, which TDX sets to the same text as
+ * the short name. Where TDX has none (no Hsinchu bus has one), a glossary of the words routes are
+ * made of, in TDX's own style (`藍1` Blue 1, `128區` 128S, `105副` 105V, `105延` 105E): used only
+ * when it leaves no Chinese, so place names stay as they are.
+ */
+export function routeNameEn({ shortName, longName, longNameEn }: RouteNames): string | undefined {
+  if (!shortName || !CJK.test(shortName)) return undefined;
+  if (longNameEn && longName === shortName && longNameEn !== shortName && !CJK.test(longNameEn)) return longNameEn;
+  const en = shortName
+    .replace(/^([藍綠紅橘棕黃紫])(線)?/, (_, c: string, line?: string) => `${COLORS[c]}${line ? " Line" : ""} `)
+    .replace(/^快捷/, "Express ")
+    .replace(/^世博/, "Expo ")
+    .replace(/^觀光/, "Tourist ")
+    .replace(/^先導公車/, "Pilot Bus ")
+    .replace(/(\w)號線?/g, "$1")
+    .replace(/(\d)路/g, "$1")
+    .replace(/(\w)支線?/g, "$1 Branch ")
+    .replace(/(\w)區/g, "$1S")
+    .replace(/(\w)副/g, "$1V")
+    .replace(/(\w)延/g, "$1E")
+    .replace(/(\w)夜(間公車)?/g, "$1 Night")
+    .replace(/\s+/g, " ")
+    .trim();
+  return CJK.test(en) ? undefined : en;
 }
 
 /** TRA stations' [Chinese, English] names by StationID (TDX /v2/Rail/TRA/Station, 2026-11-11): the GTFS has no English. */

@@ -9,7 +9,7 @@ import { pressed } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { minutesFromNow, vehicleAt } from "@/lib/departures";
-import { formatTime } from "@/lib/format";
+import { formatTime, routeName } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 import { legColor, textOn } from "@/lib/modes";
 
@@ -104,7 +104,11 @@ export function RouteCard({
       ]}
     >
       <View style={styles.top}>
-        <RoutePlate mode={dep.mode} shortName={dep.routeShortName} trainClass={dep.trainClass} />
+        <RoutePlate
+          mode={dep.mode}
+          shortName={routeName(dep.routeShortName, dep.routeShortNameEn, locale)}
+          trainClass={dep.trainClass}
+        />
         <View style={styles.flex}>
           <ThemedText type="headline" lang="zh" numberOfLines={2}>
             {headsign ? t("line.to", { headsign }) : t(`leg.${dep.mode}`)}

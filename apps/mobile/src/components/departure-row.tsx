@@ -6,7 +6,7 @@ import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { useTheme } from "@/hooks/use-theme";
 import { minutesFromNow } from "@/lib/departures";
-import { formatTime } from "@/lib/format";
+import { formatTime, routeName } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
 
 /**
@@ -22,10 +22,10 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   const minutes = minutesFromNow(dep, now);
   // Bus and TRA train numbers fit the chip; other rail "routes" are end-to-end names that read better
   // as the title next to a plain "Train" chip.
-  const longName =
-    (dep.mode === "RAIL" && !/^\d+$/.test(dep.routeShortName ?? "")) || (dep.routeShortName?.length ?? 0) > 6;
+  const name = routeName(dep.routeShortName, dep.routeShortNameEn, locale);
+  const longName = (dep.mode === "RAIL" && !/^\d+$/.test(name ?? "")) || (name?.length ?? 0) > 6;
   const headsign = (locale !== "zh-TW" && dep.headsignEn) || dep.headsign;
-  const towards = headsign ? t("leg.towards", { headsign }) : longName ? dep.routeShortName : null;
+  const towards = headsign ? t("leg.towards", { headsign }) : longName ? name : null;
   const title = [dep.trainClass && t(`train.${dep.trainClass}`), towards].filter(Boolean).join(" · ") || null;
   // Bus timetables are too rough for "late"; trains run to the minute.
   const late =
@@ -36,7 +36,7 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
 
   return (
     <View style={[styles.row, !first && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
-      <ModeChip mode={dep.mode} label={longName ? undefined : dep.routeShortName} size={40} />
+      <ModeChip mode={dep.mode} label={longName ? undefined : name} size={40} />
       <View style={styles.main}>
         <ThemedText numberOfLines={2} themeColor={title ? "text" : "textSecondary"}>
           {title ?? t(`leg.${dep.mode}`)}

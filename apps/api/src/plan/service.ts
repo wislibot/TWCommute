@@ -3,6 +3,7 @@ import type { IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { PLAN_QUERY } from "../otp/queries";
 import type { OtpPlanData } from "../otp/types";
+import { localizeBikeNames } from "./bike-names";
 import { planWithStops } from "./chain";
 import { addDockRisk } from "./dock-risk";
 import { overlayLiveBus } from "./live-overlay";
@@ -33,6 +34,7 @@ export async function plan(req: PlanRequest, deps: PlanDeps): Promise<PlanRespon
   );
   itineraries = markSilentFeeds(itineraries, silentFeeds(await health, now), now);
   itineraries = await addDockRisk(itineraries, deps.ingest, now);
+  itineraries = await localizeBikeNames(itineraries, req.locale, deps.ingest);
   itineraries = addTpassCoverage(itineraries, req.tpassId);
   return { ...routed, itineraries };
 }
