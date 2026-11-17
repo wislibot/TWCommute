@@ -12,7 +12,10 @@
       "bundleIdentifier": "app.twcommute",
       "infoPlist": {
         "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true },
-        "NSLocalNetworkUsageDescription": "TWCommute looks for your TWCommute server on this Wi-Fi network."
+        "NSLocalNetworkUsageDescription": "TWCommute looks for your TWCommute server on this Wi-Fi network.",
+        "UIBackgroundModes": ["location"],
+        "NSSupportsLiveActivities": true,
+        "NSSupportsLiveActivitiesFrequentUpdates": true
       }
     },
     "android": {
@@ -30,6 +33,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
+      "./plugins/with-unique-extension-files",
       "expo-router",
       [
         "expo-splash-screen",
@@ -64,7 +68,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "TWCommute uses your location to plan trips from where you are and show nearby stops and YouBike stations."
+          "locationWhenInUsePermission": "TWCommute uses your location to plan trips from where you are, show nearby stops and YouBike stations, and guide you along a trip you start, also while the screen is locked."
         }
       ],
       [
@@ -92,7 +96,8 @@
           "ios": { "enabled": true, "activationRule": { "supportsText": true, "supportsWebUrlWithMaxCount": 1 } },
           "android": { "enabled": true, "singleShareMimeTypes": ["text/plain"] }
         }
-      ]
+      ],
+      "expo-widgets"
     ],
     "experiments": {
       "reactCompiler": true

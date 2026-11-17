@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { JourneyRunner } from "@/components/journey-runner";
 import { Colors } from "@/constants/theme";
 import { deviceLocale } from "@/lib/i18n";
 import { useSettings } from "@/lib/store";
@@ -53,6 +54,7 @@ export default function RootLayout() {
               titles stay set for the system's back menu and screen readers. */}
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
             <Stack.Screen name="index" options={{ title: t("app.name") }} />
+            <Stack.Screen name="welcome" options={{ title: t("welcome.title"), gestureEnabled: false }} />
             <Stack.Screen name="map" options={{ title: t("home.map") }} />
             <Stack.Screen name="ask" options={{ title: t("ask.title") }} />
             <Stack.Screen name="shared" options={{ title: t("shared.title") }} />
@@ -61,9 +63,13 @@ export default function RootLayout() {
             <Stack.Screen name="pick" options={{ title: t("common.chooseOnMap") }} />
             <Stack.Screen name="results" options={{ title: t("results.title") }} />
             <Stack.Screen name="itinerary/[index]" options={{ title: t("results.details") }} />
+            <Stack.Screen name="walk" options={{ title: t("walk.go"), gestureEnabled: false }} />
+            <Stack.Screen name="journey" options={{ title: t("journey.title"), gestureEnabled: false }} />
             <Stack.Screen name="stop/[id]" options={{ title: t("stop.departures") }} />
+            <Stack.Screen name="bike/[id]" options={{ title: t("leg.BICYCLE") }} />
             <Stack.Screen name="settings" options={{ title: t("settings.title") }} />
           </Stack>
+          <JourneyRunner />
         </ThemeProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>

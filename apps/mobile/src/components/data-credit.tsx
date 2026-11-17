@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native";
+import { type StyleProp, StyleSheet, type TextStyle } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 
 /**
@@ -7,10 +7,10 @@ import { ThemedText } from "@/components/themed-text";
  * shown, name 「交通部運輸資料流通服務平臺」. Without it the data counts as unlicensed. City open data
  * (政府資料開放授權條款) needs its agencies named too: in full in `settings.dataSource`.
  */
-export function DataCredit() {
+export function DataCredit({ style }: { style?: StyleProp<TextStyle> }) {
   const { t } = useTranslation();
   return (
-    <ThemedText type="small" themeColor="textSecondary" style={styles.credit} plain>
+    <ThemedText type="small" themeColor="textSecondary" style={[styles.credit, style]} plain>
       {t("common.dataCredit")}
     </ThemedText>
   );

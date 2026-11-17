@@ -1,4 +1,5 @@
 import type { BBox, BikeStation, HealthResponse } from "@twc/contracts";
+import type { IngestBusTimes } from "../vehicles/eta-bus";
 
 export interface EtaQuery {
   stopUid: string;
@@ -18,6 +19,21 @@ export interface EtaResult {
   stopStatus: number;
   isLastBus: boolean;
   asOf: string;
+}
+
+export interface IngestVehicles {
+  buses: Array<{
+    plate: string;
+    subRouteUid: string;
+    direction: number;
+    fixes: Array<{ lat: number; lon: number; time: number; speed?: number; bearing?: number }>;
+  }>;
+  /** Buses of cities shown from their bus times (no GPS); missing from an older ingest. */
+  busTimes?: IngestBusTimes[];
+  tra: Array<{ TrainNo: string; StationID: string; TrainStationStatus: number; DelayTime: number }>;
+  /** When the TRA board was fetched (epoch ms), or null before the first fetch. */
+  traAt: number | null;
+  pending: boolean;
 }
 
 /** Client for the ingest service's internal routes (live ETAs, bike stations, health). */
@@ -56,6 +72,21 @@ export class IngestClient {
     return (
       await this.request<{ stations: Array<BikeStation & { distanceMeters: number }> }>(`/internal/bikes/nearby?${q}`)
     ).stations;
+  }
+
+  /** Buses' GPS near a map, and where TRA trains are; asking keeps their polls going. */
+  async vehicles(b: BBox): Promise<IngestVehicles> {
+    const q = new URLSearchParams(Object.entries(b).map(([k, v]) => [k, String(v)]));
+    return this.request<IngestVehicles>(`/internal/vehicles?${q}`);
+  }
+
+  /** How often a route that runs on headways comes (GTFS frequencies; seconds after midnight). */
+  async headways(routeId: string): Promise<Array<{ start: number; end: number; headwaySecs: number }>> {
+    return (
+      await this.request<{ headways: Array<{ start: number; end: number; headwaySecs: number }> }>(
+        `/internal/headways/${encodeURIComponent(routeId)}`,
+      )
+    ).headways;
   }
 
   async health(): Promise<HealthResponse> {

@@ -2,6 +2,8 @@
  * Build-time configuration (EXPO_PUBLIC_* variables are inlined by Metro).
  * Android emulators reach the host machine at 10.0.2.2, not localhost.
  */
+import { darkStyle } from "./map-style";
+
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
 
 /**
@@ -35,14 +37,27 @@ export function subnetServerUrls(phoneIp: string): string[] {
 }
 
 /**
- * Vector map styles by color scheme: OpenFreeMap's muted Positron and Dark, so our routes, stops and
- * bikes stand out (both keep "Hsinchu 新竹市" bilingual labels). No key needed; swap for
- * MapTiler/Protomaps in production if needed. EXPO_PUBLIC_MAP_STYLE_URL replaces both.
+ * Vector map styles by color scheme: OpenFreeMap's muted Positron, and Positron recoloured for dark
+ * (map-style.ts), so our routes, stops and bikes stand out (both keep "Hsinchu 新竹市" bilingual
+ * labels). No key needed; swap for MapTiler/Protomaps in production if needed.
+ * EXPO_PUBLIC_MAP_STYLE_URL replaces both.
  */
 export const MAP_STYLES = {
   light: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/positron",
-  dark: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/dark",
+  dark: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? darkStyle(),
 } as const;
 
-/** Taipei Main Station: default map center before we know the user's location. */
-export const DEFAULT_CENTER: [number, number] = [121.517, 25.0478];
+/**
+ * Map center before we know the user's location: EXPO_PUBLIC_DEFAULT_CENTER ("lon,lat", the area the
+ * build's server covers, e.g. Hsinchu Station "120.9718,24.8016"), else Taipei Main Station.
+ */
+export const DEFAULT_CENTER: [number, number] = parseCenter(process.env.EXPO_PUBLIC_DEFAULT_CENTER) ?? [
+  121.517, 25.0478,
+];
+
+export function parseCenter(text: string | undefined): [number, number] | null {
+  const [lon, lat] = (text ?? "").split(",").map(Number);
+  return lon !== undefined && lat !== undefined && lon >= 118 && lon <= 123 && lat >= 21 && lat <= 27
+    ? [lon, lat]
+    : null;
+}

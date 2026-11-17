@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
@@ -23,12 +24,18 @@ export function BottomSheet({
   accessory,
   stops = [0.18, 0.52, 0.92],
   initial = 1,
+  snap,
+  onSnap,
 }: {
   header: ReactNode;
   children: ReactNode;
   accessory?: ReactNode;
   stops?: number[];
   initial?: number;
+  /** Move the sheet to this stop (an index into `stops`) when it changes. */
+  snap?: number;
+  /** The stop the sheet came to rest at after a drag. */
+  onSnap?: (index: number) => void;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -52,7 +59,11 @@ export function BottomSheet({
       // Where the fling would carry the sheet, then the nearest stop to that.
       const projected = height.value - e.velocityY * 0.2;
       let best = heights[0] ?? lowest;
-      for (const h of heights) if (Math.abs(h - projected) < Math.abs(best - projected)) best = h;
+      let index = 0;
+      heights.forEach((h, i) => {
+        if (Math.abs(h - projected) < Math.abs(best - projected)) [best, index] = [h, i];
+      });
+      if (onSnap) scheduleOnRN(onSnap, index);
       height.value = withSpring(best, {
         damping: 26,
         stiffness: 260,
@@ -61,6 +72,13 @@ export function BottomSheet({
         overshootClamping: reduced,
       });
     });
+
+  const target = snap === undefined ? undefined : heights[snap];
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new stop should move the sheet.
+  useEffect(() => {
+    if (target !== undefined)
+      height.value = withSpring(target, { damping: 26, stiffness: 260, overshootClamping: reduced });
+  }, [target]);
 
   const animated = useAnimatedStyle(() => ({ height: height.value }));
   // A sibling, not a child: Android only delivers touches inside a parent's bounds.

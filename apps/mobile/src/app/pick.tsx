@@ -11,7 +11,7 @@ import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
 import { useCurrentPosition, useNearbyStops } from "@/lib/hooks";
-import { type PlaceTarget, useDraft, useSettings } from "@/lib/store";
+import { type PlaceTarget, setTarget, useSettings } from "@/lib/store";
 
 /** A stop this close to the pin names the spot ("near Hsinchu Station"). */
 const NEAR_METERS = 300;
@@ -21,7 +21,6 @@ export default function PickScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { target = "to" } = useLocalSearchParams<{ target?: PlaceTarget }>();
-  const setPlace = useDraft((s) => s.setPlace);
   const { pos } = useCurrentPosition();
   const last = useSettings((s) => s.lastPosition);
   const start = pos ?? last;
@@ -33,8 +32,10 @@ export default function PickScreen() {
   const label = near ? t("pick.near", { place: near }) : `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
 
   const use = (as: PlaceTarget) => {
-    setPlace(as, { lat, lon, label });
-    router.dismissTo("/plan");
+    setTarget(as, { lat, lon, label });
+    // A saved place goes back to where it was asked for (Home or Settings), past the search screen.
+    if (as.startsWith("save:")) router.dismiss(2);
+    else router.dismissTo("/plan");
   };
 
   return (
@@ -70,7 +71,9 @@ export default function PickScreen() {
             {label}
           </ThemedText>
         </View>
-        {target.startsWith("via:") ? (
+        {target.startsWith("save:") ? (
+          <PrimaryButton title={t("home.savePlace")} onPress={() => use(target)} />
+        ) : target.startsWith("via:") ? (
           <PrimaryButton title={t("pick.setVia")} onPress={() => use(target)} />
         ) : (
           <View style={styles.buttons}>

@@ -1,18 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bikeLevel, bikesOutOfService, boundsOf, decodeLine, distanceMeters, spreadPins } from "./geo";
+import { bikeLevel, bikesOutOfService, boundsOf, decodeLine, distanceMeters, STOP_DOT_DP, stopDots } from "./geo";
 import { legColor, textOn } from "./modes";
-
-describe("spreadPins", () => {
-  const a = { name: "新竹", lat: 24.8016, lon: 120.9716 };
-  const b = { name: "新竹站", lat: 24.8019, lon: 120.9718 };
-  const far = { name: "新竹轉運站", lat: 24.8016, lon: 120.9816 };
-  it("keeps the nearest of pins that would overlap, and pins far apart", () => {
-    expect(spreadPins([a, b, far], 15)).toEqual([a, far]);
-  });
-  it("lets close pins through once zoomed in enough", () => {
-    expect(spreadPins([a, b], 19)).toEqual([a, b]);
-  });
-});
 
 describe("geo", () => {
   it("decodes polylines to [lon, lat]", () => {
@@ -56,5 +44,41 @@ describe("modes", () => {
     expect(legColor("RAIL", undefined, true)).toBe("#3A6BC4");
     expect(textOn("#FFFF00")).toBe("#000000");
     expect(textOn("#0070BD")).toBe("#FFFFFF");
+  });
+});
+
+describe("stopDots", () => {
+  // Hsinchu station square as TDX lists it (2026-11-14): one record per route and operator.
+  const square = [
+    [24.803483, 120.971034],
+    [24.803483, 120.971034],
+    [24.803483, 120.971034],
+    [24.8034633, 120.97112],
+    [24.803445, 120.971127],
+    [24.80332, 120.9711],
+    [24.803222, 120.971186],
+    [24.8027, 120.971313],
+    [24.8024, 120.97239],
+    [24.80047, 120.96938],
+    [24.80047, 120.96938],
+    [24.800579, 120.969267],
+    [24.80067, 120.96925],
+  ].map(([lat, lon], i) => ({ id: `s${i}`, lat: lat as number, lon: lon as number }));
+  const gapDp = (a: { lat: number; lon: number }, b: { lat: number; lon: number }, zoom: number) =>
+    distanceMeters(a, b) / ((40_075_016 * Math.cos((a.lat * Math.PI) / 180)) / (512 * 2 ** zoom));
+
+  it("never leaves two dots overlapping, and keeps every stop", () => {
+    for (const zoom of [13, 14, 15, 16, 17, 18, 19]) {
+      const dots = stopDots(square, zoom);
+      expect(dots.flatMap((d) => d.ids).sort()).toEqual(square.map((s) => s.id).sort());
+      for (const a of dots)
+        for (const b of dots) if (a !== b) expect(gapDp(a, b, zoom)).toBeGreaterThanOrEqual(STOP_DOT_DP - 0.5);
+    }
+  });
+  it("draws one pole once however far in, and splits a street's two sides when zoomed in", () => {
+    expect(stopDots(square.slice(0, 3), 20)).toHaveLength(1);
+    // 新竹下站: four records on two poles about 20 m apart.
+    expect(stopDots(square.slice(9), 15)).toHaveLength(1);
+    expect(stopDots(square.slice(9), 18.5).length).toBeGreaterThan(1);
   });
 });

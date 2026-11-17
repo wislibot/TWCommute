@@ -132,7 +132,9 @@
     "toRent": "대 대여 가능",
     "fewDocks": "빈 거치대 적음",
     "fine": "거치대 여유",
-    "counts": "자전거 {{bikes}}대 · 전기 {{ebikes}}대 · 빈 거치대 {{docks}}"
+    "counts": "자전거 {{bikes}}대 · 전기 {{ebikes}}대 · 빈 거치대 {{docks}}",
+    "unit_one": "대",
+    "unit_other": "대"
   },
   "tpass": {
     "title": "TPASS",
@@ -148,7 +150,9 @@
     "nextHour": "앞으로 1시간",
     "updated": "{{time}} 업데이트",
     "code": "정류장 번호 {{code}}",
-    "startHere": "여기서 출발"
+    "startHere": "여기서 출발",
+    "away": "{{distance}} 거리 · 걸어서 약 {{minutes}}분",
+    "walkShort": "{{minutes}}분"
   },
   "settings": {
     "title": "설정",
@@ -171,7 +175,14 @@
     "pinyinHint": "중국어 글자 위에 읽는 법(병음)을 표시해요. 중국어를 읽을 수 있다면 끄셔도 돼요.",
     "preview": "미리보기",
     "address": "주소",
-    "open": "설정 열기"
+    "open": "설정 열기",
+    "homeLayout": "홈",
+    "homeLayoutHint": "홈 화면이 열리는 방식.",
+    "replay": "사용법 다시 보기",
+    "places": "자주 가는 곳",
+    "placesHint": "이 휴대폰에만 저장돼요.",
+    "notSet": "설정 안 됨",
+    "remove": "삭제"
   },
   "errors": {
     "network": "TWCommute 서버에 연결할 수 없어요. 네트워크와 설정의 서버 주소를 확인해 주세요.",
@@ -189,11 +200,37 @@
     "bikeTransit": "YouBike 함께 타기",
     "youreAt": "현재 위치",
     "near": "근처",
-    "stopsWithin": "{{distance}} 안에 정류장 {{count}}곳",
+    "stopsWithin_one": "{{distance}} 안에 정류장 {{count}}곳",
+    "stopsWithin_other": "{{distance}} 안에 정류장 {{count}}곳",
     "map": "지도",
     "all": "전체",
     "whereTo": "어디로 갈까요?",
-    "planDay": "하루 계획"
+    "planDay": "하루 계획",
+    "savePlace": "이 장소 저장",
+    "edit": "편집",
+    "editPlaces": "자주 가는 곳 편집",
+    "place": {
+      "home": "집",
+      "work": "직장",
+      "school": "학교"
+    },
+    "goTo": "{{place}}(으)로 가기",
+    "setPlace": "{{place}} 설정",
+    "set": "설정",
+    "minutes_one": "{{count}}분",
+    "minutes_other": "{{count}}분",
+    "nextTrip": "다음 이동",
+    "addPlacesTitle": "자주 가는 곳 추가",
+    "addPlacesBody": "집과 직장을 저장하면 이 카드가 언제 나갈지 알려 줘요.",
+    "leaveNow": "지금 출발",
+    "leaveIn_one": "{{count}}분 후 출발",
+    "leaveIn_other": "{{count}}분 후 출발",
+    "noTrip": "지금은 운행이 없어요",
+    "nextTo": "다음 · {{place}}(으)로",
+    "arriveAt": "{{time}} 도착",
+    "tpassCovered": "TPASS 적용",
+    "go": "출발",
+    "nextDepartures": "곧 출발"
   },
   "pick": {
     "hint": "핀이 장소에 오도록 지도를 움직이세요.",
@@ -205,10 +242,12 @@
   },
   "search": {
     "hint": "중국어 또는 영어로 검색",
-    "stops": "정류장·역",
+    "stops": "장소·정류장·역",
     "noMatch": "‘{{q}}’ 검색 결과가 없어요",
     "tryOther": "영어 이름이나 정류장 표지판의 이름으로 찾아 보세요.",
-    "clear": "지우기"
+    "clear": "지우기",
+    "inGoogleMaps": "Google 지도에서 검색",
+    "shareBack": "거기서 장소를 고른 뒤 ‘공유’를 누르고 TWCommute를 선택하세요."
   },
   "line": {
     "you": "현재 위치",
@@ -220,26 +259,67 @@
   "ask": {
     "title": "물어보기",
     "greeting": "어디로 가세요?",
-    "sub": "버스, 기차, YouBike에 대해 물어보세요. 입력하거나 마이크를 길게 눌러 말하세요.",
-    "placeholder": "예: “타이베이행 다음 기차”",
+    "sub": "버스, 기차, YouBike에 대해 물어보세요.",
+    "placeholder": "질문… 예: “신주역으로”",
     "send": "보내기",
     "hold": "길게 눌러 말하기",
     "listening": "듣는 중…",
     "thinking": "찾는 중…",
     "seeRoutes": "경로 보기",
-    "unavailable": "이 서버에서는 아직 물어보기를 쓸 수 없어요.",
-    "busy": "질문이 너무 많아요. 1분 뒤에 다시 해 보세요.",
     "micDenied": "설정에서 마이크와 음성 인식을 허용해 주세요.",
     "voiceFailed": "잘 듣지 못했어요. 다시 말하거나 입력해 주세요.",
     "tile": {
       "rides": "근처 교통편",
       "day": "하루 계획",
-      "somewhere": "목적지 가기"
+      "somewhere": "목적지 찾기",
+      "bikes": "근처 YouBike"
     },
     "prompt": {
-      "rides": "근처에서 다음 버스나 기차는 언제예요?",
-      "day": "오후 계획: 디화제에서 90분, 그다음 다다오청 부두.",
-      "somewhere": "타이베이역은 어떻게 가요?"
+      "rides": "다음 버스 언제 와?",
+      "day": "City God Temple에서 한 시간 있다가 Hsinchu Zoo로",
+      "somewhere": "Hsinchu Station까지 어떻게 가?"
+    },
+    "notTrip": "경로를 찾고 다음 버스나 기차 시간을 알려 드려요. “다음 버스 언제 와”나 “Hsinchu Zoo에 가고 싶어”라고 말해 보세요.",
+    "notFound": "“{{q}}”을(를) 찾지 못했어요. 다른 이름으로 해 보거나 계획 화면의 지도에서 고르세요.",
+    "departuresAt": "{{stop}}의 다음 출발이에요.",
+    "noPosition": "위치를 켜거나 출발지를 말해 주세요.",
+    "noStopsNear": "500m 안에 정류장이 없어요.",
+    "tomorrow": "내일",
+    "seeDepartures": "출발 시간 보기",
+    "morning": "좋은 아침이에요!",
+    "afternoon": "안녕하세요!",
+    "evening": "좋은 저녁이에요!",
+    "tileSub": {
+      "somewhere": "장소 고르기",
+      "rides": "버스와 기차",
+      "bikes": "YouBike 대여소",
+      "day": "여러 곳 들르기"
+    },
+    "recent": "최근 질문",
+    "answer": "답",
+    "followUp": "이어서 묻기…",
+    "typeOrHold": "입력하거나 마이크를 길게 눌러 말하세요",
+    "moreTimes": "다른 시간",
+    "mightAsk": "이런 것도 물어보세요",
+    "noBikes": "600m 안에 YouBike 대여소가 없어요.",
+    "suggest": {
+      "getThere": "{{stop}}에 어떻게 가요?"
+    },
+    "day": {
+      "hint": "파란 단어를 눌러 바꾸세요",
+      "leave": "{{from}}에서 출발해서",
+      "leaveAt": "{{time}}에 {{from}}에서 출발해서",
+      "first": "{{place}}에서 {{stay}} 있다가",
+      "next": "{{place}}에서 {{stay}} 있다가",
+      "end": "마지막으로 {{to}}에 가요.",
+      "endBy": "{{time}}까지 {{to}}에 도착해요.",
+      "only": "{{to}}에 가요.",
+      "onlyBy": "{{time}}까지 {{to}}에 도착해요.",
+      "sayIt": "그냥 말해도 돼요:",
+      "languages": "한국어, 中文, English, 日本語, Indonesia, Tiếng Việt, Tagalog, ไทย 지원",
+      "less": "15분 줄이기",
+      "more": "15분 늘리기",
+      "leaveNow": "{{time}} {{from}}에서 출발해서"
     }
   },
   "day": {
@@ -261,5 +341,145 @@
     "openDay": "하루 열기",
     "tooMany_one": "이 경로는 계획할 수 있는 수보다 경유지가 {{count}}곳 많아서 목적지 직전의 경유지를 뺐어요. 경유지는 최대 {{max}}곳이에요.",
     "tooMany_other": "이 경로는 계획할 수 있는 수보다 경유지가 {{count}}곳 많아서 목적지 직전의 경유지를 뺐어요. 경유지는 최대 {{max}}곳이에요."
+  },
+  "walk": {
+    "go": "걸어서 가기",
+    "title": "{{name}}까지 걷기",
+    "depart": "{{street}} 따라 출발",
+    "departPlain": "걷기 시작",
+    "continue": "{{street}} 따라 계속",
+    "LEFT": "좌회전",
+    "RIGHT": "우회전",
+    "SLIGHTLY_LEFT": "왼쪽 길로",
+    "SLIGHTLY_RIGHT": "오른쪽 길로",
+    "HARD_LEFT": "왼쪽으로 크게 꺾기",
+    "HARD_RIGHT": "오른쪽으로 크게 꺾기",
+    "UTURN_LEFT": "되돌아가기",
+    "UTURN_RIGHT": "되돌아가기",
+    "CIRCLE_CLOCKWISE": "로터리 돌기",
+    "CIRCLE_COUNTERCLOCKWISE": "로터리 돌기",
+    "ELEVATOR": "엘리베이터 타기",
+    "ENTER_STATION": "역으로 들어가기",
+    "EXIT_STATION": "역에서 나가기",
+    "FOLLOW_SIGNS": "표지판 따라가기",
+    "CONTINUE": "직진",
+    "onto": "{{turn}} 후 {{street}}",
+    "then": "다음: {{instruction}}",
+    "arriveAt": "{{name}} 도착",
+    "arrived": "도착했어요",
+    "rerouting": "여기서 새 길을 찾는 중…",
+    "noRoute": "도보 경로를 찾지 못했어요. 핀 방향으로 가세요.",
+    "left": "{{minutes}}분 · {{distance}}",
+    "eta": "{{time}} 도착",
+    "end": "종료",
+    "recenter": "내 위치 따라가기",
+    "safety": "길 안내는 신호등이나 공사를 알지 못해요. 안전한 곳에서 길을 건너세요."
+  },
+  "journey": {
+    "start": "시작",
+    "title": "길 안내",
+    "walkTo": "{{place}}까지 걷기",
+    "bikeTo": "{{place}}까지 자전거",
+    "thenBoard": "다음: {{time}} {{line}}",
+    "board": "{{line}} 타기",
+    "leavesIn_one": "{{count}}분 후 출발",
+    "leavesIn_other": "{{count}}분 후 출발",
+    "leavesNow": "곧 출발",
+    "from": "{{place}}에서",
+    "missed": "{{line}}을(를) 놓쳤나요?",
+    "missedDetail": "현재 위치에서 다시 검색",
+    "getOffNext": "다음 정류장에서 내리세요",
+    "getOffNow": "지금 내리세요",
+    "stopsLeft_one": "{{count}}정거장",
+    "stopsLeft_other": "{{count}}정거장",
+    "nextStop": "다음: {{place}}",
+    "alertSoon": "다음: {{place}}",
+    "alertSoonText": "내릴 준비를 하세요",
+    "end": "종료",
+    "endConfirm": "안내를 종료할까요?",
+    "keepGoing": "계속",
+    "onBoard": "탔어요",
+    "gotOff": "내렸어요",
+    "skip": "다음 단계",
+    "replan": "다시 검색",
+    "left_one": "{{count}}분 남음",
+    "left_other": "{{count}}분 남음",
+    "inProgress": "길 안내 중"
+  },
+  "vehicle": {
+    "show": "실시간 차량",
+    "liveSeen": "실시간 · {{seconds}}초 전",
+    "scheduled": "시간표 기준 위치 (실시간 없음)",
+    "fromTimes": "도착 예정 시간으로 추정한 대략적인 위치",
+    "waiting": "첫 정류장에서 출발 대기 중",
+    "late": "{{minutes}}분 지연",
+    "onTime": "정시",
+    "next": "다음 정류장: {{name}}",
+    "nextAt": "다음: {{name}} ({{time}})",
+    "towards": "{{place}} 방면",
+    "plate": "차량 {{plate}}",
+    "close": "닫기"
+  },
+  "route": {
+    "stops": "정류장",
+    "timetable": "시간표",
+    "reverse": "반대 방향",
+    "yourStop": "내 정류장",
+    "noService": "오늘 운행 종료",
+    "notYet": "아직 출발 전",
+    "first": "첫차 {{time}}",
+    "last": "막차 {{time}}",
+    "every": "{{from}}–{{to}}: {{minutes}}분 간격",
+    "headwayNote": "정해진 시각 없이 몇 분 간격으로 운행합니다.",
+    "noTimes": "오늘 이 정류장 시간표가 없습니다.",
+    "timesAt": "{{stop}} 시간표",
+    "open": "노선 보기",
+    "notFound": "시간표에 없는 노선입니다.",
+    "passed": "지나감"
+  },
+  "map": {
+    "transit": "대중교통",
+    "allDepartures": "모든 출발편"
+  },
+  "welcome": {
+    "title": "어느 쪽이 더 나다운가요?",
+    "subtitle": "홈 화면 모습이 정해져요. 나중에 설정에서 언제든 바꿀 수 있어요.",
+    "showMe": "사용법 보기",
+    "skip": "건너뛰기",
+    "next": "다음",
+    "start": "시작",
+    "stepOf": "{{total}}단계 중 {{step}}단계",
+    "map": {
+      "title": "지도 먼저",
+      "body": "여기저기 다니며 오는 차를 타요",
+      "s1": {
+        "title": "지도에서 실시간으로",
+        "body": "버스와 열차가 실제 위치대로 움직여요. 노란색은 정류장에 서 있다는 뜻이에요."
+      },
+      "s2": {
+        "title": "자주 가는 곳은 한 번에",
+        "body": "집, 직장, 학교를 저장하면 지금 가면 몇 분 걸리는지 보여 줘요."
+      },
+      "s3": {
+        "title": "위로 밀어 목록 보기",
+        "body": "카드를 위로 올리면 근처에서 곧 출발하는 차를 모두 볼 수 있어요. 지도를 누르면 돌아가요."
+      }
+    },
+    "commute": {
+      "title": "출퇴근 먼저",
+      "body": "거의 매일 같은 길로 다녀요",
+      "s1": {
+        "title": "다음 이동이 맨 위에",
+        "body": "언제 나갈지, 어떤 차를 탈지, 몇 시에 도착할지. 출발을 누르거나 밀어서 다른 곳을 봐요."
+      },
+      "s2": {
+        "title": "검색하거나 그냥 말하세요",
+        "body": "‘어디로 갈까요?’와 마이크는 화면 아래, 엄지 바로 옆에 있어요."
+      },
+      "s3": {
+        "title": "전체 지도도 한 번에",
+        "body": "작은 지도를 누르거나 화면을 아래로 당기면 버스를 실시간으로 봐요."
+      }
+    }
   }
 }

@@ -4,12 +4,19 @@ import { z } from "zod";
 import { buildGbfsFeed, GBFS_FEEDS, type GbfsFeed, isGbfsSystem } from "./bike/gbfs";
 import type { State } from "./jobs";
 import type { HealthRegistry } from "./lib/health";
+import type { TdxUsage } from "./lib/tdx-usage";
 
 export interface ServerDeps {
   state: State;
   health: HealthRegistry;
+  /** Real TDX calls, shown on /health. */
+  tdxUsage?: TdxUsage;
   publicBaseUrl: string;
   internalToken?: string;
+  /** Cities whose buses can be on the live map (VEHICLE_CITIES). */
+  vehicleCities?: readonly string[];
+  /** Cities whose map buses come from their bus times, not GPS (VEHICLE_ETA_CITIES). */
+  vehicleEtaCities?: readonly string[];
   logger?: boolean;
 }
 
@@ -40,7 +47,12 @@ export function createServer(deps: ServerDeps): FastifyInstance {
 
   app.get("/health", async () => {
     const feeds = health.snapshot();
-    return { status: feeds.every((f) => f.healthy) ? "ok" : "degraded", feeds, busLive: state.busEta.liveCounts() };
+    return {
+      status: feeds.every((f) => f.healthy) ? "ok" : "degraded",
+      feeds,
+      busLive: state.busEta.liveCounts(),
+      ...(deps.tdxUsage ? { tdx: deps.tdxUsage.snapshot() } : {}),
+    };
   });
 
   // GBFS for OpenTripPlanner's vehicle-rental updater.
@@ -93,6 +105,34 @@ export function createServer(deps: ServerDeps): FastifyInstance {
     internal.get<{ Params: { stopUid: string } }>("/internal/bus-eta/stop/:stopUid", async (req) => {
       state.busDemand.touch(req.params.stopUid);
       return { results: state.busEta.atStop(req.params.stopUid) };
+    });
+
+    // A route that runs every few minutes rather than to a timetable (OTP lists no times for it).
+    internal.get<{ Params: { routeId: string } }>("/internal/headways/:routeId", async (req) => ({
+      headways: state.headways.get(req.params.routeId) ?? [],
+    }));
+
+    // The live map: asking wakes the polls of the cities it shows, and of TRA.
+    internal.get("/internal/vehicles", async (req, reply) => {
+      const parsed = BBox.safeParse(numberify(req.query));
+      if (!parsed.success) return reply.code(400).send({ error: "invalid_bbox" });
+      const b = parsed.data;
+      if (b.maxLat - b.minLat > 1 || b.maxLon - b.minLon > 1) return reply.code(400).send({ error: "bbox_too_large" });
+      const { vehicles, vehicleDemand } = state;
+      const cities = vehicles.citiesFor(b, deps.vehicleCities ?? []);
+      for (const city of cities) vehicleDemand.touchFeed(city);
+      vehicleDemand.touchFeed("TRA");
+      // These cities' buses come from their ETA poll, which the map keeps awake like a stop would.
+      const etaCities = vehicles.citiesFor(b, deps.vehicleEtaCities ?? []);
+      for (const city of etaCities) state.busDemand.touchFeed(city);
+      return {
+        buses: vehicles.busesIn(b),
+        busTimes: state.busEta.busTimes(etaCities),
+        tra: vehicles.traBoard,
+        traAt: vehicles.traBoardAt || null,
+        // Just woken: the first poll is on its way, so ask again in a few seconds.
+        pending: cities.some((c) => !vehicles.hasBuses(c)) || etaCities.some((c) => !state.busEta.has(c)),
+      };
     });
   });
 

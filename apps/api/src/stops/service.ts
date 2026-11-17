@@ -1,5 +1,5 @@
 import type { Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
-import { localId, routeLabel, routeNameEn, tdxRouteKey, traStationEn } from "../lib/ids";
+import { localId, routeLabel, routeNameEn, stationEn, tdxRouteKey } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
@@ -15,7 +15,7 @@ export interface StopDeps {
 
 /** OTP gives the Chinese name again when a stop has no English one; TRA stations have none in the GTFS. */
 function english(id: string, zh: string, en: string | null): { nameEn?: string } {
-  const name = en && en !== zh ? en : traStationEn(id);
+  const name = en && en !== zh ? en : stationEn(id);
   return name ? { nameEn: name } : {};
 }
 
@@ -267,7 +267,10 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
 }
 
 /** Batched ETA lookups; live data is best-effort, so a failed batch yields no ETAs. */
-async function lookupEtas(queries: EtaQuery[], ingest: Pick<IngestClient, "busEta">): Promise<(EtaResult | null)[]> {
+export async function lookupEtas(
+  queries: EtaQuery[],
+  ingest: Pick<IngestClient, "busEta">,
+): Promise<(EtaResult | null)[]> {
   const batches: EtaQuery[][] = [];
   for (let i = 0; i < queries.length; i += ETA_BATCH) batches.push(queries.slice(i, i + ETA_BATCH));
   const answers = await Promise.all(

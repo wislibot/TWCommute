@@ -160,6 +160,17 @@ export const LiveArrival = z.object({
 });
 export type LiveArrival = z.infer<typeof LiveArrival>;
 
+/** A stop a ride calls at, so the app can count stops down to the one to get off at. */
+export const LegStop = z.object({
+  stopId: z.string(),
+  name: z.string(),
+  lat: z.number(),
+  lon: z.number(),
+  /** When the vehicle is due here: the live estimate if there is one, else the timetable. */
+  time: z.string().optional(),
+});
+export type LegStop = z.infer<typeof LegStop>;
+
 export const Leg = z.object({
   mode: LegMode,
   from: LegPlace,
@@ -175,6 +186,8 @@ export const Leg = z.object({
   /** The headsign in English, when it is a TRA station (the GTFS has no English for those). */
   headsignEn: z.string().optional(),
   tripId: z.string().optional(),
+  /** Transit legs: every stop called at, boarding and alighting included. */
+  stops: z.array(LegStop).optional(),
   realtime: Realtime,
   live: LiveArrival.optional(),
   serviceAlert: ServiceAlert.optional(),
@@ -300,6 +313,60 @@ export const BBox = z.object({
 });
 export type BBox = z.infer<typeof BBox>;
 
+/** A walk between two points, for guiding the rider on foot. */
+export const WalkQuery = z.object({
+  fromLat: z.coerce.number().min(21).max(27),
+  fromLon: z.coerce.number().min(118).max(123),
+  toLat: z.coerce.number().min(21).max(27),
+  toLon: z.coerce.number().min(118).max(123),
+  locale: Locale.default("en"),
+});
+export type WalkQuery = z.infer<typeof WalkQuery>;
+
+/** OTP's turn at the start of a step (DEPART for the first; CONTINUE when the street name changes). */
+export const WALK_TURNS = [
+  "DEPART",
+  "CONTINUE",
+  "LEFT",
+  "RIGHT",
+  "SLIGHTLY_LEFT",
+  "SLIGHTLY_RIGHT",
+  "HARD_LEFT",
+  "HARD_RIGHT",
+  "UTURN_LEFT",
+  "UTURN_RIGHT",
+  "CIRCLE_CLOCKWISE",
+  "CIRCLE_COUNTERCLOCKWISE",
+  "ELEVATOR",
+  "ENTER_STATION",
+  "EXIT_STATION",
+  "FOLLOW_SIGNS",
+] as const;
+export const WalkTurn = z.enum(WALK_TURNS);
+export type WalkTurn = z.infer<typeof WalkTurn>;
+
+/** One instruction: at (lat, lon), make `turn` onto `street`, then walk `distance` meters. */
+export const WalkStep = z.object({
+  lat: z.number(),
+  lon: z.number(),
+  turn: WalkTurn,
+  /** Absent for unnamed paths and sidewalks. */
+  street: z.string().optional(),
+  distance: z.number(),
+});
+export type WalkStep = z.infer<typeof WalkStep>;
+
+export const WalkRoute = z.object({
+  /** Meters along the path. */
+  distance: z.number(),
+  /** Seconds at OTP's walking speed. */
+  duration: z.number(),
+  /** Encoded polyline (precision 5), as legGeometry. */
+  points: z.string(),
+  steps: z.array(WalkStep),
+});
+export type WalkRoute = z.infer<typeof WalkRoute>;
+
 export const FeedHealth = z.object({
   feed: z.string(),
   lastSuccessAt: z.string().nullable(),
@@ -322,7 +389,8 @@ export const SearchResult = z.object({
   name: z.string(),
   lat: z.number(),
   lon: z.number(),
-  kind: z.enum(["station", "stop"]),
+  /** A place is from OpenStreetMap (a shop, school, park, street...): no stop, no modes. */
+  kind: z.enum(["station", "stop", "place"]),
   modes: z.array(LegMode).default([]),
 });
 export type SearchResult = z.infer<typeof SearchResult>;
@@ -330,25 +398,101 @@ export type SearchResult = z.infer<typeof SearchResult>;
 export const SearchResponse = z.object({ results: z.array(SearchResult) });
 export type SearchResponse = z.infer<typeof SearchResponse>;
 
-/** One turn of an Ask conversation, as the app shows it. */
-export const AskMessage = z.object({
-  role: z.enum(["user", "assistant"]),
-  text: z.string().trim().min(1).max(1000),
+/**
+ * A bus or train on the live map. Where it is comes as a timed track the app interpolates, so it
+ * moves smoothly between refreshes: buses from their GPS, TRA trains from the timetable moved by
+ * their live delay and held to where TRA's live board puts them, other trains from the timetable.
+ */
+export const Vehicle = z.object({
+  /** Stable while it runs: a bus's plate, a train's trip. */
+  id: z.string(),
+  mode: LegMode,
+  routeId: z.string(),
+  /** Route number, or a train's number. */
+  name: z.string().optional(),
+  nameEn: z.string().optional(),
+  trainClass: TrainClass.optional(),
+  headsign: z.string().optional(),
+  headsignEn: z.string().optional(),
+  color: z.string().optional(),
+  textColor: z.string().optional(),
+  plate: z.string().optional(),
+  /** Seen live (GPS, TRA's live board, a bus's live arrival times); false: where the timetable says it is. */
+  live: z.boolean(),
+  /** Placed from its predicted arrivals at the stops ahead, not GPS: roughly where, often a stop either way. */
+  fromTimes: z.boolean().optional(),
+  /** Standing at its first stop, waiting to leave. */
+  waiting: z.boolean().optional(),
+  /** When it was last seen (a GPS fix, the board), or now for a timetable position. */
+  seenAt: z.string(),
+  delaySeconds: z.number().int().optional(),
+  /** Degrees from north, for a vehicle standing still. */
+  bearing: z.number().optional(),
+  /** `[lon, lat, epochSeconds]` knots, in time order; before the first and after the last it stands still. */
+  track: z.array(z.tuple([z.number(), z.number(), z.number()])).min(1),
+  /** The next stop, and when it gets there (epoch seconds) when known. */
+  next: z.object({ stopId: z.string(), name: z.string(), at: z.number().optional() }).optional(),
+  /** `[from, to]` epoch-second spans of its track when it stands at one of its stops. */
+  atStops: z.array(z.tuple([z.number(), z.number()])).optional(),
 });
-export type AskMessage = z.infer<typeof AskMessage>;
+export type Vehicle = z.infer<typeof Vehicle>;
 
-/** Ask: plan by talking. The conversation so far, newest last, and where the rider is. */
-export const AskRequest = z.object({
-  messages: z.array(AskMessage).min(1).max(20),
-  locale: Locale.default("en"),
-  position: z.object({ lat: Latitude, lon: Longitude }).optional(),
+export const VehiclesResponse = z.object({
+  vehicles: z.array(Vehicle),
+  /** Polling just started for this area: ask again in a few seconds. */
+  pending: z.boolean().optional(),
 });
-export type AskRequest = z.infer<typeof AskRequest>;
-export type AskRequestInput = z.input<typeof AskRequest>;
+export type VehiclesResponse = z.infer<typeof VehiclesResponse>;
 
-export const AskResponse = z.object({
-  reply: z.string(),
-  /** The trip the answer is about, so the app can open its routes. */
-  plan: PlanRequest.optional(),
+/** A stop on a route, in the order the route serves it, with when the next vehicle gets there. */
+export const RouteStop = z.object({
+  id: z.string(),
+  name: z.string(),
+  nameEn: z.string().optional(),
+  lat: z.number(),
+  lon: z.number(),
+  /** When the next vehicle reaches it (epoch seconds): a live prediction, or a train's timetable. */
+  at: z.number().optional(),
+  /** `at` comes from live data (TDX's ETA, TRA's live board). */
+  live: z.boolean().optional(),
+  /** No more vehicles today: the last one has gone, or the route does not run today. */
+  noService: z.boolean().optional(),
+  /** The next vehicle has not left its first stop yet, so there is no time to give. */
+  notYet: z.boolean().optional(),
 });
-export type AskResponse = z.infer<typeof AskResponse>;
+export type RouteStop = z.infer<typeof RouteStop>;
+
+/** A stretch of the day a route runs every few minutes rather than to a timetable ("06:00"–"09:00", every 10). */
+export const RouteHeadway = z.object({ from: z.string(), to: z.string(), minutes: z.number() });
+export type RouteHeadway = z.infer<typeof RouteHeadway>;
+
+/** A vehicle on a route, and where along its stops: 3.4 is 40% of the way from the fourth stop to the fifth. */
+export const RouteVehicle = Vehicle.extend({ progress: z.number() });
+export type RouteVehicle = z.infer<typeof RouteVehicle>;
+
+/** One route (a bus route one way, or one train) with its stops, vehicles and timetable. */
+export const RouteView = z.object({
+  route: z.object({
+    id: z.string(),
+    mode: LegMode,
+    name: z.string().optional(),
+    nameEn: z.string().optional(),
+    trainClass: TrainClass.optional(),
+    color: z.string().optional(),
+    headsign: z.string().optional(),
+    headsignEn: z.string().optional(),
+  }),
+  /** The same route the other way, when there is one. */
+  reverseId: z.string().optional(),
+  /** `[lon, lat]` along the route. */
+  shape: z.array(z.tuple([z.number(), z.number()])),
+  stops: z.array(RouteStop),
+  /** The rider's stop in `stops`: the one asked for, or the nearest to them. */
+  you: z.number().int().optional(),
+  vehicles: z.array(RouteVehicle),
+  /** Today's timetabled departures from the rider's stop (ISO), in order; empty for a train or a headway route. */
+  times: z.array(z.string()),
+  /** For a route that runs every few minutes: how often, through the day. */
+  headways: z.array(RouteHeadway).optional(),
+});
+export type RouteView = z.infer<typeof RouteView>;

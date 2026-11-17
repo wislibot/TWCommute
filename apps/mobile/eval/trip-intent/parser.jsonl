@@ -1,0 +1,100 @@
+{"id":1,"pred":{"intent":"trip","from":null,"to":"新竹動物園","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.614167000000009}
+{"id":2,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.16925000000000523}
+{"id":3,"pred":{"intent":"trip","from":null,"to":"清大","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.019166999999995937}
+{"id":4,"pred":{"intent":"trip","from":"新竹火車站","to":"交大","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.03541699999999537}
+{"id":5,"pred":{"intent":"trip","from":"竹北","to":"城隍廟","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.09762500000000784}
+{"id":6,"pred":{"intent":"trip","from":"高鐵新竹站","to":"科學園區","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.10087499999998784}
+{"id":7,"pred":{"intent":"trip","from":null,"to":"新竹市政府","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.022791000000012218}
+{"id":8,"pred":{"intent":"trip","from":null,"to":"十八尖山","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.05104199999999537}
+{"id":9,"pred":{"intent":"trip","from":null,"to":"動物園","vias":[{"place":"城隍廟","stay":60}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.09008399999999028}
+{"id":10,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"東門城","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.028583999999995058}
+{"id":11,"pred":{"intent":"trip","from":"新竹車站","to":"南寮漁港","vias":[{"place":"城隍廟","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.01516700000000526}
+{"id":12,"pred":{"intent":"trip","from":null,"to":"竹北火車站","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.006874999999993747}
+{"id":13,"pred":{"intent":"trip","from":null,"to":"馬偕醫院","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.005915999999999144}
+{"id":14,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":"1"},"ms":0.06416699999999764}
+{"id":15,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.043874999999999886}
+{"id":16,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"清大 路","route":"2"},"ms":0.013333000000002926}
+{"id":17,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"新竹火車站","route":null},"ms":0.004208000000005541}
+{"id":18,"pred":{"intent":"trip","from":null,"to":"遠百","vias":[],"time":"19:30","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.010708000000008155}
+{"id":19,"pred":{"intent":"trip","from":null,"to":"新竹SOGO","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.005250000000003752}
+{"id":20,"pred":{"intent":"trip","from":null,"to":"新竹之心","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.006624999999999659}
+{"id":21,"pred":{"intent":"trip","from":"交大","to":"高鐵站","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.007582999999996787}
+{"id":22,"pred":{"intent":"trip","from":null,"to":"內灣","vias":[],"time":"14:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.00841599999999687}
+{"id":23,"pred":{"intent":"trip","from":null,"to":"北埔","vias":[{"place":"竹東","stay":180}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008583000000001562}
+{"id":24,"pred":{"intent":"trip","from":"竹北","to":"新竹科學園區","vias":[],"time":"08:15","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008791999999999689}
+{"id":25,"pred":{"intent":"trip","from":null,"to":"新竹公園","vias":[{"place":"玻璃工藝博物館","stay":null}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.005417000000008443}
+{"id":26,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0025420000000053733}
+{"id":27,"pred":{"intent":"trip","from":null,"to":"護城河","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.00416700000000958}
+{"id":28,"pred":{"intent":"trip","from":null,"to":"關新路","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.003249999999994202}
+{"id":29,"pred":{"intent":"trip","from":"湖口","to":"香山","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0049999999999954525}
+{"id":30,"pred":{"intent":"trip","from":null,"to":"台大醫院新竹分院","vias":[],"time":"10:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.0062080000000008795}
+{"id":31,"pred":{"intent":"trip","from":null,"to":"園區","vias":[{"place":"金山街","stay":40}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.007999999999995566}
+{"id":32,"pred":{"intent":"trip","from":null,"to":"北大路","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0038749999999936335}
+{"id":33,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"高鐵新竹站","route":"182"},"ms":0.003375000000005457}
+{"id":34,"pred":{"intent":"trip","from":null,"to":"新竹縣政府","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.003583000000006109}
+{"id":35,"pred":{"intent":"trip","from":"巨城","to":"城隍廟","vias":[{"place":"東門城","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008000000000009777}
+{"id":36,"pred":{"intent":"trip","from":null,"to":"新豐","vias":[],"time":"18:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.007834000000002561}
+{"id":37,"pred":{"intent":"trip","from":null,"to":"竹北","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0035840000000035843}
+{"id":38,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"十八尖山","stay":null},{"place":"清大","stay":null}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.005833000000009747}
+{"id":39,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0016249999999899956}
+{"id":40,"pred":{"intent":"trip","from":"清大","to":"南寮漁港","vias":[],"time":"12:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.006749999999996703}
+{"id":41,"pred":{"intent":"trip","from":null,"to":"Hsinchu Zoo","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.8956249999999955}
+{"id":42,"pred":{"intent":"trip","from":null,"to":"Tsing Hua University","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.44275000000000375}
+{"id":43,"pred":{"intent":"trip","from":"Hsinchu Station","to":"Big City mall","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.02375000000000682}
+{"id":44,"pred":{"intent":"trip","from":null,"to":"science park","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.046165999999999485}
+{"id":45,"pred":{"intent":"trip","from":null,"to":"City God Temple","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.02229100000000983}
+{"id":46,"pred":{"intent":"trip","from":"Zhubei","to":"high speed rail station","vias":[],"time":"08:30","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.02400000000000091}
+{"id":47,"pred":{"intent":"trip","from":null,"to":"Hsinchu Zoo","vias":[{"place":"City God Temple","stay":60}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.14662500000000023}
+{"id":48,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.07883300000000304}
+{"id":49,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":"1"},"ms":0.03916599999999448}
+{"id":50,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":null},"ms":0.006999999999990791}
+{"id":51,"pred":{"intent":"trip","from":null,"to":"Nanliao Harbor","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.014667000000002872}
+{"id":52,"pred":{"intent":"trip","from":null,"to":"Mackay hospital","vias":[],"time":"19:30","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.01187500000000341}
+{"id":53,"pred":{"intent":"trip","from":null,"to":"Eighteen Peaks Mountain","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.006083000000003835}
+{"id":54,"pred":{"intent":"trip","from":"NYCU","to":"Hsinchu Station","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.007790999999997439}
+{"id":55,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"East Gate","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.01679099999999778}
+{"id":56,"pred":{"intent":"trip","from":"Tsing Hua","to":"Zhubei Station","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.009208000000000993}
+{"id":57,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0018340000000023338}
+{"id":58,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":"10:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.003457999999994854}
+{"id":59,"pred":{"intent":"trip","from":null,"to":"Hsinchu Station","vias":[{"place":"Glass Museum","stay":null},{"place":"City God Temple","stay":null}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.009207999999986782}
+{"id":60,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"HSR station","route":"182"},"ms":0.0038339999999976726}
+{"id":61,"pred":{"intent":"trip","from":"Hukou","to":"Xiangshan","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0051250000000067075}
+{"id":62,"pred":{"intent":"trip","from":null,"to":"Hsinchu City Government","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.004374999999996021}
+{"id":63,"pred":{"intent":"trip","from":null,"to":"Zhudong","vias":[],"time":"18:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.005542000000005487}
+{"id":64,"pred":{"intent":"trip","from":null,"to":"SOGO","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0037499999999965894}
+{"id":65,"pred":{"intent":"trip","from":null,"to":"Far Eastern department store","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0051250000000067075}
+{"id":66,"pred":{"intent":"trip","from":null,"to":"moat","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.004374999999996021}
+{"id":67,"pred":{"intent":"trip","from":null,"to":"Hsinchu Park","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0038330000000001974}
+{"id":68,"pred":{"intent":"trip","from":"Zhubei","to":"Science Park","vias":[],"time":"07:15","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.006541999999996051}
+{"id":69,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0018749999999982947}
+{"id":70,"pred":{"intent":"trip","from":null,"to":"Beipu","vias":[{"place":"Zhudong","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.011541999999991504}
+{"id":71,"pred":{"intent":"trip","from":null,"to":"新竹動物園","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.24287499999999795}
+{"id":72,"pred":{"intent":"trip","from":"新竹駅","to":"清華大学","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.15320900000000393}
+{"id":73,"pred":{"intent":"trip","from":null,"to":"城隍廟","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0061249999999972715}
+{"id":74,"pred":{"intent":"trip","from":"高鉄新竹駅","to":"竹北","vias":[],"time":"09:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.01491699999999696}
+{"id":75,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[],"time":"15:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.00637499999999136}
+{"id":76,"pred":{"intent":"trip","from":null,"to":"動物園","vias":[{"place":"城隍廟","stay":60}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008125000000006821}
+{"id":77,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.03062500000000057}
+{"id":78,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"新竹駅","route":null},"ms":0.023624999999995566}
+{"id":79,"pred":{"intent":"trip","from":null,"to":"南寮漁港","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.058457999999987464}
+{"id":80,"pred":{"intent":"trip","from":null,"to":"十八尖山","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.009500000000002728}
+{"id":81,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0026670000000024174}
+{"id":82,"pred":{"intent":"trip","from":"交通大学","to":"新竹駅","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.019916999999992413}
+{"id":83,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"東門城","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.007874999999998522}
+{"id":84,"pred":{"intent":"trip","from":null,"to":"内湾","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0029169999999965057}
+{"id":85,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":"1"},"ms":0.005707999999998492}
+{"id":86,"pred":{"intent":"trip","from":null,"to":"신주 동물원","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.2770829999999904}
+{"id":87,"pred":{"intent":"trip","from":"신주역","to":"칭화대학교","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.13920799999999645}
+{"id":88,"pred":{"intent":"trip","from":null,"to":"성황묘","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0062910000000044874}
+{"id":89,"pred":{"intent":"trip","from":"주베이","to":"과학단지","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.00808399999999665}
+{"id":90,"pred":{"intent":"trip","from":null,"to":"빅시티","vias":[],"time":"15:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.00666599999999562}
+{"id":91,"pred":{"intent":"trip","from":null,"to":"동물원","vias":[{"place":"성황묘","stay":60}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008583000000001562}
+{"id":92,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.013499999999993406}
+{"id":93,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"신주역","route":null},"ms":0.0191250000000025}
+{"id":94,"pred":{"intent":"trip","from":null,"to":"난랴오 항구","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.05304199999999071}
+{"id":95,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0060419999999936636}
+{"id":96,"pred":{"intent":"trip","from":"신주역","to":"고속철도역","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.010291000000009376}
+{"id":97,"pred":{"intent":"trip","from":null,"to":"빅시티","vias":[{"place":"동문성","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.01362499999999045}
+{"id":98,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":"1"},"ms":0.0061670000000049185}
+{"id":99,"pred":{"intent":"trip","from":null,"to":"십팔첨산","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.004249999999998977}
+{"id":100,"pred":{"intent":"trip","from":null,"to":"주베이역","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.003208000000000766}

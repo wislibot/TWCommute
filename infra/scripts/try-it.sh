@@ -69,7 +69,8 @@ preset() {
       # Taipei, New Taipei, Keelung and Tamsui.
       REGION_NAME="Greater Taipei" REGION_BBOX=121.28,24.85,121.80,25.30
       BUS_CITIES=Taipei BIKE_CITIES=Taipei BUS_INTERCITY=false BUS_INTERCITY_ROUTES=""
-      BIKE_AVAILABILITY_INTERVAL_S=120 PRESET_BUILD_HEAP=4g PRESET_SERVE_HEAP=3g
+      # Taipei's buses come from the city's free feed, so polling it every minute costs nothing.
+      BUS_ETA_INTERVAL_S=60 BIKE_AVAILABILITY_INTERVAL_S=120 PRESET_BUILD_HEAP=4g PRESET_SERVE_HEAP=3g
       ;;
     hsinchu)
       # Hsinchu City, Zhubei and HSR Hsinchu, Baoshan and the Science Park, Zhudong, Zhunan. Intercity
@@ -77,7 +78,10 @@ preset() {
       REGION_NAME=Hsinchu REGION_BBOX=120.85,24.67,121.11,24.885
       BUS_CITIES=Hsinchu,HsinchuCounty BIKE_CITIES=Hsinchu,HsinchuCounty BUS_INTERCITY=true BUS_INTERCITY_ROUTES=auto
       # YouBike availability for two cities every 3 minutes keeps all polling at ~4.2 of the 5 requests/minute.
-      BIKE_AVAILABILITY_INTERVAL_S=180 PRESET_BUILD_HEAP=3g PRESET_SERVE_HEAP=2g
+      # TDX bus times are arrival clock times that count down on their own: replaying a morning's
+      # recording, polling every 3 minutes was as accurate as every minute (median 51 s vs 50 s off;
+      # 5 minutes: 67 s), for a third of the calls.
+      BUS_ETA_INTERVAL_S=180 BIKE_AVAILABILITY_INTERVAL_S=180 PRESET_BUILD_HEAP=3g PRESET_SERVE_HEAP=2g
       ;;
     *) return 1 ;;
   esac
@@ -292,7 +296,7 @@ start() {
   # Every polling setting is passed, so the Taipei ones in .env (from .env.example) cannot override the region's.
   launch ingest env DATA_DIR="$DATA_DIR" GTFS_INDEX_PATH="$OTP_DIR/gtfs/tw.gtfs.zip" HOST=127.0.0.1 \
     PORT="$INGEST_PORT" PUBLIC_BASE_URL="$INGEST_LOCAL_URL" BUS_CITIES="$BUS_CITIES" BIKE_CITIES="$BIKE_CITIES" \
-    BUS_INTERCITY="$BUS_INTERCITY" BUS_INTERCITY_ROUTES="$BUS_INTERCITY_ROUTES" BUS_ETA_INTERVAL_S=60 \
+    BUS_INTERCITY="$BUS_INTERCITY" BUS_INTERCITY_ROUTES="$BUS_INTERCITY_ROUTES" BUS_ETA_INTERVAL_S="$BUS_ETA_INTERVAL_S" \
     TRA_DELAY_INTERVAL_S=120 BIKE_AVAILABILITY_INTERVAL_S="$BIKE_AVAILABILITY_INTERVAL_S" BIKE_STATIONS_INTERVAL_S=21600 \
     pnpm --filter @twc/ingest start
   # OTP reads YouBike docks from ingest once at start-up and does not retry, so wait for them.
@@ -303,7 +307,7 @@ start() {
   wait_for otp "OpenTripPlanner" 600 grep -q "Grizzly server running" "$RUN/otp.log"
   say "Starting the app's API"
   launch api env HOST="$API_HOST" PORT="$API_PORT" OTP_URL="http://127.0.0.1:$OTP_PORT/otp/gtfs/v1" \
-    INGEST_URL="$INGEST_LOCAL_URL" pnpm --filter @twc/api start
+    INGEST_URL="$INGEST_LOCAL_URL" PLACES_PATH="$OTP_DIR/places.json" pnpm --filter @twc/api start
   wait_for api "API" 120 curl -fs "http://127.0.0.1:$API_PORT/v1/health"
   say "Ready: $REGION_NAME"
   how_to_connect

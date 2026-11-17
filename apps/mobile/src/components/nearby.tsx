@@ -8,7 +8,7 @@ import { LiveDot } from "@/components/badges";
 import { DepartureRow } from "@/components/departure-row";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
-import { GroupHeader, IconTile } from "@/components/ui";
+import { GroupHeader, IconTile, pressed } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { groupStopsByName, nextByRoute, type StopGroup } from "@/lib/departures";
@@ -101,9 +101,14 @@ function PlaceHeader({ place }: { place: StopGroup }) {
  * A station's name as the sign shows it: Chinese first (with pinyin when on), then the English name;
  * a Japanese or Korean name, when there is one, comes first instead.
  */
-function stationName(s: BikeStation, locale: ReturnType<typeof useLocale>) {
+export function stationName(s: BikeStation, locale: ReturnType<typeof useLocale>) {
   const own = locale === "ja" ? s.name.ja : locale === "ko" ? s.name.ko : undefined;
   return own ? displayName(s.name, locale) : { primary: s.name.zh, secondary: s.name.en };
+}
+
+/** A YouBike station's own screen: the dock on the map with the walk to it. */
+export function openBike(s: Pick<BikeStation, "id" | "lat" | "lon">) {
+  router.push({ pathname: "/bike/[id]", params: { id: s.id, lat: String(s.lat), lon: String(s.lon) } });
 }
 
 /** The nearest YouBike stations: bikes to rent and free docks, in big condensed numbers. */
@@ -151,11 +156,14 @@ export function NearbyBikes({
         const empty = level === "none";
         const name = stationName(s, locale);
         return (
-          <View
+          <Pressable
             key={s.id}
-            style={[
+            onPress={() => openBike(s)}
+            accessibilityRole="button"
+            style={({ pressed: down }) => [
               styles.bikeRow,
               i > 0 && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+              down && { opacity: 0.6 },
             ]}
           >
             <IconTile
@@ -187,7 +195,7 @@ export function NearbyBikes({
                 {t("bike.closed")}
               </ThemedText>
             )}
-          </View>
+          </Pressable>
         );
       })}
       {nearest.length === 0 && (
@@ -200,10 +208,20 @@ export function NearbyBikes({
 }
 
 /**
- * A YouBike station as a Live Line card: its name, distance and a word on how it stands, then one
- * bar of the station's racks (bikes, e-bikes, free docks) and the three counts in words.
+ * A YouBike station as a Live Line card: its name and distance, the bikes to take now as a big
+ * number (like a bus's minutes: red at none, amber at a few), then one bar of the station's racks
+ * (bikes, e-bikes, free docks) and the three counts in words.
  */
-export function BikeCard({ station: s, distance }: { station: BikeStation; distance?: number }) {
+export function BikeCard({
+  station: s,
+  distance,
+  onPress,
+}: {
+  station: BikeStation;
+  distance?: number;
+  /** Opens the station; without it the card is only read (the station's own screen). */
+  onPress?: () => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
@@ -213,15 +231,19 @@ export function BikeCard({ station: s, distance }: { station: BikeStation; dista
   const ebikes = Math.min(s.ebikes ?? 0, bikes);
   const docks = s.docks ?? 0;
   const total = Math.max(1, s.capacity ?? bikes + docks);
-  const status = !active
-    ? { text: t("bike.closed"), color: theme.textSecondary, warn: false }
-    : bikes === 0
-      ? { text: t("bike.empty"), color: theme.cautionBody, warn: true }
-      : docks <= 2
-        ? { text: t("bike.fewDocks"), color: theme.cautionBody, warn: true }
-        : { text: t("bike.fine"), color: theme.success, warn: false };
+  const level = bikeLevel(s);
+  const count = level === "none" ? theme.urgent : level === "few" ? theme.cautionBody : theme.text;
   return (
-    <View style={[styles.bikeCard, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      style={({ pressed: down }) => [
+        styles.bikeCard,
+        { backgroundColor: theme.surface, borderColor: theme.cardEdge },
+        down && pressed,
+      ]}
+    >
       <View style={styles.bikeTop}>
         <View style={styles.bikeIcon}>
           <Icon name="bike" size={16} color="#1A1300" />
@@ -239,12 +261,36 @@ export function BikeCard({ station: s, distance }: { station: BikeStation; dista
               .join(" · ")}
           </ThemedText>
         </View>
-        <View style={styles.inline}>
-          {status.warn ? <Icon name="warning" size={13} color={theme.notice} /> : active && <LiveDot size={6} />}
-          <ThemedText type="caption" style={[styles.bold, { color: status.color }]}>
-            {status.text}
+        {active ? (
+          // Bikes to take now, big like a bus's minutes; free docks only speak up when they run out.
+          <View style={styles.when}>
+            <View style={styles.whenCount}>
+              <ThemedText style={[styles.bigCount, { color: count }]}>{bikes}</ThemedText>
+              <ThemedText type="caption" style={[styles.bold, { color: count }]}>
+                {t("bike.unit", { count: bikes })}
+              </ThemedText>
+            </View>
+            {docks <= 2 ? (
+              <View style={styles.inline}>
+                <Icon name="warning" size={13} color={theme.notice} />
+                <ThemedText type="caption" style={[styles.bold, { color: theme.cautionBody }]}>
+                  {t("bike.fewDocks")}
+                </ThemedText>
+              </View>
+            ) : (
+              <View style={styles.inline}>
+                <LiveDot size={6} />
+                <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
+                  {t("realtime.live")}
+                </ThemedText>
+              </View>
+            )}
+          </View>
+        ) : (
+          <ThemedText type="caption" themeColor="textSecondary" style={styles.bold}>
+            {t("bike.closed")}
           </ThemedText>
-        </View>
+        )}
       </View>
       {active && (
         <>
@@ -258,7 +304,7 @@ export function BikeCard({ station: s, distance }: { station: BikeStation; dista
           </ThemedText>
         </>
       )}
-    </View>
+    </Pressable>
   );
 }
 
@@ -310,6 +356,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  when: { alignItems: "flex-end", minWidth: 56 },
+  whenCount: { flexDirection: "row", alignItems: "baseline", gap: 3 },
+  bigCount: { fontSize: 28, lineHeight: 32, fontWeight: 800, fontVariant: ["tabular-nums"] },
   rack: { flexDirection: "row", height: 12, borderRadius: 6, overflow: "hidden" },
   bikeRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 6 },
   counts: { flexDirection: "row", alignItems: "flex-end", gap: 10 },

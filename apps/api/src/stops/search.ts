@@ -1,11 +1,17 @@
 import type { Locale, SearchResult } from "@twc/contracts";
-import { traStationEn } from "../lib/ids";
+import { stationEn } from "../lib/ids";
 import type { OtpClient } from "../otp/client";
 import { SEARCH_INDEX_QUERY } from "../otp/queries";
 import type { OtpSearchIndexData, OtpSearchStop } from "../otp/types";
 import { mapMode } from "../plan/map";
 
 export const MAX_RESULTS = 20;
+
+/**
+ * A place from OpenStreetMap, as ingest's osm-places writes them (apps/ingest/src/osm/places.ts):
+ * `[id, name, English name, lat, lon, other names joined by ";"]`.
+ */
+export type PlaceRow = [id: string, name: string, en: string | null, lat: number, lon: number, alt: string | null];
 
 /** Stop names change with timetable updates; reload them this often. */
 const INDEX_REFRESH_MS = 6 * 3600_000;
@@ -48,7 +54,7 @@ function fromEachWord(name: string): string[] {
 
 function toEntry(s: OtpSearchStop, kind: Entry["kind"]): Entry {
   // OTP repeats the Chinese name when there is no English one; TRA stations have none in the GTFS.
-  const en = s.en && s.en !== s.zh ? s.en : (traStationEn(s.gtfsId) ?? s.en);
+  const en = s.en && s.en !== s.zh ? s.en : (stationEn(s.gtfsId) ?? s.en);
   return {
     id: s.gtfsId,
     kind,
@@ -71,17 +77,49 @@ function matches(e: Entry, query: string, latin: boolean): boolean {
   return latin ? e.wordStarts.some((w) => w.startsWith(query)) : e.keys.some((k) => k.includes(query));
 }
 
-/** All stations and stops with their Chinese and English names, loaded from OTP when first needed. */
+/** A place is found by its name, English name and other names (short, old, official), shown by the first two. */
+function placeEntry([id, zh, en, lat, lon, alt]: PlaceRow): Entry {
+  const names = [zh, en ?? "", ...(alt?.split(";") ?? [])].filter(Boolean);
+  return {
+    id,
+    kind: "place",
+    zh,
+    en: en ?? zh,
+    lat,
+    lon,
+    modes: [],
+    keys: [...new Set(names.map(normalizeName))],
+    wordStarts: [...new Set(names.flatMap(fromEachWord))],
+  };
+}
+
+/**
+ * All stations and stops with their Chinese and English names, loaded from OTP when first needed,
+ * and the places from OpenStreetMap when there are any (read once: they change only with a rebuild).
+ */
 export class StopIndex {
   private entries: Promise<Entry[]> | null = null;
+  private places: Promise<Entry[]> | null = null;
   private loadedAt = 0;
 
   constructor(
     private readonly otp: Pick<OtpClient, "query">,
     private readonly now: () => number = Date.now,
+    private readonly readPlaces?: () => Promise<PlaceRow[]>,
   ) {}
 
-  load(): Promise<Entry[]> {
+  async load(): Promise<Entry[]> {
+    this.places ??= (this.readPlaces?.() ?? Promise.resolve([]))
+      .then((rows) => rows.map(placeEntry))
+      .catch((err: Error) => {
+        console.warn(`Search has no places: ${err.message}`);
+        return [];
+      });
+    const [stops, places] = await Promise.all([this.stops(), this.places]);
+    return stops.concat(places);
+  }
+
+  private stops(): Promise<Entry[]> {
     if (!this.entries || this.now() - this.loadedAt > INDEX_REFRESH_MS) {
       this.loadedAt = this.now();
       const loading = this.otp
@@ -101,27 +139,43 @@ export class StopIndex {
 }
 
 /**
- * Search stations and stops by name in Chinese or English, whatever the app's language. Stations
- * (MRT/rail) rank first; bus stops that share a name (one per direction) collapse into one result.
- * Exact and prefix matches rank higher. Names are shown in English for English, else in Chinese
- * (the feed has no Japanese or Korean names).
+ * Search stations, stops and places by name in Chinese or English, whatever the app's language.
+ * Stations and rail stops rank first; stops of one mode that share a name (one per direction) collapse into one
+ * result, and so do places of one name within about a kilometre (a shop mapped as a point and as
+ * its building). Exact and prefix matches rank higher; then, given where the rider is, the nearest
+ * (the 星巴克 down the road before the one in Zhubei). Names are shown in English for English, else in
+ * Chinese (the feed has no Japanese or Korean names).
  */
-export async function searchStops(q: string, locale: Locale, deps: { index: StopIndex }): Promise<SearchResult[]> {
-  const query = normalizeName(q);
+export async function searchStops(
+  q: string,
+  locale: Locale,
+  deps: { index: StopIndex },
+  near?: { lat: number; lon: number },
+): Promise<SearchResult[]> {
+  let query = normalizeName(q);
   if (!query) return [];
   const entries = await deps.index.load();
   const latin = !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query);
-  const hits = entries.filter((e) => matches(e, query, latin));
+  let hits = entries.filter((e) => matches(e, query, latin));
+  // People say "city hall" for 市政府, which OSM and Wikidata call the city government.
+  const official = query.replace(/(city|county)hall/, "$1government");
+  if (!hits.length && official !== query) {
+    query = official;
+    hits = entries.filter((e) => matches(e, query, latin));
+  }
   // Platforms/exits of a matched station are redundant.
   const stationIds = new Set(hits.filter((e) => e.kind === "station").map((e) => e.id));
 
   const seen = new Set<string>();
-  const results: Array<SearchResult & { score: number }> = [];
+  const results: Array<SearchResult & { score: number; away: number }> = [];
   for (const e of hits) {
     if (e.parent && stationIds.has(e.parent)) continue;
     const name = locale === "en" ? e.en : e.zh;
     // Names that differ only in spacing or punctuation are the same place to the user.
-    const key = `${e.kind}:${normalizeName(name)}`;
+    const key =
+      e.kind === "place"
+        ? `place:${normalizeName(name)}:${Math.round(e.lat * 100)}:${Math.round(e.lon * 100)}`
+        : `${e.kind}:${e.modes.join()}:${normalizeName(name)}`;
     if (seen.has(key)) continue;
     seen.add(key);
     results.push({
@@ -131,13 +185,19 @@ export async function searchStops(q: string, locale: Locale, deps: { index: Stop
       lon: e.lon,
       kind: e.kind,
       modes: e.modes,
-      score: (e.kind === "station" ? 0 : 10) + Math.min(...e.keys.map((k) => matchRank(k, query))),
+      score: (railish(e) ? 0 : 10) + Math.min(...e.keys.map((k) => matchRank(k, query))),
+      away: near ? (e.lat - near.lat) ** 2 + ((e.lon - near.lon) * Math.cos((near.lat * Math.PI) / 180)) ** 2 : 0,
     });
   }
   return results
-    .sort((a, b) => a.score - b.score || a.name.length - b.name.length)
+    .sort((a, b) => a.score - b.score || a.away - b.away || a.name.length - b.name.length)
     .slice(0, MAX_RESULTS)
-    .map(({ score: _score, ...r }) => r);
+    .map(({ score: _score, away: _away, ...r }) => r);
+}
+
+/** Stations and train, metro and ferry stops: what a name like 內灣 or 竹北 most often means. */
+function railish(e: Entry): boolean {
+  return e.kind === "station" || (e.kind === "stop" && e.modes.length > 0 && !e.modes.includes("BUS"));
 }
 
 function matchRank(key: string, query: string): number {

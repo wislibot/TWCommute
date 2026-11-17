@@ -15,13 +15,10 @@ const EnvSchema = z.object({
   /** Requests per minute per IP for /v1/plan (routing is CPU-heavy). */
   PLAN_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(30),
   /**
-   * Turns on Ask, the talking trip planner (POST /v1/ask), which calls Claude and costs money per
-   * question. Off when unset.
+   * The OpenStreetMap places search also finds (shops, schools, streets...), as ingest's osm-places
+   * writes them; try-it.sh builds data/otp-<region>/places.json. Stops and stations only when unset.
    */
-  ANTHROPIC_API_KEY: z.string().min(1).optional(),
-  ASK_MODEL: z.string().default("claude-opus-5-5"),
-  /** Questions per minute per IP for /v1/ask. */
-  ASK_RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(6),
+  PLACES_PATH: z.string().optional(),
   /** Bus legs departing within this window get the TDX live-ETA overlay. */
   LIVE_OVERLAY_WINDOW_MIN: z.coerce.number().int().positive().default(45),
 });

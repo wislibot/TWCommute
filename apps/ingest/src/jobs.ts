@@ -4,7 +4,9 @@ import {
   getBikeAvailability,
   getBikeStations,
   getBusEta,
+  getBusPositions,
   getBusRoutes,
+  getTraLiveBoard,
   getTraLiveTrainDelay,
   type TdxClient,
 } from "@twc/tdx";
@@ -14,10 +16,12 @@ import type { BusDemand } from "./bus/demand";
 import type { BusEtaStore } from "./bus/eta-store";
 import { OPEN_BUS_FEEDS, OpenBusEtaFeed } from "./bus/open-data";
 import type { Config } from "./config";
+import type { RouteHeadways } from "./gtfs/indexes";
 import { type BusStopRoutes, intercityRouteUids } from "./gtfs/indexes";
 import type { TraIndex } from "./gtfs/tra-index";
 import type { Job, Logger } from "./lib/scheduler";
 import { buildTraTripUpdates } from "./rail/tra-trip-updates";
+import type { VehicleStore } from "./vehicles/store";
 
 export interface State {
   bikes: BikeStore;
@@ -27,6 +31,12 @@ export interface State {
   traIndex: TraIndex;
   /** Latest encoded GTFS-RT TripUpdates for TRA, served to OTP. */
   traTripUpdates: Uint8Array | null;
+  /** Buses' GPS and where trains are, for the live map. */
+  vehicles: VehicleStore;
+  /** Which cities' buses (and "TRA") someone has on the map, so nothing else is polled. */
+  vehicleDemand: BusDemand;
+  /** Routes that run every few minutes (GTFS frequencies), by route_id. */
+  headways: RouteHeadways;
 }
 
 /** Route lists change rarely; refresh twice a day (1 request per city per 12 h). */
@@ -182,6 +192,32 @@ export function buildJobs(
             "tra delays mapped to GTFS",
           );
         }
+      },
+    },
+  });
+
+  // The live map: nothing is polled unless someone has it open (vehicleDemand).
+  config.VEHICLE_CITIES.forEach((city, i) => {
+    const ms = config.VEHICLE_INTERVAL_S * 1000;
+    jobs.push({
+      delayMs: spread(i, config.VEHICLE_CITIES.length, ms),
+      job: {
+        name: `bus-vehicles:${city}`,
+        intervalMs: ms,
+        run: async () => {
+          if (!state.vehicleDemand.isActive(city)) return state.vehicles.dropBuses(city);
+          state.vehicles.setBuses(city, await getBusPositions(tdx, city));
+        },
+      },
+    });
+  });
+  jobs.push({
+    delayMs: 0,
+    job: {
+      name: "tra-board",
+      intervalMs: config.TRA_BOARD_INTERVAL_S * 1000,
+      run: async () => {
+        if (state.vehicleDemand.isActive("TRA")) state.vehicles.setTraBoard(await getTraLiveBoard(tdx));
       },
     },
   });

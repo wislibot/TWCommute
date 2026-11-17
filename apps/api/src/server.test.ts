@@ -18,6 +18,8 @@ function deps(overrides: Record<string, unknown> = {}) {
       busEta: vi.fn().mockResolvedValue([]),
       bikesNearby: vi.fn().mockResolvedValue([]),
       bikesInBBox: vi.fn().mockResolvedValue([]),
+      vehicles: vi.fn().mockResolvedValue({ buses: [], tra: [], traAt: null, pending: false }),
+      headways: vi.fn().mockResolvedValue([]),
       health: vi.fn().mockResolvedValue({ status: "ok", feeds: [] }),
     },
     liveWindowMinutes: 45,

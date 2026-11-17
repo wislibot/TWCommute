@@ -1,4 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { loadConfig } from "./config";
 import { IngestClient } from "./lib/ingest-client";
 import { OtpClient } from "./otp/client";
@@ -12,15 +11,7 @@ async function main() {
     liveWindowMinutes: config.LIVE_OVERLAY_WINDOW_MIN,
     planRateLimitPerMin: config.PLAN_RATE_LIMIT_PER_MIN,
     apiToken: config.API_TOKEN,
-    ...(config.ANTHROPIC_API_KEY
-      ? {
-          ask: {
-            claude: new Anthropic({ apiKey: config.ANTHROPIC_API_KEY }),
-            model: config.ASK_MODEL,
-            rateLimitPerMin: config.ASK_RATE_LIMIT_PER_MIN,
-          },
-        }
-      : {}),
+    placesPath: config.PLACES_PATH,
     logger: true,
   });
   const close = async () => {

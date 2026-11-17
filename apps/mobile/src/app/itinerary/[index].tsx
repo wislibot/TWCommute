@@ -1,13 +1,13 @@
 import { GeoJSONSource, Layer, Marker } from "@maplibre/maplibre-react-native";
 import type { Itinerary } from "@twc/contracts";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { TpassBadge } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
-import { BackButton } from "@/components/form";
+import { BackButton, Footer, PrimaryButton } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { DurationText, TripFacts } from "@/components/itinerary-card";
 import { LegList } from "@/components/leg-list";
@@ -22,8 +22,9 @@ import { DEFAULT_CENTER } from "@/lib/config";
 import { formatTime, routeName } from "@/lib/format";
 import { boundsOf, itineraryGeoJson } from "@/lib/geo";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
+import { prepare, startJourney } from "@/lib/journey";
 import { legColor } from "@/lib/modes";
-import { useDraft } from "@/lib/store";
+import { useDraft, useJourney } from "@/lib/store";
 
 /** One route: the map with the route and a destination flag, then a sheet with the summary and timeline. */
 export default function ItineraryScreen() {
@@ -110,6 +111,17 @@ export default function ItineraryScreen() {
         <LegList itinerary={itinerary} />
         <DataCredit />
       </ScrollView>
+      <Footer>
+        <PrimaryButton
+          title={t("journey.start")}
+          icon="navigate"
+          onPress={() => {
+            // A copy: a later plan (the results refresh) must not change the trip being followed.
+            useJourney.getState().start(itinerary, startJourney(prepare(itinerary), Date.now()));
+            router.push("/journey");
+          }}
+        />
+      </Footer>
     </ThemedView>
   );
 }

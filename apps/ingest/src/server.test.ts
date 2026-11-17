@@ -7,6 +7,7 @@ import type { State } from "./jobs";
 import { HealthRegistry } from "./lib/health";
 import { createServer } from "./server";
 import { bikeAvailability, bikeStations, busEtas } from "./test-fixtures";
+import { VehicleStore } from "./vehicles/store";
 
 function setup(internalToken?: string) {
   const state: State = {
@@ -15,6 +16,9 @@ function setup(internalToken?: string) {
     busDemand: new BusDemand(0),
     traIndex: emptyTraIndex(),
     traTripUpdates: null,
+    vehicles: new VehicleStore(),
+    vehicleDemand: new BusDemand(0),
+    headways: new Map(),
   };
   state.bikes.setStations("Taipei", bikeStations.slice(0, 2));
   state.bikes.setAvailability("Taipei", bikeAvailability);
@@ -68,5 +72,66 @@ describe("ingest server", () => {
     expect(ok.statusCode).toBe(200);
     // GBFS stays public for OTP.
     expect((await app.inject("/gbfs/youbike2/gbfs.json")).statusCode).toBe(200);
+  });
+});
+
+describe("live vehicles", () => {
+  it("wakes the polls of the cities a map shows, and says the first poll is pending", async () => {
+    const state: State = {
+      bikes: new BikeStore(),
+      busEta: new BusEtaStore(),
+      busDemand: new BusDemand(0),
+      traIndex: emptyTraIndex(),
+      traTripUpdates: null,
+      vehicles: new VehicleStore(),
+      vehicleDemand: new BusDemand(60_000),
+      headways: new Map(),
+    };
+    const woken: string[] = [];
+    state.vehicleDemand.onWake((f) => woken.push(f));
+    const app = createServer({ state, health: new HealthRegistry(), publicBaseUrl: "", vehicleCities: ["Hsinchu"] });
+    const res = await app.inject("/internal/vehicles?minLat=24.79&minLon=120.95&maxLat=24.82&maxLon=120.99");
+    expect(res.json()).toEqual({ buses: [], busTimes: [], tra: [], traAt: null, pending: true });
+    expect(woken).toEqual(["Hsinchu", "TRA"]);
+    expect((await app.inject("/internal/vehicles?minLat=20&minLon=118&maxLat=26&maxLon=123")).statusCode).toBe(400);
+  });
+
+  it("keeps the bus-time poll of a city shown from bus times awake, and only for cities on the map", async () => {
+    const state: State = {
+      bikes: new BikeStore(),
+      busEta: new BusEtaStore(),
+      busDemand: new BusDemand(60_000),
+      traIndex: emptyTraIndex(),
+      traTripUpdates: null,
+      vehicles: new VehicleStore(),
+      vehicleDemand: new BusDemand(60_000),
+      headways: new Map(),
+    };
+    state.vehicles.seedExtent("Hsinchu", { minLat: 24.75, minLon: 120.9, maxLat: 24.85, maxLon: 121.0 });
+    state.vehicles.seedExtent("Taichung", { minLat: 24.0, minLon: 120.5, maxLat: 24.4, maxLon: 121.0 });
+    const woken: string[] = [];
+    state.busDemand.onWake((f) => woken.push(f));
+    const app = createServer({
+      state,
+      health: new HealthRegistry(),
+      publicBaseUrl: "",
+      vehicleEtaCities: ["Hsinchu", "Taichung"],
+    });
+    const map = "/internal/vehicles?minLat=24.79&minLon=120.95&maxLat=24.82&maxLon=120.99";
+    expect((await app.inject(map)).json()).toMatchObject({ busTimes: [], pending: true });
+    expect(woken).toEqual(["Hsinchu"]);
+    state.busEta.replace("Hsinchu", [
+      {
+        StopUID: "HSZ1",
+        RouteUID: "HSZ0007",
+        SubRouteUID: "HSZ000702",
+        Direction: 1,
+        PlateNumb: "FAD-358",
+        EstimateTime: 60,
+      },
+    ]);
+    const res = (await app.inject(map)).json();
+    expect(res.pending).toBe(false);
+    expect(res.busTimes).toMatchObject([{ plate: "FAD-358", subRouteUid: "HSZ000702" }]);
   });
 });

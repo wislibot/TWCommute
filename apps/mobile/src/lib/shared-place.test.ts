@@ -20,6 +20,16 @@ describe("shared places", () => {
     expect(place).toEqual({ name: "巨城購物中心", lat: 24.8096, lon: 120.9753 });
   });
 
+  it("finds a place Google Maps shares without coordinates from its feature id", async () => {
+    // As Google Maps 25.36 on Android shared Far Eastern SOGO Hsinchu (next to Big City), 2026-11-16.
+    const final =
+      "https://www.google.com/maps/place/Far+Eastern+SOGO+Hsinchu+Store,+No.+239%E8%99%9F,+Zhongyang+Rd,+Fuzhong+Village,+East+District,+Hsinchu+City,+Taiwan+300/data=!4m2!3m1!1s0x346835c52bc197b9:0x6d8613f6b5d0bca5?utm_source=mstt_1&entry=gps&g_st=ac";
+    const trip = await readShare("https://maps.app.goo.gl/NVjsKmjm7io4NccD6?g_st=ac", async () => final);
+    expect(trip?.to.name).toBe("Far Eastern SOGO Hsinchu Store");
+    expect(trip?.to.lat).toBeCloseTo(24.80962, 4);
+    expect(trip?.to.lon).toBeCloseTo(120.97587, 4);
+  });
+
   it("reads Apple Maps and q=lat,lng links without opening anything", async () => {
     const never = async () => {
       throw new Error("should not open");

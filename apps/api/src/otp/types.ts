@@ -47,6 +47,15 @@ export interface OtpLeg {
   } | null;
   trip: { gtfsId: string; directionId: string | null } | null;
   legGeometry: { points: string | null } | null;
+  /** Every stop the ride calls at, boarding and alighting included; empty for walks. Absent in old fixtures. */
+  stopCalls?: OtpStopCall[];
+}
+
+export interface OtpStopCall {
+  /** Empty for flexible-zone calls, which are not a Stop. */
+  stopLocation: { gtfsId?: string; name?: string; nameEn?: string | null; lat?: number; lon?: number };
+  schedule: { time: { arrival?: string | null; departure?: string | null } | null } | null;
+  realTime: { arrival: { time: string } | null } | null;
 }
 
 export interface OtpItinerary {

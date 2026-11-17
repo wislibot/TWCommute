@@ -2,11 +2,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Locale } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import Constants from "expo-constants";
+import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton, ScreenHeader } from "@/components/form";
+import { choosePlace } from "@/components/home/saved";
+import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Group, IconTile, Row } from "@/components/ui";
@@ -15,7 +18,69 @@ import { useTheme } from "@/hooks/use-theme";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
 import { useLocale, usePinyin } from "@/lib/hooks";
-import { useSettings } from "@/lib/store";
+import { type HomeLayout, SAVED_KINDS, useSettings } from "@/lib/store";
+
+const LAYOUTS: HomeLayout[] = ["map", "commute"];
+
+/** How Home opens (chosen at first launch), its walkthrough again, and the rider's saved places. */
+function HomeSettings() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const { homeLayout, setHomeLayout, savedPlaces, savePlace } = useSettings();
+  const shown = homeLayout ?? "map";
+  return (
+    <>
+      <Group header={t("settings.homeLayout")} footer={t("settings.homeLayoutHint")}>
+        {LAYOUTS.map((l, i) => (
+          <Row
+            key={l}
+            first={i === 0}
+            title={t(`welcome.${l}.title`)}
+            subtitle={t(`welcome.${l}.body`)}
+            checked={homeLayout === l}
+            onPress={() => setHomeLayout(l)}
+          />
+        ))}
+        <Row
+          title={t("settings.replay")}
+          chevron
+          onPress={() => router.push({ pathname: "/welcome", params: { layout: shown } })}
+        />
+      </Group>
+      <Group header={t("settings.places")} footer={t("settings.placesHint")}>
+        {SAVED_KINDS.map((kind, i) => {
+          const place = savedPlaces[kind];
+          return (
+            <Row
+              key={kind}
+              first={i === 0}
+              icon={kind}
+              iconBg={theme.brandTint}
+              iconColor={theme.brandOnTint}
+              title={t(`home.place.${kind}`)}
+              subtitle={place?.label ?? t("settings.notSet")}
+              chevron={!place}
+              onPress={() => choosePlace(kind)}
+              trailing={
+                place && (
+                  <Pressable
+                    onPress={() => savePlace(kind, null)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("settings.remove")} ${t(`home.place.${kind}`)}`}
+                    hitSlop={8}
+                    style={({ pressed: down }) => [styles.remove, down && { opacity: 0.6 }]}
+                  >
+                    <Icon name="close" size={16} color={theme.textSecondary} />
+                  </Pressable>
+                )
+              }
+            />
+          );
+        })}
+      </Group>
+    </>
+  );
+}
 
 /** Language names are shown in their own script so anyone can find theirs. */
 const LANGUAGES: Array<{ value: Locale | null; label: string }> = [
@@ -175,7 +240,7 @@ function ServerSettings() {
   );
 }
 
-/** Settings: language, display (pinyin), TPASS pass, server, about. */
+/** Settings: Home layout and places, language, display (pinyin), TPASS pass, server, about. */
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -186,6 +251,8 @@ export default function SettingsScreen() {
     <ThemedView style={styles.flex}>
       <ScreenHeader title={t("settings.title")} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
+        <HomeSettings />
+
         <Group header={t("settings.language")}>
           {LANGUAGES.map((l, i) => (
             <Row
@@ -262,4 +329,5 @@ const styles = StyleSheet.create({
   input: { height: 48, borderRadius: 12, paddingHorizontal: 14, fontSize: 16, paddingVertical: 0 },
   price: { fontWeight: 600, fontVariant: ["tabular-nums"] },
   about: { gap: 8, paddingVertical: 14 },
+  remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 });

@@ -1,0 +1,80 @@
+{"id":101,"pred":{"intent":"trip","from":null,"to":"NTHU","vias":[{"place":"Hsinchu train station","stay":60},{"place":"Big City","stay":60}],"time":"06:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":7.697958}
+{"id":102,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":2.4164590000000032}
+{"id":103,"pred":{"intent":"trip","from":"Hsinchu train station","to":"NTHU","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.045874999999995225}
+{"id":104,"pred":{"intent":"trip","from":"Zhubei","to":"Science Park","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.052042000000000144}
+{"id":105,"pred":{"intent":"trip","from":null,"to":"高鐵新竹站","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":7.548291999999975}
+{"id":106,"pred":{"intent":"trip","from":null,"to":"City God Temple","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.10720900000001166}
+{"id":107,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"城隍廟","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.077541999999994}
+{"id":108,"pred":{"intent":"trip","from":null,"to":"Neiwan","vias":[],"time":null,"tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.022124999999988404}
+{"id":109,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":"182"},"ms":0.9143329999999992}
+{"id":110,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":null},"ms":0.2837920000000054}
+{"id":111,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.013916000000023132}
+{"id":112,"pred":{"intent":"trip","from":"Hsinchu Zoo","to":"Nanliao Fishing Port","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.028917000000006965}
+{"id":113,"pred":{"intent":"trip","from":null,"to":"Zhubei","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.024958999999995513}
+{"id":114,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Costco","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.022957999999988488}
+{"id":115,"pred":{"intent":"trip","from":"新竹火車站","to":"清大","vias":[],"time":"10:30","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0589999999999975}
+{"id":116,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Hsinchu Zoo","stay":90}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.04904200000001424}
+{"id":117,"pred":{"intent":"trip","from":null,"to":"Glass Museum","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.012124999999997499}
+{"id":118,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.008624999999994998}
+{"id":119,"pred":{"intent":"trip","from":"NYCU","to":"Zhubei","vias":[{"place":"Science Park","stay":120}],"time":"17:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.030874999999980446}
+{"id":120,"pred":{"intent":"trip","from":null,"to":"Hsinchu City Hall","vias":[],"time":"09:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.01933400000001484}
+{"id":121,"pred":{"intent":"trip","from":null,"to":"NTHU","vias":[{"place":"Hsinchu train station","stay":60},{"place":"Big City","stay":60}],"time":"06:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":10.016666000000015}
+{"id":122,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":2.6027909999999963}
+{"id":123,"pred":{"intent":"trip","from":"Hsinchu train station","to":"NTHU","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.046542000000016515}
+{"id":124,"pred":{"intent":"trip","from":"Zhubei","to":"Science Park","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.040415999999993346}
+{"id":125,"pred":{"intent":"trip","from":null,"to":"高鐵新竹站","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.020125000000007276}
+{"id":126,"pred":{"intent":"trip","from":null,"to":"City God Temple","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.02174999999999727}
+{"id":127,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"城隍廟","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.025041000000015856}
+{"id":128,"pred":{"intent":"trip","from":null,"to":"Neiwan","vias":[],"time":null,"tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.013583000000011225}
+{"id":129,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":"182"},"ms":1.496124999999978}
+{"id":130,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":null},"ms":0.3512920000000008}
+{"id":131,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.012875000000008185}
+{"id":132,"pred":{"intent":"trip","from":"Hsinchu Zoo","to":"Nanliao Fishing Port","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.019166000000012673}
+{"id":133,"pred":{"intent":"trip","from":null,"to":"Zhubei","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.01779199999998582}
+{"id":134,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Costco","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.02908299999998576}
+{"id":135,"pred":{"intent":"trip","from":"新竹火車站","to":"清大","vias":[],"time":"10:30","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.021083000000004404}
+{"id":136,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Hsinchu Zoo","stay":90}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.061041999999986274}
+{"id":137,"pred":{"intent":"trip","from":null,"to":"Glass Museum","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.011916999999982636}
+{"id":138,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.06575000000000841}
+{"id":139,"pred":{"intent":"trip","from":"NYCU","to":"Zhubei","vias":[{"place":"Science Park","stay":120}],"time":"17:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.03154099999997584}
+{"id":140,"pred":{"intent":"trip","from":null,"to":"Hsinchu City Hall","vias":[],"time":"09:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.029583000000002357}
+{"id":141,"pred":{"intent":"trip","from":null,"to":"NTHU","vias":[{"place":"Hsinchu train station","stay":60},{"place":"Big City","stay":60}],"time":"06:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":5.9690829999999835}
+{"id":142,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":1.905333000000013}
+{"id":143,"pred":{"intent":"trip","from":"Hsinchu train station","to":"NTHU","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.018624999999985903}
+{"id":144,"pred":{"intent":"trip","from":"Zhubei","to":"Science Park","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.02591699999999264}
+{"id":145,"pred":{"intent":"trip","from":null,"to":"高鐵新竹站","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":6.346125000000001}
+{"id":146,"pred":{"intent":"trip","from":null,"to":"City God Temple","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.033790999999979476}
+{"id":147,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"城隍廟","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.04258400000000506}
+{"id":148,"pred":{"intent":"trip","from":null,"to":"Neiwan","vias":[],"time":null,"tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.015833999999983916}
+{"id":149,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":"182"},"ms":0.7707920000000001}
+{"id":150,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":null},"ms":0.23720800000000963}
+{"id":151,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.009291999999987866}
+{"id":152,"pred":{"intent":"trip","from":"Hsinchu Zoo","to":"Nanliao Fishing Port","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.014959000000004608}
+{"id":153,"pred":{"intent":"trip","from":null,"to":"Zhubei","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.01695799999998826}
+{"id":154,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Costco","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.017833999999993466}
+{"id":155,"pred":{"intent":"trip","from":"新竹火車站","to":"清大","vias":[],"time":"10:30","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.023666999999989002}
+{"id":156,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Hsinchu Zoo","stay":90}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.037790999999998576}
+{"id":157,"pred":{"intent":"trip","from":null,"to":"Glass Museum","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.010834000000016886}
+{"id":158,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0036249999999995453}
+{"id":159,"pred":{"intent":"trip","from":"NYCU","to":"Zhubei","vias":[{"place":"Science Park","stay":120}],"time":"17:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.021416999999985364}
+{"id":160,"pred":{"intent":"trip","from":null,"to":"Hsinchu City Hall","vias":[],"time":"09:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.015749999999997044}
+{"id":161,"pred":{"intent":"trip","from":null,"to":"NTHU","vias":[{"place":"Hsinchu train station","stay":60},{"place":"Big City","stay":60}],"time":"06:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.3357079999999826}
+{"id":162,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.050790999999975384}
+{"id":163,"pred":{"intent":"trip","from":"Hsinchu train station","to":"NTHU","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.04108399999998369}
+{"id":164,"pred":{"intent":"trip","from":"Zhubei","to":"Science Park","vias":[],"time":"08:00","tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.013707999999979847}
+{"id":165,"pred":{"intent":"trip","from":null,"to":"高鐵新竹站","vias":[],"time":"09:00","tomorrow":false,"arrive_by":true,"stop":null,"route":null},"ms":0.011459000000002106}
+{"id":166,"pred":{"intent":"trip","from":null,"to":"City God Temple","vias":[],"time":"15:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.011167000000000371}
+{"id":167,"pred":{"intent":"trip","from":null,"to":"巨城","vias":[{"place":"城隍廟","stay":120}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.012875000000008185}
+{"id":168,"pred":{"intent":"trip","from":null,"to":"Neiwan","vias":[],"time":null,"tomorrow":true,"arrive_by":false,"stop":null,"route":null},"ms":0.008417000000008557}
+{"id":169,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":"182"},"ms":0.06499999999999773}
+{"id":170,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":"Hsinchu Station","route":null},"ms":0.01429200000001174}
+{"id":171,"pred":{"intent":"other","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.005875000000003183}
+{"id":172,"pred":{"intent":"trip","from":"Hsinchu Zoo","to":"Nanliao Fishing Port","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.009874999999993861}
+{"id":173,"pred":{"intent":"trip","from":null,"to":"Zhubei","vias":[],"time":"19:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.010208000000005768}
+{"id":174,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Costco","stay":30}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.011375000000015234}
+{"id":175,"pred":{"intent":"trip","from":"新竹火車站","to":"清大","vias":[],"time":"10:30","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.010833999999988464}
+{"id":176,"pred":{"intent":"trip","from":null,"to":"Big City","vias":[{"place":"Hsinchu Zoo","stay":90}],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.011791000000016538}
+{"id":177,"pred":{"intent":"trip","from":null,"to":"Glass Museum","vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0072079999999914435}
+{"id":178,"pred":{"intent":"departures","from":null,"to":null,"vias":[],"time":null,"tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.0023339999999905103}
+{"id":179,"pred":{"intent":"trip","from":"NYCU","to":"Zhubei","vias":[{"place":"Science Park","stay":120}],"time":"17:00","tomorrow":false,"arrive_by":false,"stop":null,"route":null},"ms":0.014207999999996446}
+{"id":180,"pred":{"intent":"trip","from":null,"to":"Hsinchu City Hall","vias":[],"time":"09:00","tomorrow":true,"arrive_by":true,"stop":null,"route":null},"ms":0.0105829999999969}

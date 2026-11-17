@@ -1,6 +1,13 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { type BusStopRoutes, buildBusStopRoutes, intercityRouteUids, loadGtfsIndexes } from "./indexes";
+import {
+  addCityExtents,
+  type BusStopRoutes,
+  buildBusStopRoutes,
+  buildHeadways,
+  intercityRouteUids,
+  loadGtfsIndexes,
+} from "./indexes";
 
 const files = {
   agency: "agency_id,agency_name\nTPE,臺北市公車\nTRA,臺鐵\n",
@@ -72,5 +79,30 @@ describe("intercity routes", () => {
     // Hsinchu's trimmed feed has 41 intercity routes; Greater Taipei's has 111.
     expect(intercityRouteUids(routes(41))).toHaveLength(41);
     expect(intercityRouteUids(routes(111))).toBeNull();
+  });
+});
+
+describe("buildHeadways", () => {
+  it("merges each route's frequency bands across trips, in time order", () => {
+    const trips = "route_id,service_id,trip_id\nHSZ0001_0,wd,t1\nHSZ0001_0,we,t2\nHSZ0002_0,wd,t3\n";
+    const frequencies =
+      "trip_id,start_time,end_time,headway_secs\nt1,09:00:00,16:00:00,1200\nt1,06:00:00,09:00:00,600\nt2,06:00:00,09:00:00,600\n";
+    const h = buildHeadways({ trips, frequencies });
+    expect(h.get("HSZ0001_0")).toEqual([
+      { start: 6 * 3600, end: 9 * 3600, headwaySecs: 600 },
+      { start: 9 * 3600, end: 16 * 3600, headwaySecs: 1200 },
+    ]);
+    expect(h.has("HSZ0002_0")).toBe(false);
+  });
+});
+
+describe("addCityExtents", () => {
+  it("covers each city's stops, by the city in the stop id", () => {
+    const out = new Map();
+    addCityExtents(
+      out,
+      "stop_id,stop_name,stop_lat,stop_lon\nHSZ1,A,24.80,120.96\nHSZ2,B,24.78,120.99\nTRA_1210,C,24.8,120.97\n",
+    );
+    expect(out).toEqual(new Map([["Hsinchu", { minLat: 24.78, minLon: 120.96, maxLat: 24.8, maxLon: 120.99 }]]));
   });
 });

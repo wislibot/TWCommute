@@ -35,6 +35,17 @@ describe("searchStops", () => {
     ]);
   });
 
+  it("keeps a train station apart from the bus stop of the same name, and puts it first", async () => {
+    const { index: idx } = index({
+      stations: [],
+      stops: [stop("tw:THB126822", "內灣", "BUS", "Neiwan"), stop("tw:TRA_1208", "內灣", "RAIL", "Neiwan")],
+    });
+    expect((await searchStops("Neiwan", "en", { index: idx })).map((r) => r.id)).toEqual([
+      "tw:TRA_1208",
+      "tw:THB126822",
+    ]);
+  });
+
   it("finds Chinese and English names in any language, ignoring spaces and hyphens", async () => {
     const { query, index: idx } = index({
       stations: [],
@@ -77,5 +88,53 @@ describe("searchStops", () => {
   it("normalizes names", () => {
     expect(normalizeName("Ｔsing-Hua Univ.")).toBe("tsinghuauniv");
     expect(normalizeName("臺北 車站")).toBe("台北車站");
+  });
+});
+
+describe("places from OpenStreetMap", () => {
+  const stops = {
+    stations: [],
+    stops: [{ ...stop("tw:HSZ291686", "巨城購物", "BUS"), lat: 24.8092, lon: 120.9757 }],
+  };
+  const places = vi.fn().mockResolvedValue([
+    ["osm:w1", "巨城購物中心", "Big City", 24.8096, 120.9753, null],
+    ["osm:n2", "星巴克 竹北門市", null, 24.8296, 121.0123, null],
+    ["osm:n3", "星巴克 新竹巨城門市", null, 24.8097, 120.9754, null],
+    ["osm:w4", "國立清華大學", "National Tsing Hua University", 24.7917, 120.9924, "清大;國立清華大學"],
+    ["osm:n5", "國立清華大學", "National Tsing Hua University", 24.7918, 120.9925, null],
+    ["osm:w6", "新竹市政府", "Hsinchu City Government", 24.8065, 120.9693, null],
+  ]);
+  const idx = new StopIndex({ query: vi.fn().mockResolvedValue(stops) }, Date.now, places);
+  const bigCity = { lat: 24.8094, lon: 120.9755 };
+
+  it("finds places beside stops, by name, English name and other names", async () => {
+    expect((await searchStops("巨城", "zh-TW", { index: idx })).map((r) => [r.id, r.kind])).toEqual([
+      ["tw:HSZ291686", "stop"],
+      ["osm:w1", "place"],
+      ["osm:n3", "place"], // 星巴克 新竹巨城門市
+    ]);
+    expect((await searchStops("big city", "en", { index: idx })).map((r) => r.name)).toEqual(["Big City"]);
+    // The point and the campus outline of one university are one result.
+    expect((await searchStops("清大", "zh-TW", { index: idx })).map((r) => r.id)).toEqual(["osm:w4"]);
+    expect(places).toHaveBeenCalledTimes(1);
+  });
+
+  it("finds a city government by its city hall", async () => {
+    expect((await searchStops("Hsinchu City Hall", "en", { index: idx })).map((r) => r.id)).toEqual(["osm:w6"]);
+  });
+
+  it("puts the nearest of a chain's shops first", async () => {
+    expect((await searchStops("星巴克", "zh-TW", { index: idx }, bigCity)).map((r) => r.id)).toEqual([
+      "osm:n3",
+      "osm:n2",
+    ]);
+  });
+
+  it("still finds stops when the places cannot be read", async () => {
+    const broken = new StopIndex({ query: vi.fn().mockResolvedValue(stops) }, Date.now, () =>
+      Promise.reject(new Error("no file")),
+    );
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await searchStops("巨城", "zh-TW", { index: broken })).map((r) => r.id)).toEqual(["tw:HSZ291686"]);
   });
 });

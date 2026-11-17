@@ -73,6 +73,19 @@ if [ -n "${BBOX:-}" ]; then
 else
   ln -f "$src" "$dest" 2>/dev/null || cp "$src" "$dest"
 fi
+# Named places (shops, schools, parks, streets...) for the app's search, from the same map. Built
+# outside $OTP_DIR, where OTP would read any .pbf as a map.
+if command -v osmium >/dev/null; then
+  echo "== Places for search"
+  named="$(mktemp -d)/named.osm.pbf"
+  osmium tags-filter --overwrite "$dest" nwr/name -o "$named"
+  osmium export "$named" -a type,id -f geojsonseq |
+    pnpm -s --filter @twc/ingest osm-places > "$OTP_DIR/places.json.part"
+  mv "$OTP_DIR/places.json.part" "$OTP_DIR/places.json"
+  rm -rf "$(dirname "$named")"
+else
+  echo "osmium not found: search will find stops and stations only (apt install osmium-tool)"
+fi
 # try-it.sh builds the graph itself.
 if [ -z "${QUIET_NEXT:-}" ]; then
   if [ "$OTP_DIR" = "$DATA_DIR/otp" ]; then

@@ -29,6 +29,10 @@ Volume is estimated from Hsinchu, where it added about 40% (459 MB for 11,982 ca
 
 **So free feeds save about 25–35%, not everything.** Most of the 23 bus feeds are cities with no free alternative, and TDX charges per feed. The larger saving is polling only cities where someone is using the app (plan, step 3).
 
+### The live map
+
+The map shows buses from their GPS (TDX `RealTimeByFrequency`, one call per city) and TRA trains from TRA's live board (`TrainLiveBoard`, one national call). Both are polled only while someone has the map open over them: `VEHICLE_CITIES` (default none), every `VEHICLE_INTERVAL_S` (30 s), stopping `VEHICLE_IDLE_MINUTES` (3) after the last request, and the board every `TRA_BOARD_INTERVAL_S` (120 s). For Hsinchu (two cities, about 33 KB and 24 KB a call) that is 4.5 calls a minute while the map is open, about 0.2 points an hour; nothing while it is closed. On the free plan's 5 calls a minute, either keep the vehicle cities to the region's two or raise `VEHICLE_INTERVAL_S`.
+
 ## Free feeds that work (checked 2026-11-10, no key)
 
 All are listed on data.gov.tw under 政府資料開放授權條款－第1版, marked 免費.

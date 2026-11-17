@@ -1,26 +1,30 @@
 import { timingSafeEqual } from "node:crypto";
-import type Anthropic from "@anthropic-ai/sdk";
+import { readFile } from "node:fs/promises";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
-import { AskRequest, BBox, Locale, PlanRequest } from "@twc/contracts";
+import { BBox, Locale, PlanRequest, WalkQuery } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
-import { ask } from "./ask/service";
 import type { IngestClient } from "./lib/ingest-client";
 import type { OtpClient } from "./otp/client";
 import { OtpError } from "./otp/client";
 import { plan } from "./plan/service";
-import { StopIndex, searchStops } from "./stops/search";
+import { routeView } from "./routes/service";
+import { type PlaceRow, StopIndex, searchStops } from "./stops/search";
 import { nearbyStops, stopDepartures } from "./stops/service";
+import { RailTimetable } from "./vehicles/rail";
+import { vehiclesIn } from "./vehicles/service";
+import { ShapeCache } from "./vehicles/shapes";
+import { MAX_WALK_METERS, walkRoute } from "./walk/service";
 
 export interface ApiDeps {
   otp: Pick<OtpClient, "query">;
-  ingest: Pick<IngestClient, "busEta" | "bikesNearby" | "bikesInBBox" | "health">;
+  ingest: Pick<IngestClient, "busEta" | "bikesNearby" | "bikesInBBox" | "vehicles" | "headways" | "health">;
   liveWindowMinutes: number;
   planRateLimitPerMin: number;
-  /** Ask (the talking trip planner): off without a Claude client. Each question costs API money. */
-  ask?: { claude: Pick<Anthropic, "beta">; model?: string; rateLimitPerMin: number };
+  /** OpenStreetMap places for search (a JSON file of PlaceRow); stops and stations only when unset. */
+  placesPath?: string;
   /** When set, /v1 routes other than /v1/health need `Authorization: Bearer <apiToken>`. */
   apiToken?: string;
   now?: () => Date;
@@ -47,6 +51,9 @@ function clientIp(req: FastifyRequest): string {
 const SearchQuery = z.object({
   q: z.string().trim().min(2).max(60),
   locale: Locale.default("en"),
+  /** Where the rider is: places of one name rank nearest first. */
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lon: z.coerce.number().min(-180).max(180).optional(),
 });
 
 const NearbyQuery = z.object({
@@ -55,9 +62,25 @@ const NearbyQuery = z.object({
   radius: z.coerce.number().int().min(50).max(1500).default(500),
 });
 
+/** Straight-line meters (haversine). */
+function meters(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.lat - a.lat) * rad) / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(((b.lon - a.lon) * rad) / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+}
+
 export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: deps.logger ?? false });
-  const stopIndex = new StopIndex(deps.otp);
+  const { placesPath } = deps;
+  const stopIndex = new StopIndex(
+    deps.otp,
+    Date.now,
+    placesPath ? async () => JSON.parse(await readFile(placesPath, "utf8")) as PlaceRow[] : undefined,
+  );
+  const shapes = new ShapeCache(deps.otp);
+  const rail = new RailTimetable(deps.otp);
   await app.register(cors, { origin: true, methods: ["GET", "POST"] });
   await app.register(rateLimit, { global: false, keyGenerator: clientIp });
 
@@ -91,21 +114,12 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
     },
   );
 
-  app.post(
-    "/v1/ask",
-    { config: { rateLimit: { max: deps.ask?.rateLimitPerMin ?? 1, timeWindow: "1 minute" } } },
-    async (req, reply) => {
-      if (!deps.ask) return reply.code(503).send({ error: "ask_unavailable" });
-      const parsed = AskRequest.safeParse(req.body);
-      if (!parsed.success) return reply.code(400).send({ error: "invalid_request", issues: parsed.error.issues });
-      return ask(parsed.data, { ...deps, index: stopIndex, claude: deps.ask.claude, model: deps.ask.model });
-    },
-  );
-
   app.get("/v1/search", async (req, reply) => {
     const parsed = SearchQuery.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: "invalid_query" });
-    return { results: await searchStops(parsed.data.q, parsed.data.locale, { index: stopIndex }) };
+    const { q, locale, lat, lon } = parsed.data;
+    const near = lat !== undefined && lon !== undefined ? { lat, lon } : undefined;
+    return { results: await searchStops(q, locale, { index: stopIndex }, near) };
   });
 
   app.get("/v1/stops/nearby", async (req, reply) => {
@@ -121,6 +135,43 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
     return board;
   });
 
+  // A route's screen refreshes its buses and ETAs every 15 s or so while open.
+  app.get<{ Params: { id: string } }>(
+    "/v1/routes/:id",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const { stop, lat, lon, locale } = req.query as Record<string, string | undefined>;
+      const near = lat !== undefined && lon !== undefined ? { lat: Number(lat), lon: Number(lon) } : undefined;
+      const rider = {
+        ...(stop ? { stopId: stop } : {}),
+        ...(near && Number.isFinite(near.lat) && Number.isFinite(near.lon) ? { near } : {}),
+      };
+      const lang = Locale.safeParse(locale).data ?? "en";
+      const view = await routeView(req.params.id, rider, lang, {
+        otp: deps.otp,
+        ingest: deps.ingest,
+        shapes,
+        rail,
+        ...(deps.now ? { now: deps.now } : {}),
+      });
+      if (!view) return reply.code(404).send({ error: "route_not_found" });
+      return view;
+    },
+  );
+
+  // A guided walk refetches when the rider strays, so it gets its own, looser limit than /v1/plan.
+  app.get("/v1/walk", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const parsed = WalkQuery.safeParse(req.query);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_query" });
+    const q = parsed.data;
+    const from = { lat: q.fromLat, lon: q.fromLon };
+    const to = { lat: q.toLat, lon: q.toLon };
+    if (meters(from, to) > MAX_WALK_METERS) return reply.code(400).send({ error: "too_far" });
+    const route = await walkRoute(from, to, q.locale, deps);
+    if (!route) return reply.code(404).send({ error: "no_walk" });
+    return route;
+  });
+
   app.get("/v1/bikes", async (req, reply) => {
     const parsed = BBox.safeParse(
       Object.fromEntries(Object.entries(req.query as Record<string, string>).map(([k, v]) => [k, Number(v)])),
@@ -130,6 +181,18 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
     if (b.maxLat - b.minLat > 0.2 || b.maxLon - b.minLon > 0.2)
       return reply.code(400).send({ error: "bbox_too_large" });
     return { stations: await deps.ingest.bikesInBBox(b) };
+  });
+
+  // The live map asks every 10 s or so while open.
+  app.get("/v1/vehicles", { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const { locale, ...rest } = req.query as Record<string, string>;
+    const parsed = BBox.safeParse(Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, Number(v)])));
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_bbox" });
+    const b = parsed.data;
+    if (b.maxLat - b.minLat > 0.6 || b.maxLon - b.minLon > 0.6)
+      return reply.code(400).send({ error: "bbox_too_large" });
+    const lang = Locale.safeParse(locale).data ?? "en";
+    return vehiclesIn(b, lang, { ingest: deps.ingest, shapes, rail, ...(deps.now ? { now: deps.now } : {}) });
   });
 
   app.get("/v1/tpass/passes", async () => ({

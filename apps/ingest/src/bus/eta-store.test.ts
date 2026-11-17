@@ -31,6 +31,34 @@ describe("BusEtaStore", () => {
     });
   });
 
+  it("counts from DataTime and groups the rows that name a bus by bus", () => {
+    const s = new BusEtaStore(() => Date.parse("2026-11-15T07:01:30Z"));
+    const row = { RouteUID: "HSZ0007", SubRouteUID: "HSZ000702", Direction: 1, StopStatus: 0 as const };
+    const times = { DataTime: "2026-11-15T15:00:00+08:00", UpdateTime: "2026-11-15T15:01:00+08:00" };
+    s.replace("Hsinchu", [
+      { ...row, ...times, StopUID: "HSZ1", PlateNumb: "FAD-358", EstimateTime: 60 },
+      { ...row, ...times, StopUID: "HSZ2", PlateNumb: "FAD-358", EstimateTime: 150 },
+      { ...row, ...times, StopUID: "HSZ3", PlateNumb: "-1", EstimateTime: 900 },
+      { ...row, StopUID: "HSZ0", StopStatus: 1 },
+    ]);
+    expect(s.find({ stopUid: "HSZ1" })?.asOf).toBe("2026-11-15T15:00:00+08:00");
+    expect(s.busTimes(["Hsinchu"])).toEqual([
+      {
+        plate: "FAD-358",
+        subRouteUid: "HSZ000702",
+        direction: 1,
+        polledAt: Date.parse("2026-11-15T07:01:30Z"),
+        stops: [
+          { stopUid: "HSZ1", at: Date.parse("2026-11-15T07:01:00Z") },
+          { stopUid: "HSZ2", at: Date.parse("2026-11-15T07:02:30Z") },
+        ],
+      },
+    ]);
+    s.drop("Hsinchu");
+    expect(s.busTimes(["Hsinchu"])).toEqual([]);
+    expect(s.has("Hsinchu")).toBe(false);
+  });
+
   it("replaces a feed atomically", () => {
     const s = new BusEtaStore();
     s.replace("Taipei", busEtas);

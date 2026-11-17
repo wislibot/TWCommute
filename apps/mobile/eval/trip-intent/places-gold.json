@@ -1,0 +1,22 @@
+{
+  "_": "Where each place in requests-world.jsonl really is: [lat, lon, metres a search hit may be off]. From Wikidata (P625) and OSM, not from our search.",
+  "NTHU": [24.7936, 120.9928, 900],
+  "清大": [24.7936, 120.9928, 900],
+  "Hsinchu train station": [24.8016, 120.9716, 350],
+  "Hsinchu Station": [24.8016, 120.9716, 350],
+  "新竹火車站": [24.8016, 120.9716, 350],
+  "Big City": [24.8094, 120.9755, 350],
+  "巨城": [24.8094, 120.9755, 350],
+  "Zhubei": [24.8383, 121.0078, 3000],
+  "Science Park": [24.7793, 120.996, 2500],
+  "高鐵新竹站": [24.8081, 121.0404, 400],
+  "City God Temple": [24.804, 120.9659, 300],
+  "城隍廟": [24.804, 120.9659, 300],
+  "Neiwan": [24.7042, 121.181, 1500],
+  "Hsinchu Zoo": [24.8003, 120.98, 400],
+  "Nanliao Fishing Port": [24.8495, 120.929, 700],
+  "Costco": [24.7927, 121.0136, 400],
+  "Glass Museum": [24.8014, 120.9783, 300],
+  "NYCU": [24.7867, 120.9981, 900],
+  "Hsinchu City Hall": [24.8065, 120.9693, 300]
+}

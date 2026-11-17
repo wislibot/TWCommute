@@ -64,7 +64,7 @@ function cursorVariables(cursor: string): Record<string, string> {
   return { after: cursor };
 }
 
-function otpLocale(locale: PlanRequest["locale"]): string {
+export function otpLocale(locale: PlanRequest["locale"]): string {
   return locale === "zh-TW" ? "zh_TW" : locale;
 }
 

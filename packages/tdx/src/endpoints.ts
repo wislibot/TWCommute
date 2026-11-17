@@ -3,8 +3,10 @@ import type {
   TdxBikeAvailability,
   TdxBikeStation,
   TdxBusEta,
+  TdxBusPosition,
   TdxBusRoute,
   TdxBusStop,
+  TdxTraLiveBoard,
   TdxTraLiveTrainDelay,
   TdxTraStation,
 } from "./types";
@@ -69,6 +71,7 @@ const BUS_ETA_FIELDS = [
   "IsLastBus",
   "NextBusTime",
   "PlateNumb",
+  "DataTime",
   "SrcUpdateTime",
   "UpdateTime",
 ].join(",");
@@ -121,6 +124,30 @@ export function getTraStations(client: TdxClient): Promise<TdxTraStation[]> {
 
 export function getTraLiveTrainDelay(client: TdxClient): Promise<TdxTraLiveTrainDelay[]> {
   return client.getJson("/v2/Rail/TRA/LiveTrainDelay");
+}
+
+const BUS_POSITION_FIELDS = [
+  "PlateNumb",
+  "RouteUID",
+  "SubRouteUID",
+  "Direction",
+  "BusPosition",
+  "Speed",
+  "Azimuth",
+  "DutyStatus",
+  "BusStatus",
+  "GPSTime",
+].join(",");
+
+/** Every bus of a city with a recent GPS fix (A1 data). */
+export function getBusPositions(client: TdxClient, city: BusCity): Promise<TdxBusPosition[]> {
+  return client.getJson(`/v2/Bus/RealTimeByFrequency/City/${city}`, { $select: BUS_POSITION_FIELDS });
+}
+
+/** Where every running TRA train is, nationally, in one call. */
+export async function getTraLiveBoard(client: TdxClient): Promise<TdxTraLiveBoard[]> {
+  const body = await client.getJson<{ TrainLiveBoards?: TdxTraLiveBoard[] }>("/v3/Rail/TRA/TrainLiveBoard");
+  return body.TrainLiveBoards ?? [];
 }
 
 /** National GTFS static bundle (Beta; free while in Beta). */

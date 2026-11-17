@@ -28,6 +28,21 @@ export interface EtaResult {
   asOf: string;
 }
 
+/**
+ * One bus's predicted arrivals, from the ETA rows that name it (PlateNumb): enough to place it on
+ * its route without its GPS. A row names only the bus due next at its stop, so a bus right behind
+ * another has no rows until that one passes.
+ */
+export interface BusTimes {
+  plate: string;
+  subRouteUid: string;
+  direction: number;
+  /** When the poll that returned these rows was made (epoch ms). */
+  polledAt: number;
+  /** Epoch ms it is due at each stop. */
+  stops: Array<{ stopUid: string; at: number }>;
+}
+
 /** Sub-routes of each TDX route per direction, from TDX's static route list. */
 export class SubRouteIndex {
   private byRouteDir = new Map<string, Set<string>>();
@@ -108,6 +123,10 @@ export class BusEtaStore {
   private liveByFeed = new Map<string, number>();
   /** Sub-route lists per feed, replaced on each refresh. */
   private routesByFeed = new Map<string, SubRouteIndex>();
+  /** Each feed's buses by their predicted arrivals, replaced with its ETAs. */
+  private timesByFeed = new Map<string, BusTimes[]>();
+
+  constructor(private readonly now: () => number = Date.now) {}
 
   /**
    * Remember each route's sub-routes. Taipei and New Taipei ETA rows carry only RouteUID, while
@@ -136,10 +155,30 @@ export class BusEtaStore {
 
   replace(feed: string, rows: TdxBusEta[]): number {
     const byStop = new Map<string, EtaResult[]>();
+    const times = new Map<string, BusTimes>();
+    const polledAt = this.now();
     let live = 0;
     for (const r of rows) {
       if (!r.StopUID || !r.RouteUID) continue;
-      if (typeof r.EstimateTime === "number") live++;
+      // EstimateTime counts from DataTime; UpdateTime is often a minute or more later (median 50 s
+      // in Hsinchu, 2026-11-15), which would put every arrival that much late.
+      const asOf = r.DataTime ?? r.SrcUpdateTime ?? r.UpdateTime ?? new Date(polledAt).toISOString();
+      if (typeof r.EstimateTime === "number") {
+        live++;
+        const base = Date.parse(asOf);
+        if (r.PlateNumb && r.PlateNumb !== "-1" && r.SubRouteUID && Number.isFinite(base)) {
+          const key = `${r.PlateNumb}|${r.SubRouteUID}|${r.Direction}`;
+          const bus = times.get(key) ?? {
+            plate: r.PlateNumb,
+            subRouteUid: r.SubRouteUID,
+            direction: r.Direction,
+            polledAt,
+            stops: [],
+          };
+          bus.stops.push({ stopUid: r.StopUID, at: base + r.EstimateTime * 1000 });
+          times.set(key, bus);
+        }
+      }
       const entry: EtaResult = {
         stopUid: r.StopUID,
         routeUid: r.RouteUID,
@@ -149,7 +188,7 @@ export class BusEtaStore {
         stopStatus: r.StopStatus ?? 0,
         isLastBus: r.IsLastBus ?? false,
         nextBusTime: r.NextBusTime,
-        asOf: r.SrcUpdateTime ?? r.UpdateTime ?? new Date().toISOString(),
+        asOf,
       };
       const list = byStop.get(r.StopUID);
       if (list) list.push(entry);
@@ -157,6 +196,7 @@ export class BusEtaStore {
     }
     this.byFeed.set(feed, byStop);
     this.liveByFeed.set(feed, live);
+    this.timesByFeed.set(feed, [...times.values()]);
     return byStop.size;
   }
 
@@ -164,6 +204,17 @@ export class BusEtaStore {
   drop(feed: string): void {
     this.byFeed.delete(feed);
     this.liveByFeed.delete(feed);
+    this.timesByFeed.delete(feed);
+  }
+
+  /** Has this feed been polled since it was last dropped? */
+  has(feed: string): boolean {
+    return this.byFeed.has(feed);
+  }
+
+  /** The buses of these feeds, by their predicted arrivals. */
+  busTimes(feeds: readonly string[]): BusTimes[] {
+    return feeds.flatMap((f) => this.timesByFeed.get(f) ?? []);
   }
 
   /** Share of rows whose stop is in the GTFS; null before the GTFS index is loaded. */

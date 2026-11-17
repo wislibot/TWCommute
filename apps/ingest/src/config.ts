@@ -83,6 +83,23 @@ const EnvSchema = z.object({
   BIKE_STATIONS_INTERVAL_S: seconds(6 * 3600),
   BUS_ETA_INTERVAL_S: seconds(60),
   TRA_DELAY_INTERVAL_S: seconds(120),
+  /**
+   * Cities whose buses' GPS positions are polled for the live map ("" none). Polled only while
+   * someone has the map open over the city (VEHICLE_IDLE_MINUTES), one TDX call per city per poll.
+   */
+  VEHICLE_CITIES: cityList<BusCity>(BUS_CITIES, ""),
+  /**
+   * Cities whose buses are put on the map from their bus times instead of GPS: each ETA row names
+   * the bus due (PlateNumb), so this needs no TDX calls beyond the city's ETA poll (BUS_CITIES).
+   * About 150 m less exact for a moving bus than GPS every minute (Hsinchu, 2026-11-15). A city in
+   * VEHICLE_CITIES too uses its GPS.
+   */
+  VEHICLE_ETA_CITIES: cityList<BusCity>(BUS_CITIES, ""),
+  VEHICLE_INTERVAL_S: seconds(30),
+  /** Where TRA trains are (one national call), polled while someone has the map open. */
+  TRA_BOARD_INTERVAL_S: seconds(120),
+  /** Stop polling vehicles this long after the last map request. */
+  VEHICLE_IDLE_MINUTES: z.coerce.number().positive().default(3),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
@@ -111,6 +128,9 @@ export function estimatedCallsPerMinute(c: Config): number {
       tdxBikes / c.BIKE_AVAILABILITY_INTERVAL_S +
       tdxBikes / c.BIKE_STATIONS_INTERVAL_S +
       busFeeds / (12 * 3600) +
-      1 / c.TRA_DELAY_INTERVAL_S)
+      1 / c.TRA_DELAY_INTERVAL_S +
+      // While the live map is open; nothing otherwise.
+      c.VEHICLE_CITIES.length / c.VEHICLE_INTERVAL_S +
+      1 / c.TRA_BOARD_INTERVAL_S)
   );
 }

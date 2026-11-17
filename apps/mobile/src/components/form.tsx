@@ -150,12 +150,18 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => 
 }
 
 /** A round back button: on a page it sits on a card, over a map it floats. */
+/** Back, or home when the screen was opened straight from a link and has nothing to go back to. */
+export function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/");
+}
+
 export function BackButton() {
   const { t } = useTranslation();
   const theme = useTheme();
   return (
     <Pressable
-      onPress={() => router.back()}
+      onPress={goBack}
       accessibilityRole="button"
       accessibilityLabel={t("common.back")}
       hitSlop={4}

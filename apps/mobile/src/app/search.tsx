@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { FlatList, Linking, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PrimaryButton } from "@/components/form";
+import { goBack, PrimaryButton } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -12,11 +12,16 @@ import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { errorText } from "@/lib/api";
+import { formatDistance } from "@/lib/format";
+import { distanceMeters } from "@/lib/geo";
 import { useLocale, useSearch } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
-import { type PlaceTarget, useDraft } from "@/lib/store";
+import { type PlaceTarget, setTarget, useDraft, useSettings } from "@/lib/store";
 
-/** Place search: the field, shortcuts (current location, the map), then matching stops and stations. */
+/**
+ * Place search: the field, shortcuts (current location, the map), then matching stations, stops and
+ * places (OpenStreetMap shops, schools, streets...), places with how far they are.
+ */
 export default function SearchScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -27,10 +32,39 @@ export default function SearchScreen() {
   const setPlace = useDraft((s) => s.setPlace);
   const [q, setQ] = useState("");
   const [focused, setFocused] = useState(true);
-  const results = useSearch(q, locale);
+  // Where the home screen last saw the rider (rounded to ~100 m): enough to rank and measure places.
+  const here = useSettings((s) => s.lastPosition);
+  const results = useSearch(q, locale, here);
   const items = results.data?.results ?? [];
   const searched = q.trim().length >= 2 && results.isSuccess && !results.isPlaceholderData;
   const openMap = () => router.push({ pathname: "/pick", params: { target } });
+  // Places that aren't stops: search them in Google Maps (no key, no cost), and the rider shares the
+  // one they pick back to us, which makes it the destination. Only for the destination, as a share
+  // always is.
+  const google =
+    searched && target === "to" ? (
+      <View style={styles.google}>
+        <Group>
+          <Row
+            first
+            icon="search"
+            title={
+              <ThemedText type="headline" lang="zh" style={styles.semibold} numberOfLines={1}>
+                {q.trim()}
+              </ThemedText>
+            }
+            subtitle={t("search.inGoogleMaps")}
+            chevron
+            onPress={() =>
+              Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q.trim())}`)
+            }
+          />
+        </Group>
+        <ThemedText type="footnote" themeColor="textSecondary" style={styles.hint}>
+          {t("search.shareBack")}
+        </ThemedText>
+      </View>
+    ) : null;
 
   return (
     <ThemedView style={styles.flex}>
@@ -63,7 +97,7 @@ export default function SearchScreen() {
             </Pressable>
           )}
         </View>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" hitSlop={8} style={styles.cancel}>
+        <Pressable onPress={() => goBack()} accessibilityRole="button" hitSlop={8} style={styles.cancel}>
           <ThemedText type="smallBold" style={{ color: theme.tint }}>
             {t("common.cancel")}
           </ThemedText>
@@ -89,7 +123,7 @@ export default function SearchScreen() {
                   title={<ThemedText type="smallBold">{t("common.currentLocation")}</ThemedText>}
                   onPress={() => {
                     setPlace("from", null);
-                    router.back();
+                    goBack();
                   }}
                 />
               )}
@@ -114,22 +148,26 @@ export default function SearchScreen() {
               {t(errorText(results.error))}
             </ThemedText>
           ) : searched ? (
-            <View style={styles.empty}>
-              <View style={[styles.emptyTile, { backgroundColor: theme.brandTint }]}>
-                <Icon name="search" size={30} color={theme.tint} />
-              </View>
-              <ThemedText type="title3" style={styles.center}>
-                {t("search.noMatch", { q: q.trim() })}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-                {t("search.tryOther")}
-              </ThemedText>
-              <View style={styles.stretch}>
-                <PrimaryButton kind="tint" icon="map" title={t("common.chooseOnMap")} onPress={openMap} />
+            <View>
+              {google}
+              <View style={styles.empty}>
+                <View style={[styles.emptyTile, { backgroundColor: theme.brandTint }]}>
+                  <Icon name="search" size={30} color={theme.tint} />
+                </View>
+                <ThemedText type="title3" style={styles.center}>
+                  {t("search.noMatch", { q: q.trim() })}
+                </ThemedText>
+                <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+                  {t("search.tryOther")}
+                </ThemedText>
+                <View style={styles.stretch}>
+                  <PrimaryButton kind="tint" icon="map" title={t("common.chooseOnMap")} onPress={openMap} />
+                </View>
               </View>
             </View>
           ) : null
         }
+        ListFooterComponent={items.length > 0 ? google : null}
         renderItem={({ item, index }) => {
           const mode = item.modes[0];
           return (
@@ -156,15 +194,16 @@ export default function SearchScreen() {
                   </ThemedText>
                 }
                 trailing={
-                  mode ? (
+                  mode || here ? (
                     <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
-                      {t(`leg.${mode}`)}
+                      {mode ? t(`leg.${mode}`) : formatDistance(distanceMeters(here ?? item, item))}
                     </ThemedText>
                   ) : undefined
                 }
                 onPress={() => {
-                  setPlace(target, { lat: item.lat, lon: item.lon, label: item.name, stopId: item.id });
-                  router.back();
+                  const stop = item.kind === "place" ? {} : { stopId: item.id };
+                  setTarget(target, { lat: item.lat, lon: item.lon, label: item.name, ...stop });
+                  goBack();
                 }}
               />
             </View>
@@ -198,6 +237,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: 16 },
   top: { gap: 14, paddingTop: 4, paddingBottom: 8 },
   hint: { paddingLeft: 4 },
+  google: { gap: 8, paddingTop: 16 },
   section: { paddingLeft: 4, paddingTop: 6 },
   result: { paddingHorizontal: 16, overflow: "hidden" },
   resultFirst: { borderTopLeftRadius: Radii.card, borderTopRightRadius: Radii.card },

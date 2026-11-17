@@ -7,6 +7,7 @@ import { loadConfig } from "./config";
 import type { BusStopRoutes } from "./gtfs/indexes";
 import { emptyTraIndex } from "./gtfs/tra-index";
 import { buildJobs, resolveIntercityRoutes, type State } from "./jobs";
+import { VehicleStore } from "./vehicles/store";
 
 const creds = { TDX_CLIENT_ID: "id", TDX_CLIENT_SECRET: "secret" };
 const logger = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
@@ -54,6 +55,9 @@ describe("buildJobs", () => {
       busDemand: new BusDemand(0),
       traIndex: emptyTraIndex(),
       traTripUpdates: null,
+      vehicles: new VehicleStore(),
+      vehicleDemand: new BusDemand(0),
+      headways: new Map(),
     };
     const config = loadConfig({ ...creds, BUS_CITIES: "Hsinchu", BIKE_CITIES: "", BUS_INTERCITY: "true" });
     const jobs = buildJobs(config, tdx, state, logger(), ["THB5608", "THB9003"]).map((j) => j.job);
@@ -63,6 +67,7 @@ describe("buildJobs", () => {
       "bus-routes:InterCity",
       "bus-eta:InterCity",
       "tra-delay",
+      "tra-board",
     ]);
     for (const job of jobs.filter((j) => j.name.startsWith("bus-"))) await job.run();
     const filters = Object.fromEntries(
@@ -90,11 +95,37 @@ describe("buildJobs", () => {
       busDemand: demand,
       traIndex: emptyTraIndex(),
       traTripUpdates: null,
+      vehicles: new VehicleStore(),
+      vehicleDemand: new BusDemand(0),
+      headways: new Map(),
     };
     const jobs = buildJobs(loadConfig({ ...creds, ...env }), tdx, state, logger());
     const tdxPaths = () => urls.filter((u) => u !== TDX_AUTH_URL).map((u) => new URL(u).pathname);
     return { jobs: jobs.map((j) => j.job), state, tdxPaths };
   }
+
+  it("polls the live map's buses and trains only while someone has it open", async () => {
+    let now = 0;
+    const demand = new BusDemand(60_000, () => now);
+    const { jobs, state, tdxPaths } = setup({ BUS_CITIES: "", BIKE_CITIES: "", VEHICLE_CITIES: "Hsinchu" });
+    state.vehicleDemand = demand;
+    const run = (name: string) => jobs.find((j) => j.name === name)?.run();
+    await run("bus-vehicles:Hsinchu");
+    await run("tra-board");
+    expect(tdxPaths()).toEqual([]);
+    demand.touchFeed("Hsinchu");
+    demand.touchFeed("TRA");
+    await run("bus-vehicles:Hsinchu");
+    await run("tra-board");
+    expect(tdxPaths()).toEqual([
+      "/api/basic/v2/Bus/RealTimeByFrequency/City/Hsinchu",
+      "/api/basic/v3/Rail/TRA/TrainLiveBoard",
+    ]);
+    now = 61_000;
+    await run("bus-vehicles:Hsinchu");
+    expect(tdxPaths()).toHaveLength(2);
+    expect(state.vehicles.hasBuses("Hsinchu")).toBe(false);
+  });
 
   it("polls a TDX bus feed only while riders use it", async () => {
     let now = 0;
@@ -113,7 +144,7 @@ describe("buildJobs", () => {
 
   it("uses a city's free YouBike feed, and TDX when it fails", async () => {
     const { jobs, state, tdxPaths } = setup({ BUS_CITIES: "", BIKE_CITIES: "Taipei" });
-    expect(jobs.map((j) => j.name)).toEqual(["bike-availability:Taipei", "tra-delay"]);
+    expect(jobs.map((j) => j.name)).toEqual(["bike-availability:Taipei", "tra-delay", "tra-board"]);
     const bike = jobs[0];
     vi.stubGlobal("fetch", async () =>
       Response.json([

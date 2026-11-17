@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeServerUrl, subnetServerUrls } from "./config";
+import { normalizeServerUrl, parseCenter, subnetServerUrls } from "./config";
 
 describe("subnetServerUrls", () => {
   it("lists the other addresses of a home network", () => {
@@ -38,5 +38,14 @@ describe("normalizeServerUrl", () => {
     expect(normalizeServerUrl("http://")).toBeUndefined();
     expect(normalizeServerUrl("192.168.1.20 3000")).toBeUndefined();
     expect(normalizeServerUrl("http://pc:port")).toBeUndefined();
+  });
+});
+
+describe("parseCenter", () => {
+  it("reads lon,lat inside Taiwan and rejects anything else", () => {
+    expect(parseCenter("120.9718,24.8016")).toEqual([120.9718, 24.8016]);
+    expect(parseCenter("24.8016,120.9718")).toBeNull();
+    expect(parseCenter("")).toBeNull();
+    expect(parseCenter(undefined)).toBeNull();
   });
 });

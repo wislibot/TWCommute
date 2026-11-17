@@ -37,7 +37,10 @@ export function firstUrl(text: string): string | null {
   return /(https?:\/\/[^\s<>"]+|geo:[^\s]+)/i.exec(text)?.[1] ?? null;
 }
 
-/** Coordinates in a map link, or null when it carries none (e.g. a Google `ftid=` link). */
+/**
+ * Coordinates in a map link: written out, or else read from a Google place's feature id. Null when
+ * it has neither.
+ */
 export function coordsFromUrl(url: string): { lat: number; lon: number } | null {
   let text = url;
   try {
@@ -50,10 +53,64 @@ export function coordsFromUrl(url: string): { lat: number; lon: number } | null 
     const lon = Number(m[2]);
     if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat !== 0 || lon !== 0)) return { lat, lon };
   }
-  return null;
+  return coordsFromFeatureId(text);
 }
 
-/** A place name in the link itself: Google `/maps/place/<name>/`, or a text `q=` / `name=`. */
+/** S2 Hilbert-curve tables (s2geometry.io): child (i, j) bits by orientation and position, and the turn each position makes. */
+const POS_TO_IJ = [
+  [0, 1, 3, 2],
+  [0, 2, 3, 1],
+  [3, 2, 0, 1],
+  [3, 1, 0, 2],
+];
+const POS_TO_ORIENTATION = [1, 0, 0, 3];
+
+/**
+ * Where a Google place is from its feature id (`!1s0x<cell>:0x<id>` or `ftid=`): the first half is
+ * the S2 cell of its pin. Google Maps on Android shares place links with nothing else (2026-11), so
+ * this is the only location they carry. Checked on five Hsinchu places against OpenStreetMap: the
+ * City God Temple within 41 m, the others inside their grounds. Null outside Taiwan, which also
+ * catches ids that are not cells.
+ */
+export function coordsFromFeatureId(url: string): { lat: number; lon: number } | null {
+  const hex = /(?:!1s|ftid=)0x([0-9a-f]{1,16}):0x[0-9a-f]+/i.exec(url)?.[1];
+  if (!hex) return null;
+  const bits = [...hex.padStart(16, "0")].map((h) => parseInt(h, 16).toString(2).padStart(4, "0")).join("");
+  const face = parseInt(bits.slice(0, 3), 2);
+  let i = 0;
+  let j = 0;
+  let orientation = face & 1;
+  for (let k = 0; k < 30; k++) {
+    const pos = parseInt(bits.slice(3 + 2 * k, 5 + 2 * k), 2);
+    const ij = POS_TO_IJ[orientation]?.[pos] ?? 0;
+    i = i * 2 + (ij >> 1);
+    j = j * 2 + (ij & 1);
+    orientation ^= POS_TO_ORIENTATION[pos] ?? 0;
+  }
+  // Cell center in face coordinates, through S2's quadratic projection, onto the cube face.
+  const uv = (n: number) => {
+    const s = (n + 0.5) / 2 ** 30;
+    return s >= 0.5 ? (4 * s * s - 1) / 3 : (1 - 4 * (1 - s) * (1 - s)) / 3;
+  };
+  const u = uv(i);
+  const v = uv(j);
+  const [x, y, z] = [
+    [1, u, v],
+    [-u, 1, v],
+    [-u, -v, 1],
+    [-1, -v, -u],
+    [v, -1, -u],
+    [v, u, -1],
+  ][face] ?? [0, 0, 0];
+  const lat = (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI;
+  const lon = (Math.atan2(y, x) * 180) / Math.PI;
+  return lat >= 21 && lat <= 27 && lon >= 118 && lon <= 123 ? { lat, lon } : null;
+}
+
+/**
+ * A place name in the link itself: Google `/maps/place/<name>/` (without the address Google may
+ * add after a comma), or a text `q=` / `name=`.
+ */
 export function nameFromUrl(url: string): string | null {
   const plus = (s: string) => {
     try {
@@ -63,7 +120,7 @@ export function nameFromUrl(url: string): string | null {
     }
   };
   const place = /\/maps\/place\/([^/@?]+)/.exec(url)?.[1];
-  if (place) return plus(place);
+  if (place) return plus(place).split(/[,，]/)[0]?.trim() || null;
   for (const key of ["name", "q", "query"]) {
     const v = new RegExp(`[?&]${key}=([^&#]+)`).exec(url)?.[1];
     if (v && !/^-?\d+\.\d+,/.test(plus(v))) return plus(v).split(",")[0] ?? null;

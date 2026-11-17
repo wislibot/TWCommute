@@ -132,7 +132,9 @@
     "toRent": "bikes to rent",
     "fewDocks": "Few free docks",
     "fine": "Docks fine",
-    "counts": "{{bikes}} bikes · {{ebikes}} e-bikes · {{docks}} free docks"
+    "counts": "{{bikes}} bikes · {{ebikes}} e-bikes · {{docks}} free docks",
+    "unit_one": "bike",
+    "unit_other": "bikes"
   },
   "tpass": {
     "title": "TPASS",
@@ -148,7 +150,9 @@
     "nextHour": "Next hour",
     "updated": "Updated {{time}}",
     "code": "Stop {{code}}",
-    "startHere": "Start here"
+    "startHere": "Start here",
+    "away": "{{distance}} away · about {{minutes}} min walk",
+    "walkShort": "{{minutes}} min"
   },
   "settings": {
     "title": "Settings",
@@ -171,7 +175,14 @@
     "pinyinHint": "Shows how to say each Chinese name, above every character. Turn it off if you read Chinese.",
     "preview": "Preview",
     "address": "Address",
-    "open": "Open Settings"
+    "open": "Open Settings",
+    "homeLayout": "Home",
+    "homeLayoutHint": "How Home opens.",
+    "replay": "Show the walkthrough again",
+    "places": "Your places",
+    "placesHint": "Stored only on this phone.",
+    "notSet": "Not set",
+    "remove": "Remove"
   },
   "errors": {
     "network": "Can't reach the TWCommute server. Check your connection and the server address in Settings.",
@@ -189,11 +200,37 @@
     "bikeTransit": "Bike + transit",
     "youreAt": "You're at",
     "near": "Near",
-    "stopsWithin": "{{count}} stops within {{distance}}",
+    "stopsWithin_one": "{{count}} stop within {{distance}}",
+    "stopsWithin_other": "{{count}} stops within {{distance}}",
     "map": "Map",
     "all": "All",
     "whereTo": "Where to?",
-    "planDay": "Plan a day"
+    "planDay": "Plan a day",
+    "savePlace": "Save this place",
+    "edit": "Edit",
+    "editPlaces": "Edit your places",
+    "place": {
+      "home": "Home",
+      "work": "Work",
+      "school": "School"
+    },
+    "goTo": "Go to {{place}}",
+    "setPlace": "Set {{place}}",
+    "set": "Set",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "nextTrip": "Your next trip",
+    "addPlacesTitle": "Add your places",
+    "addPlacesBody": "Save Home and Work, and this card tells you when to leave.",
+    "leaveNow": "Leave now",
+    "leaveIn_one": "Leave in {{count}} min",
+    "leaveIn_other": "Leave in {{count}} min",
+    "noTrip": "No trip right now",
+    "nextTo": "Next · to {{place}}",
+    "arriveAt": "arrive {{time}}",
+    "tpassCovered": "TPASS covered",
+    "go": "Go",
+    "nextDepartures": "Next departures"
   },
   "pick": {
     "hint": "Move the map until the pin is on the place.",
@@ -205,10 +242,12 @@
   },
   "search": {
     "hint": "Search in Chinese or English",
-    "stops": "Stops and stations",
+    "stops": "Places and stops",
     "noMatch": "Nothing matches “{{q}}”",
     "tryOther": "Try the English name, or the name on the stop sign.",
-    "clear": "Clear"
+    "clear": "Clear",
+    "inGoogleMaps": "Search in Google Maps",
+    "shareBack": "Pick the place there, then tap Share and choose TWCommute."
   },
   "line": {
     "you": "You",
@@ -220,26 +259,67 @@
   "ask": {
     "title": "Ask",
     "greeting": "Where are you going?",
-    "sub": "Ask about buses, trains and YouBike. Type, or hold the mic and talk.",
-    "placeholder": "Ask… e.g. “next train to Taipei”",
+    "sub": "Ask about buses, trains and YouBike.",
+    "placeholder": "Ask… e.g. “to Hsinchu Station”",
     "send": "Send",
     "hold": "Hold to talk",
     "listening": "Listening…",
     "thinking": "Looking it up…",
     "seeRoutes": "See routes",
-    "unavailable": "Ask isn't turned on for this server yet.",
-    "busy": "Too many questions at once. Try again in a minute.",
     "micDenied": "Allow the microphone and speech recognition in Settings to talk.",
     "voiceFailed": "Couldn't hear that. Try again, or type.",
     "tile": {
       "rides": "Rides near me",
       "day": "Plan a day",
-      "somewhere": "Get somewhere"
+      "somewhere": "Get somewhere",
+      "bikes": "Bikes near me"
     },
     "prompt": {
-      "rides": "When is the next bus or train near me?",
-      "day": "Plan my afternoon: Dihua Street for 90 minutes, then Dadaocheng Wharf.",
-      "somewhere": "How do I get to Taipei Main Station?"
+      "rides": "When is the next bus near me?",
+      "day": "Go to the City God Temple for an hour, then Hsinchu Zoo",
+      "somewhere": "How do I get to Hsinchu Station?"
+    },
+    "notTrip": "I can plan trips and find the next bus or train. Try “take me to Hsinchu Zoo” or “next bus near me”.",
+    "notFound": "Couldn't find “{{q}}”. Try another name, or pick it on the map in the planner.",
+    "departuresAt": "Next departures at {{stop}}.",
+    "noPosition": "Turn on location, or say where you're starting from.",
+    "noStopsNear": "No stops within 500 m of you.",
+    "tomorrow": "tomorrow",
+    "seeDepartures": "See departures",
+    "morning": "Good morning!",
+    "afternoon": "Good afternoon!",
+    "evening": "Good evening!",
+    "tileSub": {
+      "somewhere": "Pick a place",
+      "rides": "Buses and trains",
+      "bikes": "YouBike docks",
+      "day": "Several stops"
+    },
+    "recent": "RECENT",
+    "answer": "Answer",
+    "followUp": "Ask a follow-up…",
+    "typeOrHold": "Type, or hold the mic to talk",
+    "moreTimes": "More times",
+    "mightAsk": "You might ask",
+    "noBikes": "No YouBike stations within 600 m.",
+    "suggest": {
+      "getThere": "How do I get to {{stop}}?"
+    },
+    "day": {
+      "hint": "Tap a blue word to change it",
+      "leave": "I leave {{from}},",
+      "leaveAt": "I leave {{from}} at {{time}},",
+      "first": "go to {{place}} for {{stay}},",
+      "next": "then {{place}} for {{stay}},",
+      "end": "and then go to {{to}}.",
+      "endBy": "and get to {{to}} by {{time}}.",
+      "only": "and go to {{to}}.",
+      "onlyBy": "and get to {{to}} by {{time}}.",
+      "sayIt": "Or just say it:",
+      "languages": "Works in English, 中文, 日本語, 한국어, Indonesia, Tiếng Việt, Tagalog and ไทย",
+      "less": "15 min shorter",
+      "more": "15 min longer",
+      "leaveNow": "I leave {{from}} {{time}},"
     }
   },
   "day": {
@@ -261,5 +341,145 @@
     "tooMany_one": "This route has {{count}} stop more than the app can plan, so the last one before your destination was left out. Up to {{max}} stops fit.",
     "tooMany_other": "This route has {{count}} more stops than the app can plan, so the last ones before your destination were left out. Up to {{max}} stops fit.",
     "openDay": "Open the day"
+  },
+  "walk": {
+    "go": "Walk there",
+    "title": "Walking to {{name}}",
+    "depart": "Head off along {{street}}",
+    "departPlain": "Start walking",
+    "continue": "Continue on {{street}}",
+    "LEFT": "Turn left",
+    "RIGHT": "Turn right",
+    "SLIGHTLY_LEFT": "Keep left",
+    "SLIGHTLY_RIGHT": "Keep right",
+    "HARD_LEFT": "Turn sharp left",
+    "HARD_RIGHT": "Turn sharp right",
+    "UTURN_LEFT": "Turn back",
+    "UTURN_RIGHT": "Turn back",
+    "CIRCLE_CLOCKWISE": "Go round the roundabout",
+    "CIRCLE_COUNTERCLOCKWISE": "Go round the roundabout",
+    "ELEVATOR": "Take the elevator",
+    "ENTER_STATION": "Enter the station",
+    "EXIT_STATION": "Leave the station",
+    "FOLLOW_SIGNS": "Follow the signs",
+    "CONTINUE": "Go straight",
+    "onto": "{{turn}} onto {{street}}",
+    "then": "Then: {{instruction}}",
+    "arriveAt": "Arrive at {{name}}",
+    "arrived": "You've arrived",
+    "rerouting": "Finding a new way from here…",
+    "noRoute": "No walking route found. Head for the pin.",
+    "left": "{{minutes}} min · {{distance}}",
+    "eta": "Arrive {{time}}",
+    "end": "End",
+    "recenter": "Follow me",
+    "safety": "Directions don't know about traffic lights or roadworks. Cross only where it is safe."
+  },
+  "journey": {
+    "start": "Start",
+    "title": "Trip",
+    "walkTo": "Walk to {{place}}",
+    "bikeTo": "Ride to {{place}}",
+    "thenBoard": "Then {{line}} at {{time}}",
+    "board": "Take {{line}}",
+    "leavesIn_one": "Leaves in {{count}} min",
+    "leavesIn_other": "Leaves in {{count}} min",
+    "leavesNow": "Leaving now",
+    "from": "from {{place}}",
+    "missed": "Missed {{line}}?",
+    "missedDetail": "Plan again from where you are",
+    "getOffNext": "Get off at the next stop",
+    "getOffNow": "Get off now",
+    "stopsLeft_one": "{{count}} stop",
+    "stopsLeft_other": "{{count}} stops",
+    "nextStop": "Next: {{place}}",
+    "alertSoon": "Next stop: {{place}}",
+    "alertSoonText": "Get ready to get off",
+    "end": "End",
+    "endConfirm": "End this trip?",
+    "keepGoing": "Keep going",
+    "onBoard": "I'm on board",
+    "gotOff": "I got off",
+    "skip": "Next step",
+    "replan": "Plan again",
+    "left_one": "{{count}} min to go",
+    "left_other": "{{count}} min to go",
+    "inProgress": "Trip in progress"
+  },
+  "vehicle": {
+    "show": "Live vehicles",
+    "liveSeen": "Live · {{seconds}} s ago",
+    "scheduled": "From the timetable (no live data)",
+    "fromTimes": "From arrival times, about where it is",
+    "waiting": "Waiting to leave its first stop",
+    "late": "{{minutes}} min late",
+    "onTime": "On time",
+    "next": "Next stop: {{name}}",
+    "nextAt": "Next: {{name}} at {{time}}",
+    "towards": "To {{place}}",
+    "plate": "Bus {{plate}}",
+    "close": "Close"
+  },
+  "route": {
+    "stops": "Stops",
+    "timetable": "Timetable",
+    "reverse": "Other way",
+    "yourStop": "Your stop",
+    "noService": "No more today",
+    "notYet": "No bus yet",
+    "first": "First {{time}}",
+    "last": "Last {{time}}",
+    "every": "{{from}}–{{to}}: every {{minutes}} min",
+    "headwayNote": "Runs every few minutes rather than to fixed times.",
+    "noTimes": "No timetable at this stop today.",
+    "timesAt": "Times at {{stop}}",
+    "open": "See the route",
+    "notFound": "This route isn't in the timetable.",
+    "passed": "Passed"
+  },
+  "map": {
+    "transit": "Transit",
+    "allDepartures": "All departures"
+  },
+  "welcome": {
+    "title": "Which is more you?",
+    "subtitle": "This sets how Home opens. You can switch any time in Settings.",
+    "showMe": "Show me how it works",
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Start",
+    "stepOf": "Step {{step}} of {{total}}",
+    "map": {
+      "title": "Map first",
+      "body": "I explore, and catch whatever's coming",
+      "s1": {
+        "title": "Live, right on the map",
+        "body": "Buses and trains move as they really do. Yellow means one is at a stop."
+      },
+      "s2": {
+        "title": "Your places, one tap",
+        "body": "Save Home, Work and School. Each shows how long the trip takes right now."
+      },
+      "s3": {
+        "title": "Swipe up for the list",
+        "body": "Pull the card up to see everything leaving near you. Tap Map to bring the map back."
+      }
+    },
+    "commute": {
+      "title": "My commute first",
+      "body": "I ride the same trips most days",
+      "s1": {
+        "title": "Your next trip comes first",
+        "body": "When to leave, which bus, and when you arrive. Tap Go to start, or swipe for your other places."
+      },
+      "s2": {
+        "title": "Search, or just say it",
+        "body": "Where to? and the mic sit at the bottom, right under your thumb."
+      },
+      "s3": {
+        "title": "The full map, one tap away",
+        "body": "Tap the small map, or pull the page down, to watch buses live."
+      }
+    }
   }
 }

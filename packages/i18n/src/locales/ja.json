@@ -132,7 +132,9 @@
     "toRent": "台貸出可",
     "fewDocks": "空きドック少",
     "fine": "ドックに空きあり",
-    "counts": "自転車 {{bikes}} 台 · 電動 {{ebikes}} 台 · 空き {{docks}}"
+    "counts": "自転車 {{bikes}} 台 · 電動 {{ebikes}} 台 · 空き {{docks}}",
+    "unit_one": "台",
+    "unit_other": "台"
   },
   "tpass": {
     "title": "TPASS",
@@ -148,7 +150,9 @@
     "nextHour": "今後1時間",
     "updated": "{{time}} 更新",
     "code": "停留所番号 {{code}}",
-    "startHere": "ここから出発"
+    "startHere": "ここから出発",
+    "away": "ここから {{distance}}・徒歩約 {{minutes}} 分",
+    "walkShort": "{{minutes}}分"
   },
   "settings": {
     "title": "設定",
@@ -171,7 +175,14 @@
     "pinyinHint": "中国語の各文字の上に読み方（ピンイン）を表示します。中国語が読める場合はオフにできます。",
     "preview": "プレビュー",
     "address": "アドレス",
-    "open": "設定を開く"
+    "open": "設定を開く",
+    "homeLayout": "ホーム",
+    "homeLayoutHint": "ホームの表示方法。",
+    "replay": "使い方をもう一度見る",
+    "places": "よく行く場所",
+    "placesHint": "この端末にだけ保存されます。",
+    "notSet": "未設定",
+    "remove": "削除"
   },
   "errors": {
     "network": "TWCommuteのサーバーに接続できません。通信環境と、設定のサーバーアドレスをご確認ください。",
@@ -189,11 +200,37 @@
     "bikeTransit": "YouBike も使う",
     "youreAt": "現在地",
     "near": "付近",
-    "stopsWithin": "{{distance}}以内に{{count}}か所",
+    "stopsWithin_one": "{{distance}}以内に{{count}}か所",
+    "stopsWithin_other": "{{distance}}以内に{{count}}か所",
     "map": "地図",
     "all": "すべて",
     "whereTo": "どこへ行く？",
-    "planDay": "1日を計画"
+    "planDay": "1日を計画",
+    "savePlace": "この場所を保存",
+    "edit": "編集",
+    "editPlaces": "よく行く場所を編集",
+    "place": {
+      "home": "自宅",
+      "work": "職場",
+      "school": "学校"
+    },
+    "goTo": "{{place}}へ",
+    "setPlace": "{{place}}を設定",
+    "set": "設定",
+    "minutes_one": "{{count}}分",
+    "minutes_other": "{{count}}分",
+    "nextTrip": "次の移動",
+    "addPlacesTitle": "よく行く場所を追加",
+    "addPlacesBody": "自宅と職場を保存すると、出発時刻をこのカードでお知らせします。",
+    "leaveNow": "今すぐ出発",
+    "leaveIn_one": "{{count}}分後に出発",
+    "leaveIn_other": "{{count}}分後に出発",
+    "noTrip": "今は便がありません",
+    "nextTo": "次 · {{place}}へ",
+    "arriveAt": "{{time}}着",
+    "tpassCovered": "TPASS対象",
+    "go": "出発",
+    "nextDepartures": "まもなく発車"
   },
   "pick": {
     "hint": "ピンが場所に重なるように地図を動かしてください。",
@@ -205,10 +242,12 @@
   },
   "search": {
     "hint": "中国語または英語で検索",
-    "stops": "停留所・駅",
+    "stops": "場所・停留所・駅",
     "noMatch": "「{{q}}」は見つかりません",
     "tryOther": "英語名か、停留所の看板にある名前で試してください。",
-    "clear": "クリア"
+    "clear": "クリア",
+    "inGoogleMaps": "Google マップで検索",
+    "shareBack": "そこで場所を選んだら、「共有」から TWCommute を選んでください。"
   },
   "line": {
     "you": "現在地",
@@ -220,26 +259,67 @@
   "ask": {
     "title": "質問",
     "greeting": "どこへ行きますか？",
-    "sub": "バス・電車・YouBikeについて質問できます。入力するか、マイクを長押しして話してください。",
-    "placeholder": "例：「台北行きの次の電車」",
+    "sub": "バス・電車・YouBike について聞けます。",
+    "placeholder": "質問… 例：「新竹駅へ」",
     "send": "送信",
     "hold": "長押しで話す",
     "listening": "聞いています…",
     "thinking": "調べています…",
     "seeRoutes": "ルートを見る",
-    "unavailable": "このサーバーでは「質問」がまだ使えません。",
-    "busy": "質問が多すぎます。1分後にもう一度お試しください。",
     "micDenied": "設定でマイクと音声認識を許可してください。",
     "voiceFailed": "聞き取れませんでした。もう一度話すか、入力してください。",
     "tile": {
-      "rides": "近くの乗り物",
-      "day": "1日を計画",
-      "somewhere": "目的地へ"
+      "rides": "近くの便",
+      "day": "1日の予定",
+      "somewhere": "行き先を探す",
+      "bikes": "近くの YouBike"
     },
     "prompt": {
-      "rides": "近くの次のバスか電車はいつ？",
-      "day": "午後の予定：迪化街で90分、そのあと大稻埕埠頭へ。",
-      "somewhere": "台北駅への行き方は？"
+      "rides": "次のバスはいつ？",
+      "day": "城隍廟で1時間過ごしてから動物園へ",
+      "somewhere": "新竹駅への行き方を教えて"
+    },
+    "notTrip": "ルートの検索と、次のバス・電車の時刻を調べられます。「新竹動物園に行きたい」や「次のバスはいつ」と話してみてください。",
+    "notFound": "「{{q}}」が見つかりませんでした。別の名前で試すか、プランの地図で選んでください。",
+    "departuresAt": "{{stop}}の次の発車です。",
+    "noPosition": "位置情報をオンにするか、出発地を言ってください。",
+    "noStopsNear": "500 m 以内に停留所がありません。",
+    "tomorrow": "明日",
+    "seeDepartures": "発車時刻を見る",
+    "morning": "おはようございます！",
+    "afternoon": "こんにちは！",
+    "evening": "こんばんは！",
+    "tileSub": {
+      "somewhere": "場所を選ぶ",
+      "rides": "バスと電車",
+      "bikes": "YouBike ステーション",
+      "day": "いくつも回る"
+    },
+    "recent": "最近の質問",
+    "answer": "答え",
+    "followUp": "続けて聞く…",
+    "typeOrHold": "入力するか、マイクを長押しして話す",
+    "moreTimes": "ほかの便",
+    "mightAsk": "こんな質問も",
+    "noBikes": "600 m 以内に YouBike ステーションがありません。",
+    "suggest": {
+      "getThere": "{{stop}}への行き方は？"
+    },
+    "day": {
+      "hint": "青い言葉をタップして変更",
+      "leave": "{{from}}を出て、",
+      "leaveAt": "{{time}}に{{from}}を出て、",
+      "first": "{{place}}で{{stay}}過ごし、",
+      "next": "次に{{place}}で{{stay}}過ごし、",
+      "end": "最後に{{to}}へ。",
+      "endBy": "{{time}}までに{{to}}へ。",
+      "only": "{{to}}へ。",
+      "onlyBy": "{{time}}までに{{to}}へ。",
+      "sayIt": "話しかけるだけでも：",
+      "languages": "日本語・中文・English・한국어・Indonesia・Tiếng Việt・Tagalog・ไทย に対応",
+      "less": "15分短く",
+      "more": "15分長く",
+      "leaveNow": "{{time}}{{from}}を出て、"
     }
   },
   "day": {
@@ -261,5 +341,145 @@
     "openDay": "1日を開く",
     "tooMany_one": "このルートは計画できる数より立ち寄り先が {{count}} か所多いため、目的地直前の分を省きました。立ち寄り先は最大 {{max}} か所です。",
     "tooMany_other": "このルートは計画できる数より立ち寄り先が {{count}} か所多いため、目的地直前の分を省きました。立ち寄り先は最大 {{max}} か所です。"
+  },
+  "walk": {
+    "go": "歩いて行く",
+    "title": "{{name}}まで徒歩",
+    "depart": "{{street}}を進む",
+    "departPlain": "歩き始める",
+    "continue": "{{street}}をそのまま進む",
+    "LEFT": "左折",
+    "RIGHT": "右折",
+    "SLIGHTLY_LEFT": "左寄りに進む",
+    "SLIGHTLY_RIGHT": "右寄りに進む",
+    "HARD_LEFT": "大きく左折",
+    "HARD_RIGHT": "大きく右折",
+    "UTURN_LEFT": "引き返す",
+    "UTURN_RIGHT": "引き返す",
+    "CIRCLE_CLOCKWISE": "ロータリーを回る",
+    "CIRCLE_COUNTERCLOCKWISE": "ロータリーを回る",
+    "ELEVATOR": "エレベーターに乗る",
+    "ENTER_STATION": "駅に入る",
+    "EXIT_STATION": "駅を出る",
+    "FOLLOW_SIGNS": "案内表示に従う",
+    "CONTINUE": "直進",
+    "onto": "{{turn}}して{{street}}へ",
+    "then": "次：{{instruction}}",
+    "arriveAt": "{{name}}に到着",
+    "arrived": "到着しました",
+    "rerouting": "ここから道を探し直しています…",
+    "noRoute": "徒歩ルートが見つかりません。ピンの方向へ進んでください。",
+    "left": "{{minutes}}分・{{distance}}",
+    "eta": "{{time}} 到着",
+    "end": "終了",
+    "recenter": "現在地に戻る",
+    "safety": "案内は信号や工事を考慮していません。安全な場所で道路を渡ってください。"
+  },
+  "journey": {
+    "start": "開始",
+    "title": "ルート案内",
+    "walkTo": "{{place}}まで歩く",
+    "bikeTo": "{{place}}まで自転車",
+    "thenBoard": "次に {{time}} の{{line}}",
+    "board": "{{line}}に乗る",
+    "leavesIn_one": "{{count}} 分後に発車",
+    "leavesIn_other": "{{count}} 分後に発車",
+    "leavesNow": "まもなく発車",
+    "from": "{{place}}から",
+    "missed": "{{line}}に乗り遅れましたか？",
+    "missedDetail": "現在地からルートを再検索",
+    "getOffNext": "次で降ります",
+    "getOffNow": "ここで降ります",
+    "stopsLeft_one": "あと {{count}} 駅",
+    "stopsLeft_other": "あと {{count}} 駅",
+    "nextStop": "次は {{place}}",
+    "alertSoon": "次は {{place}}",
+    "alertSoonText": "降りる準備をしてください",
+    "end": "終了",
+    "endConfirm": "案内を終了しますか？",
+    "keepGoing": "続ける",
+    "onBoard": "乗りました",
+    "gotOff": "降りました",
+    "skip": "次へ",
+    "replan": "再検索",
+    "left_one": "あと {{count}} 分",
+    "left_other": "あと {{count}} 分",
+    "inProgress": "ルート案内中"
+  },
+  "vehicle": {
+    "show": "走行中の車両",
+    "liveSeen": "リアルタイム · {{seconds}}秒前",
+    "scheduled": "時刻表から推定（リアルタイムなし）",
+    "fromTimes": "到着予測から推定（おおよその位置）",
+    "waiting": "始発停留所で発車待ち",
+    "late": "{{minutes}}分遅れ",
+    "onTime": "定刻",
+    "next": "次：{{name}}",
+    "nextAt": "次：{{name}}（{{time}}）",
+    "towards": "{{place}}行き",
+    "plate": "車両 {{plate}}",
+    "close": "閉じる"
+  },
+  "route": {
+    "stops": "停留所",
+    "timetable": "時刻表",
+    "reverse": "逆方向",
+    "yourStop": "あなたの停留所",
+    "noService": "本日の運行は終了",
+    "notYet": "未発車",
+    "first": "始発 {{time}}",
+    "last": "終発 {{time}}",
+    "every": "{{from}}–{{to}}：{{minutes}}分ごと",
+    "headwayNote": "決まった時刻ではなく数分おきに運行します。",
+    "noTimes": "本日この停留所の時刻表はありません。",
+    "timesAt": "{{stop}}の時刻",
+    "open": "路線を見る",
+    "notFound": "この路線は時刻表にありません。",
+    "passed": "通過済み"
+  },
+  "map": {
+    "transit": "公共交通",
+    "allDepartures": "すべての便"
+  },
+  "welcome": {
+    "title": "あなたはどっち？",
+    "subtitle": "ホームの表示が決まります。あとから設定でいつでも変えられます。",
+    "showMe": "使い方を見る",
+    "skip": "スキップ",
+    "next": "次へ",
+    "start": "はじめる",
+    "stepOf": "{{total}}ステップ中{{step}}",
+    "map": {
+      "title": "地図が先",
+      "body": "あちこち出かけて、来た便に乗る",
+      "s1": {
+        "title": "地図でリアルタイム",
+        "body": "バスと列車が実際の位置で動きます。黄色は停車中です。"
+      },
+      "s2": {
+        "title": "よく行く場所はワンタップ",
+        "body": "自宅・職場・学校を保存すると、今から何分かかるか表示します。"
+      },
+      "s3": {
+        "title": "上にスワイプで一覧",
+        "body": "カードを上げると近くの発車がすべて見られます。「地図」で地図に戻ります。"
+      }
+    },
+    "commute": {
+      "title": "通勤が先",
+      "body": "ほぼ毎日、同じ路線に乗る",
+      "s1": {
+        "title": "次の移動がいちばん上",
+        "body": "いつ出るか、どの便か、何時に着くか。「出発」で開始、スワイプで別の場所へ。"
+      },
+      "s2": {
+        "title": "検索も、話しかけるだけでも",
+        "body": "「どこへ行く？」とマイクは画面の下、親指のすぐ近くです。"
+      },
+      "s3": {
+        "title": "全体の地図もワンタップ",
+        "body": "小さな地図をタップするか、画面を下に引くとバスをリアルタイムで見られます。"
+      }
+    }
   }
 }

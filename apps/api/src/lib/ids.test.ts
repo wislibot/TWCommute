@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeLabel, routeNameEn, traStationEn, traTrain } from "./ids";
+import { routeLabel, routeNameEn, stationEn, traTrain } from "./ids";
 
 describe("TRA trains", () => {
   it("reads the train number and class from TDX route ids", () => {
@@ -32,11 +32,11 @@ describe("TRA trains", () => {
 
 describe("TRA station names", () => {
   it("gives the English name the GTFS lacks", () => {
-    expect(traStationEn("tw:TRA_1210")).toBe("Hsinchu");
-    expect(traStationEn("tw:TRA_0900")).toBe("Keelung");
-    expect(traStationEn("tw:TRA_9999")).toBeUndefined();
-    expect(traStationEn("tw:HSZ291311")).toBeUndefined();
-    expect(traStationEn(undefined)).toBeUndefined();
+    expect(stationEn("tw:TRA_1210")).toBe("Hsinchu");
+    expect(stationEn("tw:TRA_0900")).toBe("Keelung");
+    expect(stationEn("tw:TRA_9999")).toBeUndefined();
+    expect(stationEn("tw:HSZ291311")).toBeUndefined();
+    expect(stationEn(undefined)).toBeUndefined();
   });
 });
 

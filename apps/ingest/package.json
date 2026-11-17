@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "prepare-otp": "tsx src/gtfs/prepare-otp-cli.ts",
+    "osm-places": "tsx src/osm/places-cli.ts",
     "audit": "tsx src/audit/run-audit-cli.ts"
   },
   "dependencies": {

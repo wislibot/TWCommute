@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { Icon, type IconName } from "@/components/icon";
+import { Image, StyleSheet, Text, View } from "react-native";
+import type { IconName } from "@/components/icon";
 import { useTheme } from "@/hooks/use-theme";
 
 /** A vehicle on the strip: where (a fractional stop index) and its label, e.g. "2 min". */
@@ -16,6 +16,15 @@ export interface StripVehicle {
 const PAD = 18;
 const BUBBLE = 52;
 const LINE_Y = 40;
+/** The map's vehicle sprites (scripts/gen-vehicle-sprites.mjs), drawn here this many points square. */
+const SPRITE = 38;
+const SPRITES = {
+  bus: { body: require("../../assets/images/bus-body.png"), details: require("../../assets/images/bus-details.png") },
+  train: {
+    body: require("../../assets/images/train-body.png"),
+    details: require("../../assets/images/train-details.png"),
+  },
+};
 
 /**
  * A route as a horizontal line of stops, like the LED strip inside Taiwanese buses and trains: the
@@ -40,6 +49,7 @@ export function LineStrip({
   accessibilityLabel?: string;
 }) {
   const theme = useTheme();
+  const sprite = SPRITES[icon === "bus" || icon === "coach" ? "bus" : "train"];
   const [width, setWidth] = useState(0);
   const n = stops.length;
   const gap = n > 1 ? (width - PAD * 2) / (n - 1) : 0;
@@ -111,8 +121,11 @@ export function LineStrip({
                     {v.label}
                   </Text>
                 </View>
-                <View style={[styles.vehicle, { left: left - 12, backgroundColor: color, borderColor: theme.surface }]}>
-                  <Icon name={icon} size={11} color="#FFFFFF" />
+                {/* The map's own bus or train, seen from above, heading along the line toward you. */}
+                <View style={[styles.vehicle, { left: left - SPRITE / 2 }]}>
+                  <Image source={sprite.body} style={[styles.sprite, styles.outline, { tintColor: theme.surface }]} />
+                  <Image source={sprite.body} style={[styles.sprite, { tintColor: color }]} />
+                  <Image source={sprite.details} style={styles.sprite} />
                 </View>
               </View>
             );
@@ -153,12 +166,13 @@ const styles = StyleSheet.create({
   bubbleText: { fontSize: 11, fontWeight: 700 },
   vehicle: {
     position: "absolute",
-    top: LINE_Y - 9,
-    width: 24,
-    height: 18,
-    borderRadius: 5,
-    borderWidth: 2,
-    alignItems: "center",
-    justifyContent: "center",
+    top: LINE_Y - SPRITE / 2,
+    width: SPRITE,
+    height: SPRITE,
+    // The sprites face up; the strip runs left to right.
+    transform: [{ rotate: "90deg" }],
   },
+  sprite: { position: "absolute", width: SPRITE, height: SPRITE },
+  // The white ring the map gives its vehicles: the body a little larger, behind.
+  outline: { transform: [{ scale: 1.14 }] },
 });

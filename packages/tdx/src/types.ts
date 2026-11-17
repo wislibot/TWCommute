@@ -66,6 +66,8 @@ export interface TdxBusEta {
   StopStatus?: 0 | 1 | 2 | 3 | 4;
   IsLastBus?: boolean;
   NextBusTime?: string;
+  /** When the operator made this estimate: EstimateTime counts from here (UpdateTime is TDX's, often a minute later). */
+  DataTime?: string;
   SrcUpdateTime?: string;
   UpdateTime?: string;
 }
@@ -120,4 +122,32 @@ export interface TdxTraStation {
   StationPosition: TdxPoint;
   LocationCity?: string;
   LocationCityCode?: string;
+}
+
+/** A bus's GPS fix (A1, RealTimeByFrequency). Speed is km/h, Azimuth degrees from north. */
+export interface TdxBusPosition {
+  PlateNumb: string;
+  RouteUID?: string;
+  SubRouteUID?: string;
+  Direction?: number;
+  BusPosition?: { PositionLat: number; PositionLon: number };
+  Speed?: number;
+  Azimuth?: number;
+  /** 0 normal, 1 starting a trip, 2 ending one. */
+  DutyStatus?: number;
+  /** 0 normal; anything else is an incident or out of service. */
+  BusStatus?: number;
+  GPSTime?: string;
+}
+
+/**
+ * Where a TRA train is now: at, arriving at or just left `StationID` (TrainStationStatus 1, 0, 2),
+ * and how many minutes late.
+ */
+export interface TdxTraLiveBoard {
+  TrainNo: string;
+  StationID: string;
+  TrainStationStatus: number;
+  DelayTime: number;
+  UpdateTime?: string;
 }

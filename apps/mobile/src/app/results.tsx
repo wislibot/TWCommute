@@ -17,7 +17,7 @@ import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
 import { DayLine } from "@/components/day-line";
 import { DaySnake } from "@/components/day-snake";
-import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
+import { BackButton, ErrorState, goBack, PrimaryButton } from "@/components/form";
 import { DurationText, HeroCard, ItineraryCard } from "@/components/itinerary-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -110,7 +110,7 @@ export default function ResultsScreen() {
                 ? `${t(request.arriveBy ? "plan.arriveBy" : "plan.departAt")} ${formatTime(request.time, locale)}`
                 : t("results.leaveNow")
             }
-            onPress={() => router.back()}
+            onPress={() => goBack()}
           />
           <Chip icon="bike" label={t("home.bikeTransit")} on={bikeShare} onPress={toggleBike} />
         </ScrollView>

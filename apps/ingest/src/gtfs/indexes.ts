@@ -1,3 +1,5 @@
+import type { BBox } from "@twc/contracts";
+import { cityFromUid } from "@twc/fares";
 import { routeUidFilter } from "@twc/tdx";
 import { parseCsv } from "./csv";
 import { editRecords } from "./csv-bytes";
@@ -32,9 +34,70 @@ function addPosition(out: BusStopRoutes, stop: string, key: string, first: numbe
   }
 }
 
+/** A stretch of the day a route runs every `headwaySecs` (frequencies.txt; times are seconds after midnight). */
+export interface Headway {
+  start: number;
+  end: number;
+  headwaySecs: number;
+}
+
+/** Headways per GTFS route_id, for routes that run every few minutes rather than to a timetable. */
+export type RouteHeadways = Map<string, Headway[]>;
+
 export interface GtfsIndexes {
   tra: TraIndex;
   busStopRoutes: BusStopRoutes;
+  headways: RouteHeadways;
+  /** The area each city's bus stops cover (city from the stop id, `HSZ303809` → Hsinchu). */
+  cityExtents: Map<string, BBox>;
+}
+
+/** Grow each city's area to hold every stop of `stopsTxt` that belongs to a city. */
+export function addCityExtents(out: Map<string, BBox>, stopsTxt: string): void {
+  for (const r of parseCsv(stopsTxt)) {
+    const city = cityFromUid(r.stop_id);
+    const lat = Number(r.stop_lat);
+    const lon = Number(r.stop_lon);
+    if (!city || !(lat > 20 && lon > 115)) continue;
+    const e = out.get(city);
+    out.set(
+      city,
+      e
+        ? {
+            minLat: Math.min(e.minLat, lat),
+            minLon: Math.min(e.minLon, lon),
+            maxLat: Math.max(e.maxLat, lat),
+            maxLon: Math.max(e.maxLon, lon),
+          }
+        : { minLat: lat, minLon: lon, maxLat: lat, maxLon: lon },
+    );
+  }
+}
+
+const clock = (hms: string | undefined) => {
+  const [h, m, sec] = (hms ?? "").split(":").map(Number);
+  return (h ?? Number.NaN) * 3600 + (m ?? 0) * 60 + (sec ?? 0);
+};
+
+/**
+ * Each route's headways, merged across its trips (a route often lists the same band on every
+ * service day's trip), in time order.
+ */
+export function buildHeadways(files: { trips?: string; frequencies?: string }): RouteHeadways {
+  const out: RouteHeadways = new Map();
+  if (!files.frequencies) return out;
+  const routeOf = new Map<string, string>();
+  for (const t of parseCsv(files.trips ?? "")) if (t.trip_id && t.route_id) routeOf.set(t.trip_id, t.route_id);
+  for (const f of parseCsv(files.frequencies)) {
+    const route = routeOf.get(f.trip_id ?? "");
+    const h = { start: clock(f.start_time), end: clock(f.end_time), headwaySecs: Number(f.headway_secs) };
+    if (!route || !Number.isFinite(h.start) || !Number.isFinite(h.end) || !(h.headwaySecs > 0)) continue;
+    const list = out.get(route) ?? [];
+    if (!list.some((x) => x.start === h.start && x.end === h.end && x.headwaySecs === h.headwaySecs)) list.push(h);
+    out.set(route, list);
+  }
+  for (const list of out.values()) list.sort((a, b) => a.start - b.start);
+  return out;
 }
 
 /** GTFS route types for buses: basic 3, extended 700-799 (bus) and 200-299 (coach). */
@@ -97,7 +160,7 @@ export function intercityRouteUids(busStopRoutes: BusStopRoutes): string[] | nul
  * feed with the most TRA trains, with its stop patterns) and which bus sub-routes serve each stop.
  */
 export function loadGtfsIndexes(zip: Uint8Array): GtfsIndexes {
-  const files = readGtfsFiles(zip, ["agency.txt", "routes.txt", "trips.txt", "stops.txt"]);
+  const files = readGtfsFiles(zip, ["agency.txt", "routes.txt", "trips.txt", "stops.txt", "frequencies.txt"]);
   const feeds = new Map<string, Record<string, string>>();
   for (const [path, text] of files) {
     const dir = path.slice(0, path.length - basename(path).length);
@@ -110,7 +173,11 @@ export function loadGtfsIndexes(zip: Uint8Array): GtfsIndexes {
   let tra = emptyTraIndex();
   let traDir = "";
   const busStopRoutes: BusStopRoutes = new Map();
+  const headways: RouteHeadways = new Map();
+  const cityExtents = new Map<string, BBox>();
   for (const [dir, feed] of feeds) {
+    if (feed.stops) addCityExtents(cityExtents, feed.stops);
+    for (const [route, list] of buildHeadways(feed)) headways.set(route, list);
     const idx = buildTraIndex(feed);
     if (idx.tripIdsByTrainNo.size > tra.tripIdsByTrainNo.size) {
       tra = idx;
@@ -126,7 +193,7 @@ export function loadGtfsIndexes(zip: Uint8Array): GtfsIndexes {
   if (tra.tripIdsByTrainNo.size > 0 && traStopTimes) {
     tra.stopsByTripId = readTraStopPatterns(traStopTimes, new Set([...tra.tripIdsByTrainNo.values()].flat()));
   }
-  return { tra, busStopRoutes };
+  return { tra, busStopRoutes, headways, cityExtents };
 }
 
 /** The TRA index of a TDX GTFS zip. */

@@ -1,7 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type Locale, MAX_VIAS, type PlaceInput, type PlanRequestInput } from "@twc/contracts";
+import { type Itinerary, type Locale, MAX_VIAS, type PlaceInput, type PlanRequestInput } from "@twc/contracts";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { JourneyState } from "./journey";
+
+/** Home's two arrangements: the live map with a sheet, or the next commute first. */
+export type HomeLayout = "map" | "commute";
+export const SAVED_KINDS = ["home", "work", "school"] as const;
+export type SavedKind = (typeof SAVED_KINDS)[number];
 
 interface SettingsState {
   /** null = follow the device language. */
@@ -17,6 +23,15 @@ interface SettingsState {
   pinyin: boolean | null;
   /** How a day with stops is drawn: the metro-style snake or the vertical list; null = choose by text size. */
   dayView: "map" | "list" | null;
+  /** The last questions asked in Ask, newest first, with a one-line answer, to ask again in one tap. */
+  recentAsks: Array<{ q: string; a: string }>;
+  /** Which Home the rider chose at first launch; null until they have chosen (Home then shows the welcome). */
+  homeLayout: HomeLayout | null;
+  /** The rider's own places, kept on the phone until accounts exist. */
+  savedPlaces: Partial<Record<SavedKind, PlaceInput>>;
+  setHomeLayout: (layout: HomeLayout) => void;
+  savePlace: (kind: SavedKind, place: PlaceInput | null) => void;
+  addRecentAsk: (q: string, a: string) => void;
   setLocale: (locale: Locale | null) => void;
   setPinyin: (on: boolean) => void;
   setTpassId: (id: string | null) => void;
@@ -47,6 +62,19 @@ export const useSettings = create<SettingsState>()(
       lastPosition: null,
       pinyin: null,
       dayView: null,
+      recentAsks: [],
+      homeLayout: null,
+      savedPlaces: {},
+      setHomeLayout: (homeLayout) => set({ homeLayout }),
+      savePlace: (kind, place) =>
+        set((s) => {
+          const savedPlaces = { ...s.savedPlaces };
+          if (place) savedPlaces[kind] = place;
+          else delete savedPlaces[kind];
+          return { savedPlaces };
+        }),
+      addRecentAsk: (q, a) =>
+        set((s) => ({ recentAsks: [{ q, a }, ...s.recentAsks.filter((r) => r.q !== q)].slice(0, 3) })),
       setLocale: (locale) => set({ locale }),
       setPinyin: (pinyin) => set({ pinyin }),
       setTpassId: (tpassId) => set({ tpassId }),
@@ -65,7 +93,13 @@ export const useSettings = create<SettingsState>()(
 );
 
 /** Which field a search/pick screen should fill. */
-export type PlaceTarget = "from" | "to" | `via:${number}`;
+export type PlaceTarget = "from" | "to" | `via:${number}` | `save:${SavedKind}`;
+
+/** Fill a search or map pick's target: a field of the trip being planned, or one of the rider's places. */
+export function setTarget(target: PlaceTarget, place: PlaceInput) {
+  if (target.startsWith("save:")) useSettings.getState().savePlace(target.slice(5) as SavedKind, place);
+  else useDraft.getState().setPlace(target as Exclude<PlaceTarget, `save:${string}`>, place);
+}
 
 export interface DraftVia {
   /** Stable key for list rendering; vias are reordered/removed by index. */
@@ -86,7 +120,7 @@ interface DraftState {
   /** The request behind the results screen (kept so results/itinerary share one query). */
   submitted: PlanRequestInput | null;
   submit: (req: PlanRequestInput) => void;
-  setPlace: (target: PlaceTarget, place: PlaceInput | null) => void;
+  setPlace: (target: Exclude<PlaceTarget, `save:${string}`>, place: PlaceInput | null) => void;
   addVia: () => void;
   removeVia: (index: number) => void;
   setDwell: (index: number, minutes: number) => void;
@@ -162,3 +196,26 @@ export function draftToRequest(
     ...(extras.tpassId ? { tpassId: extras.tpassId } : {}),
   };
 }
+
+interface JourneyStore {
+  /** The trip being followed, copied when the rider pressed Start: a new plan must not change it. */
+  itinerary: Itinerary | null;
+  state: JourneyState | null;
+  start: (itinerary: Itinerary, state: JourneyState) => void;
+  setState: (state: JourneyState) => void;
+  end: () => void;
+}
+
+/** The trip in progress. Kept on the phone, so it carries on after the app is closed and opened again. */
+export const useJourney = create<JourneyStore>()(
+  persist(
+    (set) => ({
+      itinerary: null,
+      state: null,
+      start: (itinerary, state) => set({ itinerary, state }),
+      setState: (state) => set({ state }),
+      end: () => set({ itinerary: null, state: null }),
+    }),
+    { name: "twc-journey", storage: createJSONStorage(() => AsyncStorage) },
+  ),
+);

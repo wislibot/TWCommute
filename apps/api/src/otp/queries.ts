@@ -69,6 +69,11 @@ export const PLAN_QUERY = /* GraphQL */ `
             route { gtfsId shortName longName longNameEn: longName(language: "en") color textColor agency { gtfsId name } }
             trip { gtfsId directionId }
             legGeometry { points }
+            stopCalls {
+              stopLocation { ... on Stop { gtfsId name nameEn: name(language: "en") lat lon } }
+              schedule { time { ... on ArrivalDepartureTime { arrival departure } } }
+              realTime { arrival { time } }
+            }
           }
         }
       }

@@ -1,14 +1,15 @@
 import type {
-  AskRequestInput,
-  AskResponse,
   BBox,
   BikeStation,
   DepartureBoard,
   Locale,
   PlanRequestInput,
   PlanResponse,
+  RouteView,
   SearchResponse,
   StopSummary,
+  VehiclesResponse,
+  WalkRoute,
 } from "@twc/contracts";
 import { API_URL } from "./config";
 import { settingsLoaded, useSettings } from "./store";
@@ -52,11 +53,19 @@ const qs = (params: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString();
 
 export const api = {
-  ask: (req: AskRequestInput) => request<AskResponse>("/v1/ask", { method: "POST", body: JSON.stringify(req) }),
   plan: (req: PlanRequestInput) => request<PlanResponse>("/v1/plan", { method: "POST", body: JSON.stringify(req) }),
-  search: (q: string, locale: Locale) => request<SearchResponse>(`/v1/search?${qs({ q, locale })}`),
+  search: (q: string, locale: Locale, near?: { lat: number; lon: number } | null) =>
+    request<SearchResponse>(`/v1/search?${qs({ q, locale, ...(near ? { lat: near.lat, lon: near.lon } : {}) })}`),
   nearbyStops: (lat: number, lon: number, radius = 500) =>
     request<{ stops: StopSummary[] }>(`/v1/stops/nearby?${qs({ lat, lon, radius })}`),
+  walk: (from: { lat: number; lon: number }, to: { lat: number; lon: number }, locale: Locale) =>
+    request<WalkRoute>(
+      `/v1/walk?${qs({ fromLat: from.lat, fromLon: from.lon, toLat: to.lat, toLon: to.lon, locale })}`,
+    ),
   departures: (stopId: string) => request<DepartureBoard>(`/v1/stops/${encodeURIComponent(stopId)}/departures`),
   bikes: (b: BBox) => request<{ stations: BikeStation[] }>(`/v1/bikes?${qs({ ...b })}`),
+  vehicles: (b: BBox, locale: Locale) => request<VehiclesResponse>(`/v1/vehicles?${qs({ ...b, locale })}`),
+  /** `rider`: `stop` (the stop they came from) or `lat`/`lon` (where they are), or neither. */
+  route: (id: string, rider: Record<string, string | number>, locale: Locale) =>
+    request<RouteView>(`/v1/routes/${encodeURIComponent(id)}?${qs({ ...rider, locale })}`),
 };

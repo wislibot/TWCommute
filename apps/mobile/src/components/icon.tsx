@@ -1,15 +1,16 @@
 import type { LegMode } from "@twc/contracts";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
-import type { ColorValue, StyleProp, ViewStyle } from "react-native";
+import { type ColorValue, Image, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
 
 /** SF Symbols on iOS, the matching Material Symbols on Android. */
-const ICONS = {
+export const ICONS = {
   search: ["magnifyingglass", "search"],
   settings: ["gearshape.fill", "settings"],
   tune: ["slider.horizontal.3", "tune"],
   route: ["point.topleft.down.to.point.bottomright.curvepath", "route"],
   back: ["chevron.left", "arrow_back_ios_new"],
   flag: ["flag.fill", "flag"],
+  navigate: ["location.north.line.fill", "navigation"],
   move: ["arrow.up.and.down.and.arrow.left.and.right", "open_with"],
   refresh: ["arrow.clockwise", "refresh"],
   offline: ["wifi.slash", "wifi_off"],
@@ -44,6 +45,23 @@ const ICONS = {
   ferry: ["ferry.fill", "directions_boat"],
   plane: ["airplane", "flight"],
   transit: ["arrow.triangle.turn.up.right.circle.fill", "directions_transit"],
+  // Turns, for walking directions.
+  straight: ["arrow.up", "straight"],
+  turnLeft: ["arrow.turn.up.left", "turn_left"],
+  turnRight: ["arrow.turn.up.right", "turn_right"],
+  slightLeft: ["arrow.up.left", "turn_slight_left"],
+  slightRight: ["arrow.up.right", "turn_slight_right"],
+  uturnLeft: ["arrow.uturn.left", "u_turn_left"],
+  uturnRight: ["arrow.uturn.right", "u_turn_right"],
+  roundClockwise: ["arrow.clockwise", "roundabout_right"],
+  roundCounterclockwise: ["arrow.counterclockwise", "roundabout_left"],
+  elevator: ["arrow.up.arrow.down", "elevator"],
+  signs: ["signpost.right.fill", "signpost"],
+  // The rider's saved places.
+  home: ["house.fill", "home"],
+  work: ["briefcase.fill", "work"],
+  school: ["graduationcap.fill", "school"],
+  expand: ["arrow.up.left.and.arrow.down.right", "open_in_full"],
 } as const satisfies Record<string, readonly [SFSymbol, AndroidSymbol]>;
 
 export type IconName = keyof typeof ICONS;
@@ -62,6 +80,30 @@ export const MODE_ICONS: Record<LegMode, IconName> = {
   OTHER: "transit",
 };
 
+/**
+ * Our own glyphs for the kinds of transport (scripts/gen-vehicle-sprites.mjs), so a bus, a train and
+ * a YouBike look the same on every screen, on iOS and Android, and on the map's stop badges.
+ */
+export const GLYPHS = {
+  bus: require("../../assets/images/glyph-bus.png"),
+  train: require("../../assets/images/glyph-train.png"),
+  bike: require("../../assets/images/glyph-bike.png"),
+};
+/** The same glyphs as distance fields, for map layers that tint them (`icon-color`). */
+export const MAP_GLYPHS = {
+  "glyph-bus": { source: require("../../assets/images/glyph-bus-sdf.png"), sdf: true },
+  "glyph-train": { source: require("../../assets/images/glyph-train-sdf.png"), sdf: true },
+  "glyph-bike": { source: require("../../assets/images/glyph-bike-sdf.png"), sdf: true },
+};
+const GLYPH_OF: Partial<Record<IconName, keyof typeof GLYPHS>> = {
+  bus: "bus",
+  coach: "bus",
+  rail: "train",
+  subway: "train",
+  tram: "train",
+  bike: "bike",
+};
+
 export function Icon({
   name,
   size = 20,
@@ -73,6 +115,15 @@ export function Icon({
   color: ColorValue;
   style?: StyleProp<ViewStyle>;
 }) {
+  const glyph = GLYPH_OF[name];
+  if (glyph)
+    return (
+      <Image
+        source={GLYPHS[glyph]}
+        style={[{ width: size, height: size, tintColor: color }, style as StyleProp<ImageStyle>]}
+        accessibilityIgnoresInvertColors
+      />
+    );
   const [ios, android] = ICONS[name];
   return <SymbolView name={{ ios, android }} size={size} tintColor={color} style={style} />;
 }

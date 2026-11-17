@@ -1,9 +1,10 @@
 import type { Departure } from "@twc/contracts";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { LiveDot, ModeChip } from "@/components/badges";
 import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
+import { pressed } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { minutesFromNow } from "@/lib/departures";
 import { formatTime, routeName } from "@/lib/format";
@@ -14,7 +15,17 @@ import { useLocale } from "@/lib/hooks";
  * condensed minutes. Live minutes are green with a pulsing "Live"; timetable minutes are grey with
  * the timetabled clock time. Beyond an hour the clock time replaces the minutes.
  */
-export function DepartureRow({ dep, now, first }: { dep: Departure; now: number; first?: boolean }) {
+export function DepartureRow({
+  dep,
+  now,
+  first,
+  onPress,
+}: {
+  dep: Departure;
+  now: number;
+  first?: boolean;
+  onPress?: () => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
@@ -27,6 +38,9 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   const headsign = (locale !== "zh-TW" && dep.headsignEn) || dep.headsign;
   const towards = headsign ? t("leg.towards", { headsign }) : longName ? name : null;
   const title = [dep.trainClass && t(`train.${dep.trainClass}`), towards].filter(Boolean).join(" · ") || null;
+  // A bus route's name too long for the chip ("Green Line", "Pilot Bus") goes above where it is going,
+  // so the row still says which bus it is, not just "Bus".
+  const busName = dep.mode !== "RAIL" && longName && name && towards !== name ? name : null;
   // Bus timetables are too rough for "late"; trains run to the minute.
   const late =
     live && dep.mode !== "BUS" && dep.estimated
@@ -35,10 +49,28 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
   const color = live ? theme.success : theme.onFill;
 
   return (
-    <View style={[styles.row, !first && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      style={({ pressed: down }) => [
+        styles.row,
+        !first && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+        down && pressed,
+      ]}
+    >
       <ModeChip mode={dep.mode} label={longName ? undefined : name} size={40} />
       <View style={styles.main}>
-        <ThemedText numberOfLines={2} themeColor={title ? "text" : "textSecondary"}>
+        {busName && (
+          <ThemedText type="headline" lang="zh" numberOfLines={1}>
+            {busName}
+          </ThemedText>
+        )}
+        <ThemedText
+          numberOfLines={2}
+          type={busName ? "small" : "default"}
+          themeColor={title && !busName ? "text" : "textSecondary"}
+        >
           {title ?? t(`leg.${dep.mode}`)}
         </ThemedText>
         {late >= 2 && (
@@ -87,7 +119,7 @@ export function DepartureRow({ dep, now, first }: { dep: Departure; now: number;
           </ThemedText>
         )}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

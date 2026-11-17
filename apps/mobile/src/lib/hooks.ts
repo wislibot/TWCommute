@@ -1,8 +1,9 @@
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import type { BBox, Locale, PlanRequestInput } from "@twc/contracts";
 import * as Location from "expo-location";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AppState } from "react-native";
 import { api } from "./api";
 import { useSettings } from "./store";
 
@@ -29,32 +30,37 @@ export function usePlan(req: PlanRequestInput | null) {
   });
 }
 
-export function useSearch(q: string, locale: Locale) {
+/** Search stops, stations and places; `near` (where the rider was last seen) ranks a chain's nearest shop first. */
+export function useSearch(q: string, locale: Locale, near?: { lat: number; lon: number } | null) {
   const trimmed = q.trim();
   return useQuery({
-    queryKey: ["search", trimmed, locale],
-    queryFn: () => api.search(trimmed, locale),
+    queryKey: ["search", trimmed, locale, near?.lat, near?.lon],
+    queryFn: () => api.search(trimmed, locale, near),
     enabled: trimmed.length >= 2,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60_000,
   });
 }
 
-export function useNearbyStops(pos: { lat: number; lon: number } | null) {
+export function useNearbyStops(pos: { lat: number; lon: number } | null, radius?: number) {
   // Round to ~100 m so small GPS jitter does not refetch.
   const key = pos ? [Math.round(pos.lat * 1000) / 1000, Math.round(pos.lon * 1000) / 1000] : null;
   return useQuery({
-    queryKey: ["nearby", key],
-    queryFn: () => api.nearbyStops(pos?.lat ?? 0, pos?.lon ?? 0),
+    queryKey: ["nearby", key, radius],
+    queryFn: () => api.nearbyStops(pos?.lat ?? 0, pos?.lon ?? 0, radius),
     enabled: pos !== null,
     staleTime: 60_000,
+    // A panned map keeps its stops until the new area's arrive.
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useDepartures(stopId: string) {
+/** A stop's departure board, refreshed every 30 s; nothing while `stopId` is undefined. */
+export function useDepartures(stopId: string | undefined) {
   return useQuery({
     queryKey: ["departures", stopId],
-    queryFn: () => api.departures(stopId),
+    queryFn: () => api.departures(stopId as string),
+    enabled: !!stopId,
     refetchInterval: 30_000,
   });
 }
@@ -77,6 +83,58 @@ export function useBikes(bbox: BBox | null) {
     queryFn: () => api.bikes(bbox as BBox),
     enabled: bbox !== null,
     refetchInterval: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Buses and trains on a map of `bbox`, asked for every 10 s while shown (the server polls TDX only
+ * while someone asks); sooner when the server has only just started polling the area.
+ */
+/** The app is in front: live data is not asked for from the background (a trip keeps the app running). */
+function useAppActive() {
+  const [active, setActive] = useState(AppState.currentState === "active");
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => setActive(s === "active"));
+    return () => sub.remove();
+  }, []);
+  return active;
+}
+
+const NO_VEHICLES: [] = [];
+
+export function useVehicles(bbox: BBox | null) {
+  const locale = useLocale();
+  // Each ask keeps TDX polling the area.
+  const active = useAppActive();
+  const q = useQuery({
+    queryKey: ["vehicles", bbox, locale],
+    queryFn: () => api.vehicles(bbox as BBox, locale),
+    enabled: bbox !== null && active,
+    refetchInterval: (q) => (q.state.data?.pending ? 3_000 : 10_000),
+    placeholderData: keepPreviousData,
+  });
+  // Without a fresh answer (no server, no network) vehicles go rather than stand where they were.
+  // Fresh means the last real answer for any area: while a pan's new area loads, the old answer
+  // stands in (its dataUpdatedAt is 0), and dropping it then made every bus blink out and back.
+  const answered = useRef(0);
+  if (!q.isPlaceholderData && q.dataUpdatedAt) answered.current = q.dataUpdatedAt;
+  const fresh = Date.now() - answered.current < 60_000;
+  return { ...q, vehicles: (fresh && q.data?.vehicles) || NO_VEHICLES };
+}
+
+/**
+ * A route's stops, ETAs and vehicles, refreshed every 15 s while the app is in front. `rider` is
+ * the stop the rider came from (`stop`) or where they are (`lat`, `lon`).
+ */
+export function useRoute(id: string | undefined, rider: Record<string, string | number>) {
+  const locale = useLocale();
+  const active = useAppActive();
+  return useQuery({
+    queryKey: ["route", id, rider, locale],
+    queryFn: () => api.route(id as string, rider, locale),
+    enabled: !!id && active,
+    refetchInterval: 15_000,
     placeholderData: keepPreviousData,
   });
 }
@@ -120,4 +178,55 @@ export function useCurrentPosition() {
     };
   }, [attempt]);
   return { pos, locate: () => setAttempt((n) => n + 1) };
+}
+
+/**
+ * The phone's position as precisely and as often as it can tell, for a guided walk, with how sure
+ * it is (meters). Only that screen uses it: it costs battery, and it writes nothing to settings.
+ */
+export function useLiveFix() {
+  const [fix, setFix] = useState<{ lat: number; lon: number; accuracy: number } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let sub: Location.LocationSubscription | undefined;
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted" || cancelled) return;
+      const s = await Location.watchPositionAsync(
+        { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 3, timeInterval: 1000 },
+        (l) => {
+          if (!cancelled) setFix({ lat: l.coords.latitude, lon: l.coords.longitude, accuracy: l.coords.accuracy ?? 0 });
+        },
+      );
+      if (cancelled) s.remove();
+      else sub = s;
+    })().catch(() => {});
+    return () => {
+      cancelled = true;
+      sub?.remove();
+    };
+  }, []);
+  return fix;
+}
+
+/**
+ * The walk on the streets from `from` to `to`, or null while there is no `from`. `from` is
+ * rounded to about 10 m, so GPS jitter does not ask again; a guided walk passes a new `from` only
+ * when the rider leaves the path.
+ */
+export function useWalkRoute(from: { lat: number; lon: number } | null, to: { lat: number; lon: number } | null) {
+  const locale = useLocale();
+  const r = (n: number) => Math.round(n * 1e4) / 1e4;
+  const a = from && { lat: r(from.lat), lon: r(from.lon) };
+  // The destination stays exact: it does not move, and the walk should end on it.
+  const b = to && { lat: to.lat, lon: to.lon };
+  return useQuery({
+    queryKey: ["walk", a, b, locale],
+    queryFn: () => api.walk(a as { lat: number; lon: number }, b as { lat: number; lon: number }, locale),
+    enabled: a !== null && b !== null,
+    // Keep the old walk on screen while a new one is found.
+    placeholderData: keepPreviousData,
+    staleTime: 10 * 60_000,
+    retry: 1,
+  });
 }

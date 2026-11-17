@@ -1,7 +1,7 @@
-import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, Locale, Realtime } from "@twc/contracts";
+import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, LegStop, Locale, Realtime } from "@twc/contracts";
 import { parseIsoDuration } from "../lib/duration";
-import { routeLabel, traStationEn } from "../lib/ids";
-import type { OtpItinerary, OtpLeg, OtpLegTime, OtpPlace, OtpRentalStation } from "../otp/types";
+import { routeLabel, stationEn } from "../lib/ids";
+import type { OtpItinerary, OtpLeg, OtpLegTime, OtpPlace, OtpRentalStation, OtpStopCall } from "../otp/types";
 
 const MODE_MAP: Record<string, LegMode> = {
   WALK: "WALK",
@@ -47,9 +47,10 @@ function dockInfo(s: OtpRentalStation | null, fallback: OtpPlace): DockInfo | un
 function place(p: OtpPlace, locale?: Locale): LegPlace {
   const bikeStation = dockInfo(p.vehicleRentalStation, p);
   // OTP has English for bus stops but not TRA stations, so those come from TDX's station list.
-  const en = locale && locale !== "zh-TW" ? traStationEn(p.stop?.gtfsId) : undefined;
+  const en = locale && locale !== "zh-TW" ? stationEn(p.stop?.gtfsId) : undefined;
   return {
-    name: en ?? p.name ?? p.vehicleRentalStation?.name ?? "",
+    // TDX English names sometimes carry double spaces ("Dong  Men Market").
+    name: (en ?? p.name ?? p.vehicleRentalStation?.name ?? "").replace(/\s+/g, " ").trim(),
     lat: p.lat,
     lon: p.lon,
     ...(p.stop ? { stopId: p.stop.gtfsId, ...(p.stop.code ? { stopCode: p.stop.code } : {}) } : {}),
@@ -64,9 +65,23 @@ function realtimeOf(leg: OtpLeg): Realtime {
     : "scheduled";
 }
 
+function legStops(calls: OtpStopCall[] | undefined, locale?: Locale): LegStop[] {
+  const stops: LegStop[] = [];
+  for (const c of calls ?? []) {
+    const s = c.stopLocation;
+    if (!s.gtfsId || s.lat == null || s.lon == null) continue;
+    const en = locale && locale !== "zh-TW" ? (stationEn(s.gtfsId) ?? s.nameEn ?? undefined) : undefined;
+    const time = c.realTime?.arrival?.time ?? c.schedule?.time?.arrival ?? c.schedule?.time?.departure ?? undefined;
+    const name = (en ?? s.name ?? "").replace(/\s+/g, " ").trim();
+    stops.push({ stopId: s.gtfsId, name, lat: s.lat, lon: s.lon, ...(time ? { time } : {}) });
+  }
+  return stops;
+}
+
 export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
   const mode = mapMode(leg.mode);
   const label = routeLabel(leg.route?.gtfsId ?? "", leg.route?.shortName, leg.headsign, leg.route);
+  const stops = leg.transitLeg ? legStops(leg.stopCalls, locale) : [];
   return {
     mode,
     from: place(leg.from, locale),
@@ -93,6 +108,7 @@ export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
     ...(label.headsign ? { headsign: label.headsign } : {}),
     ...(label.headsignEn ? { headsignEn: label.headsignEn } : {}),
     ...(leg.trip ? { tripId: leg.trip.gtfsId } : {}),
+    ...(stops.length >= 2 ? { stops } : {}),
     realtime: leg.transitLeg ? realtimeOf(leg) : "scheduled",
     rentedBike: leg.rentedBike ?? false,
   };

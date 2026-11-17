@@ -28,7 +28,11 @@ export class BusDemand {
   /** A rider asked about this stop. */
   touch(stopUid: string): void {
     const feed = feedOfStop(stopUid);
-    if (!feed) return;
+    if (feed) this.touchFeed(feed);
+  }
+
+  /** A rider wants this feed (a city's buses on the map, or "TRA"). */
+  touchFeed(feed: string): void {
     const wasActive = this.isActive(feed);
     this.lastAsked.set(feed, this.now());
     if (!wasActive) this.wake(feed);

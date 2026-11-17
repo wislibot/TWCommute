@@ -3,6 +3,7 @@ import {
   type CameraRef,
   Map as MapLibreMap,
   type MapRef,
+  type TrackUserLocation,
   UserLocation,
   type ViewStateChangeEvent,
 } from "@maplibre/maplibre-react-native";
@@ -17,8 +18,14 @@ interface Props {
   bounds?: [number, number, number, number] | null;
   cameraRef?: Ref<CameraRef>;
   mapRef?: Ref<MapRef>;
-  showUser?: boolean;
+  /** Show the rider's position; "heading" adds the way they are facing. */
+  showUser?: boolean | "heading";
+  /** Keep the camera on the rider (a guided walk); the map drops it when the rider pans. */
+  follow?: TrackUserLocation | null;
+  onFollowChange?: (follow: TrackUserLocation | null) => void;
   onRegionDidChange?: (e: NativeSyntheticEvent<ViewStateChangeEvent>) => void;
+  /** A tap on the map; a source that handles its own taps stops them reaching here. */
+  onPress?: () => void;
   /** The map has loaded; camera moves requested before this are dropped. */
   onReady?: () => void;
   children?: ReactNode;
@@ -32,7 +39,10 @@ export function TransitMap({
   cameraRef,
   mapRef,
   showUser,
+  follow,
+  onFollowChange,
   onRegionDidChange,
+  onPress,
   onReady,
   children,
 }: Props) {
@@ -45,13 +55,16 @@ export function TransitMap({
       attribution
       logo={false}
       onRegionDidChange={onRegionDidChange}
+      onPress={onPress}
       onDidFinishLoadingMap={onReady}
     >
       <Camera
         ref={cameraRef}
         initialViewState={bounds ? { bounds, padding: { top: 60, bottom: 60, left: 40, right: 40 } } : { center, zoom }}
+        trackUserLocation={follow ?? undefined}
+        onTrackUserLocationChange={onFollowChange && ((e) => onFollowChange(e.nativeEvent.trackUserLocation))}
       />
-      {showUser && <UserLocation />}
+      {showUser && <UserLocation heading={showUser === "heading"} />}
       {children}
     </MapLibreMap>
   );

@@ -40,11 +40,16 @@ describe("loadConfig", () => {
 
   it("estimates TDX call volume independent of users", () => {
     const env = { ...creds, BUS_CITIES: "Taipei", BUS_INTERCITY: "false", BIKE_CITIES: "Taipei" };
-    // per minute: 60/60 bus ETA + 60/120 bike availability + 60/21600 bike stations + 60/43200 bus routes + 60/120 TRA
+    // per minute: 60/60 bus ETA + 60/120 bike availability + 60/21600 bike stations + 60/43200 bus routes + 60/120 TRA + 60/120 TRA board (live map)
     const tdxOnly = loadConfig({ ...env, FREE_CITY_FEEDS: "false" });
-    expect(estimatedCallsPerMinute(tdxOnly)).toBeCloseTo(1 + 0.5 + 60 / 21600 + 60 / 43200 + 0.5, 6);
+    expect(estimatedCallsPerMinute(tdxOnly)).toBeCloseTo(1 + 0.5 + 60 / 21600 + 60 / 43200 + 0.5 + 0.5, 6);
     // Taipei's free feeds leave only the bus route list and TRA on TDX.
-    expect(estimatedCallsPerMinute(loadConfig(env))).toBeCloseTo(60 / 43200 + 0.5, 6);
+    expect(estimatedCallsPerMinute(loadConfig(env))).toBeCloseTo(60 / 43200 + 0.5 + 0.5, 6);
+    // Each live-map city adds a call per poll, but only while the map is open there.
+    expect(estimatedCallsPerMinute(loadConfig({ ...env, VEHICLE_CITIES: "Hsinchu,HsinchuCounty" }))).toBeCloseTo(
+      60 / 43200 + 0.5 + 0.5 + 4,
+      6,
+    );
   });
 
   it("keeps the Hsinchu preset (two cities and intercity buses) within the free plan", () => {
@@ -56,8 +61,9 @@ describe("loadConfig", () => {
       BUS_INTERCITY_ROUTES: "auto",
       BIKE_AVAILABILITY_INTERVAL_S: "180",
     });
-    // per minute: 3 bus ETA feeds + 2 × 60/180 bike availability + 60/120 TRA + the slow lists ≈ 4.18
-    expect(estimatedCallsPerMinute(c)).toBeCloseTo(3 + 2 / 3 + 0.5 + (2 * 60) / 21600 + (3 * 60) / 43200, 6);
+    // per minute: 3 bus ETA feeds + 2 × 60/180 bike availability + 60/120 TRA + 60/120 TRA board
+    // + the slow lists ≈ 4.68
+    expect(estimatedCallsPerMinute(c)).toBeCloseTo(3 + 2 / 3 + 0.5 + 0.5 + (2 * 60) / 21600 + (3 * 60) / 43200, 6);
     expect(estimatedCallsPerMinute(c)).toBeLessThan(5);
   });
 });

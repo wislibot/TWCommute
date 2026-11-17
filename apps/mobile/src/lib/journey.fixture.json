@@ -1,0 +1,223 @@
+{
+  "bus": {
+    "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTEtMTRUMDM6NDM6MjRafHw1MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMS0xNFQwNToyMjo0NVp8MjAyNi0xMS0xNFQwNTo1ODoyOFp8MHw0NDEyfDgwMDJ8-1",
+    "start": "2026-11-14T12:50:19+08:00",
+    "end": "2026-11-14T13:23:26+08:00",
+    "durationSeconds": 1987,
+    "transfers": 0,
+    "walkDistanceMeters": 1294.1299999999999,
+    "legs": [
+      {
+        "mode": "WALK",
+        "from": { "name": "Origin", "lat": 24.8045, "lon": 120.969 },
+        "to": { "name": "Dong  Men Market", "lat": 24.80524, "lon": 120.9695, "stopId": "tw:HSZ296968" },
+        "start": { "scheduled": "2026-11-14T12:50:19+08:00" },
+        "end": { "scheduled": "2026-11-14T12:52:00+08:00" },
+        "durationSeconds": 101,
+        "distanceMeters": 120.58,
+        "geometry": "wskvCuviaVIQuAiCe@\\DF",
+        "realtime": "scheduled",
+        "rentedBike": false
+      },
+      {
+        "mode": "BUS",
+        "from": { "name": "Dong  Men Market", "lat": 24.80524, "lon": 120.9695, "stopId": "tw:HSZ296968" },
+        "to": { "name": "NYCU Guangfu Road", "lat": 24.79176, "lon": 121.00324, "stopId": "tw:HSZ296989" },
+        "start": { "scheduled": "2026-11-14T12:52:00+08:00" },
+        "end": { "scheduled": "2026-11-14T13:07:00+08:00" },
+        "durationSeconds": 900,
+        "distanceMeters": 4587,
+        "geometry": "exkvCa{iaVhDcCJTXTV?LKL_@Hk@@e@CYCKbCq@@?fCs@VMf@Ww@S{@QmBa@mCi@{AS[KQ[{@{Aa@s@AAoAwBHGh@]rEsCdAu@hCkBt@g@nFuDfBiAHG}@aBIKiBgDSa@mBqD[_@m@i@Du@`BuHjAgF^eBxA}G@SNg@v@kD@IPw@RaA\\}Av@gDXmA\\wABGBOR{@^_Bt@{C@IFWVcArA}FBKF]No@X{ALq@Lk@Na@Zu@Zm@r@mA?ArBsDTi@z@wA|@sAn@gANSRWRYd@m@d@m@NQvHgJ~@oAt@kA?AfDeFjEeH\\i@",
+        "route": { "id": "tw:HSZ018201_0", "shortName": "182", "longName": "182", "agencyName": "國光客運" },
+        "tripId": "tw:HSZ018201_45_0_T_11_54Sh_11111110_125000",
+        "stops": [
+          {
+            "stopId": "tw:HSZ296968",
+            "name": "Dong  Men Market",
+            "lat": 24.80524,
+            "lon": 120.9695,
+            "time": "2026-11-14T12:52:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296970",
+            "name": "Train Station",
+            "lat": 24.80332,
+            "lon": 120.9711,
+            "time": "2026-11-14T12:53:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296972",
+            "name": "East  District  Office",
+            "lat": 24.80529,
+            "lon": 120.9732,
+            "time": "2026-11-14T12:55:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296975",
+            "name": "Park",
+            "lat": 24.802238,
+            "lon": 120.97866,
+            "time": "2026-11-14T12:58:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296977",
+            "name": "Second Police Bureau",
+            "lat": 24.80127,
+            "lon": 120.9859,
+            "time": "2026-11-14T13:01:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296979",
+            "name": "ITRI Kuang fu Compound",
+            "lat": 24.80039,
+            "lon": 120.988751,
+            "time": "2026-11-14T13:03:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ291848",
+            "name": "Mackay Memorial Hospital, HsinChu",
+            "lat": 24.799784,
+            "lon": 120.990374,
+            "time": "2026-11-14T13:03:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296982",
+            "name": "Hai Jun Xin Village",
+            "lat": 24.79924,
+            "lon": 120.992243,
+            "time": "2026-11-14T13:04:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296983",
+            "name": "Hsinchu Kuang-Fu Senior High School",
+            "lat": 24.79816,
+            "lon": 120.99456,
+            "time": "2026-11-14T13:04:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296985",
+            "name": "National Tsing Hua University",
+            "lat": 24.79695,
+            "lon": 120.996603,
+            "time": "2026-11-14T13:05:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296987",
+            "name": "Jin Cheng Xin Village Kou",
+            "lat": 24.79382,
+            "lon": 121.00045,
+            "time": "2026-11-14T13:06:00+08:00"
+          },
+          {
+            "stopId": "tw:HSZ296989",
+            "name": "NYCU Guangfu Road",
+            "lat": 24.79176,
+            "lon": 121.00324,
+            "time": "2026-11-14T13:07:00+08:00"
+          }
+        ],
+        "realtime": "scheduled",
+        "rentedBike": false
+      },
+      {
+        "mode": "WALK",
+        "from": { "name": "NYCU Guangfu Road", "lat": 24.79176, "lon": 121.00324, "stopId": "tw:HSZ296989" },
+        "to": { "name": "Destination", "lat": 24.7869, "lon": 120.9975 },
+        "start": { "scheduled": "2026-11-14T13:07:00+08:00" },
+        "end": { "scheduled": "2026-11-14T13:23:26+08:00" },
+        "durationSeconds": 986,
+        "distanceMeters": 1173.55,
+        "geometry": "ocivCgmpaVAABE??BEZg@dAaB?KT?JK`@]AM^?d@K`@?b@RBBdD|Bv@r@VTL^G|@Sp@K`@EN]vA_@rAExACjBAH?NTFFA?R?NBDZRVLHDJVTHZJNFVNRLHDHD?@HHK?\\j@^r@f@z@FE\\l@JPLRPX?SbB~B",
+        "realtime": "scheduled",
+        "rentedBike": false
+      }
+    ]
+  },
+  "rail": {
+    "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTEtMTRUMDQ6MDk6MjNafHwxaDEwbXxTVFJFRVRfQU5EX0FSUklWQUxfVElNRXx8fHx8fDEyMjIzfA==-0",
+    "start": "2026-11-14T13:20:28+08:00",
+    "end": "2026-11-14T13:39:29+08:00",
+    "durationSeconds": 1141,
+    "transfers": 0,
+    "walkDistanceMeters": 816.66,
+    "legs": [
+      {
+        "mode": "WALK",
+        "from": { "name": "Origin", "lat": 24.8045, "lon": 120.969 },
+        "to": { "name": "Hsinchu", "lat": 24.80157, "lon": 120.97157, "stopId": "tw:TRA_1210" },
+        "start": { "scheduled": "2026-11-14T13:20:28+08:00" },
+        "end": { "scheduled": "2026-11-14T13:28:00+08:00" },
+        "durationSeconds": 452,
+        "distanceMeters": 532.76,
+        "geometry": "wskvCuviaVP\\dAs@dBmAhAu@`Au@@AD@@CLeA?E@IH{@Fk@VBXIVIJGVLLDVBJ@J?NBZWPBBWBi@?KOYACFG",
+        "realtime": "scheduled",
+        "rentedBike": false
+      },
+      {
+        "mode": "RAIL",
+        "from": { "name": "Hsinchu", "lat": 24.80157, "lon": 120.97157, "stopId": "tw:TRA_1210" },
+        "to": { "name": "Zhubei", "lat": 24.83919, "lon": 121.00946, "stopId": "tw:TRA_1180" },
+        "start": {
+          "scheduled": "2026-11-14T13:24:00+08:00",
+          "estimated": "2026-11-14T13:28:00+08:00",
+          "delaySeconds": 240
+        },
+        "end": {
+          "scheduled": "2026-11-14T13:31:00+08:00",
+          "estimated": "2026-11-14T13:35:00+08:00",
+          "delaySeconds": 240
+        },
+        "durationSeconds": 420,
+        "distanceMeters": 5866,
+        "geometry": "y_kvC_hjaVCEAAGOWi@{AyCcJyPsGiMkCuE}AeD{CsGcCsF_DcH??AC?AoB}E{AgF_DqHiBoDuAyCSg@aAyAo@aAmCoDkCyDmD_F}DuF}BcDgBqBoCaCcEiCaFmBiC{@eHeBcEoA??cAYoA_@qGkBmEmAwE}AuAc@sCiAkEmBqEaCoEkCsGiE_K{GkGcE_G}DiGoEsAeAi@[i@_@e@[AACA",
+        "route": {
+          "id": "tw:TRA_2174_0_1131",
+          "shortName": "2174",
+          "trainClass": "local",
+          "longName": "Chiayi-Ruifang",
+          "agencyName": "交通部臺灣鐵路管理局"
+        },
+        "headsign": "瑞芳",
+        "headsignEn": "Ruifang",
+        "tripId": "tw:TRA_2174_0_1131_20261114_094900",
+        "stops": [
+          {
+            "stopId": "tw:TRA_1210",
+            "name": "Hsinchu",
+            "lat": 24.80157,
+            "lon": 120.97157,
+            "time": "2026-11-14T13:26:00+08:00"
+          },
+          {
+            "stopId": "tw:TRA_1190",
+            "name": "North Hsinchu",
+            "lat": 24.80875,
+            "lon": 120.98381,
+            "time": "2026-11-14T13:30:00+08:00"
+          },
+          {
+            "stopId": "tw:TRA_1180",
+            "name": "Zhubei",
+            "lat": 24.83919,
+            "lon": 121.00946,
+            "time": "2026-11-14T13:35:00+08:00"
+          }
+        ],
+        "realtime": "live",
+        "rentedBike": false
+      },
+      {
+        "mode": "WALK",
+        "from": { "name": "Zhubei", "lat": 24.83919, "lon": 121.00946, "stopId": "tw:TRA_1180" },
+        "to": { "name": "Destination", "lat": 24.8394, "lon": 121.0094 },
+        "start": { "scheduled": "2026-11-14T13:35:00+08:00" },
+        "end": { "scheduled": "2026-11-14T13:39:29+08:00" },
+        "durationSeconds": 269,
+        "distanceMeters": 283.9,
+        "geometry": "}krvCctqaVEJrDfCEHwCuBECDBGJCFEEOKW[",
+        "realtime": "scheduled",
+        "rentedBike": false
+      }
+    ]
+  }
+}

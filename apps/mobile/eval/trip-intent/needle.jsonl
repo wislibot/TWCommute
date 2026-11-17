@@ -1,0 +1,100 @@
+{"id": 1, "pred": {"intent": "other"}, "ms": 39.69408399999996, "raw": []}
+{"id": 2, "pred": {"intent": "other"}, "ms": 63.79233300000009, "raw": []}
+{"id": 3, "pred": {"intent": "other"}, "ms": 71.191, "raw": []}
+{"id": 4, "pred": {"intent": "other"}, "ms": 88.29412500000001, "raw": []}
+{"id": 5, "pred": {"intent": "other"}, "ms": 90.98954199999997, "raw": []}
+{"id": 6, "pred": {"intent": "other"}, "ms": 170.49533399999996, "raw": []}
+{"id": 7, "pred": {"intent": "other"}, "ms": 127.57954199999988, "raw": []}
+{"id": 8, "pred": {"intent": "other"}, "ms": 102.90158400000004, "raw": []}
+{"id": 9, "pred": {"intent": "other"}, "ms": 152.086167, "raw": []}
+{"id": 10, "pred": {"intent": "other"}, "ms": 200.9842500000001, "raw": []}
+{"id": 11, "pred": {"intent": "other"}, "ms": 303.22233300000033, "raw": []}
+{"id": 12, "pred": {"intent": "other"}, "ms": 71.69420800000026, "raw": []}
+{"id": 13, "pred": {"intent": "other"}, "ms": 99.62625000000003, "raw": []}
+{"id": 14, "pred": {"intent": "other"}, "ms": 98.14083400000007, "raw": []}
+{"id": 15, "pred": {"intent": "other"}, "ms": 89.56737500000011, "raw": []}
+{"id": 16, "pred": {"intent": "other"}, "ms": 96.75316600000005, "raw": []}
+{"id": 17, "pred": {"intent": "other"}, "ms": 125.88062499999975, "raw": []}
+{"id": 18, "pred": {"intent": "other"}, "ms": 89.41837499999971, "raw": []}
+{"id": 19, "pred": {"intent": "departures", "stop": "巨城 是去新竹SOGO", "route": null}, "ms": 102.44433300000023, "raw": [{"name": "next_departures", "arguments": {"stop": "巨城 是去新竹SOGO"}}]}
+{"id": 20, "pred": {"intent": "other"}, "ms": 80.88895800000006, "raw": []}
+{"id": 21, "pred": {"intent": "other"}, "ms": 85.66508300000031, "raw": []}
+{"id": 22, "pred": {"intent": "other"}, "ms": 102.86658400000005, "raw": []}
+{"id": 23, "pred": {"intent": "other"}, "ms": 103.60366600000015, "raw": []}
+{"id": 24, "pred": {"intent": "other"}, "ms": 80.43858299999984, "raw": []}
+{"id": 25, "pred": {"intent": "other"}, "ms": 384.8379160000004, "raw": []}
+{"id": 26, "pred": {"intent": "other"}, "ms": 72.49608299999989, "raw": []}
+{"id": 27, "pred": {"intent": "other"}, "ms": 83.2386249999999, "raw": []}
+{"id": 28, "pred": {"intent": "other"}, "ms": 57.54608300000008, "raw": []}
+{"id": 29, "pred": {"intent": "other"}, "ms": 114.58075000000001, "raw": []}
+{"id": 30, "pred": {"intent": "other"}, "ms": 130.99658299999993, "raw": []}
+{"id": 31, "pred": {"intent": "other"}, "ms": 136.63191600000067, "raw": []}
+{"id": 32, "pred": {"intent": "other"}, "ms": 102.86254099999948, "raw": []}
+{"id": 33, "pred": {"intent": "other"}, "ms": 87.453, "raw": []}
+{"id": 34, "pred": {"intent": "other"}, "ms": 101.6414999999995, "raw": []}
+{"id": 35, "pred": {"intent": "other"}, "ms": 121.30675000000046, "raw": []}
+{"id": 36, "pred": {"intent": "other"}, "ms": 93.29845799999958, "raw": []}
+{"id": 37, "pred": {"intent": "other"}, "ms": 139.52737500000012, "raw": []}
+{"id": 38, "pred": {"intent": "other"}, "ms": 119.89612499999947, "raw": []}
+{"id": 39, "pred": {"intent": "other"}, "ms": 93.73208399999999, "raw": []}
+{"id": 40, "pred": {"intent": "other"}, "ms": 114.09645800000057, "raw": []}
+{"id": 41, "pred": {"intent": "trip", "to": "Hsinchu Zoo", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 52.6057910000004, "raw": [{"name": "plan_trip", "arguments": {"to": "Hsinchu Zoo"}}]}
+{"id": 42, "pred": {"intent": "trip", "to": "Tsing Hua University", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 62.461541999999426, "raw": [{"name": "plan_trip", "arguments": {"to": "Tsing Hua University"}}]}
+{"id": 43, "pred": {"intent": "other"}, "ms": 72.23604200000011, "raw": []}
+{"id": 44, "pred": {"intent": "trip", "to": "science park", "from": null, "vias": [], "time": "09:00", "tomorrow": false, "arrive_by": false}, "ms": 54.70358300000022, "raw": [{"name": "plan_trip", "arguments": {"to": "science park", "time": "09:00"}}]}
+{"id": 45, "pred": {"intent": "other"}, "ms": 66.42224999999956, "raw": []}
+{"id": 46, "pred": {"intent": "other"}, "ms": 83.64654200000032, "raw": []}
+{"id": 47, "pred": {"intent": "other"}, "ms": 103.79416599999925, "raw": []}
+{"id": 48, "pred": {"intent": "other"}, "ms": 34.57183300000022, "raw": []}
+{"id": 49, "pred": {"intent": "other"}, "ms": 42.590125000000256, "raw": []}
+{"id": 50, "pred": {"intent": "departures", "stop": "Hsinchu Station", "route": null}, "ms": 54.8759169999995, "raw": [{"name": "next_departures", "arguments": {"stop": "Hsinchu Station"}}]}
+{"id": 51, "pred": {"intent": "trip", "to": "Nanliao Harbor", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 49.43041699999995, "raw": [{"name": "plan_trip", "arguments": {"to": "Nanliao Harbor"}}]}
+{"id": 52, "pred": {"intent": "other"}, "ms": 71.78212500000036, "raw": []}
+{"id": 53, "pred": {"intent": "trip", "to": "Eighteen Peaks Mountain", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 58.205334000000164, "raw": [{"name": "plan_trip", "arguments": {"to": "Eighteen Peaks Mountain"}}]}
+{"id": 54, "pred": {"intent": "trip", "to": "NYCU to Hsinchu Station", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 78.15224999999958, "raw": [{"name": "plan_trip", "arguments": {"to": "NYCU to Hsinchu Station"}}]}
+{"id": 55, "pred": {"intent": "other"}, "ms": 76.44312499999995, "raw": []}
+{"id": 56, "pred": {"intent": "other"}, "ms": 64.01837499999985, "raw": []}
+{"id": 57, "pred": {"intent": "other"}, "ms": 36.25850000000064, "raw": []}
+{"id": 58, "pred": {"intent": "other"}, "ms": 68.59150000000014, "raw": []}
+{"id": 59, "pred": {"intent": "trip", "to": "Glass Museum", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 86.9167080000004, "raw": [{"name": "plan_trip", "arguments": {"to": "Glass Museum"}}, {"name": "plan_trip", "arguments": {"to": "City God Temple"}}, {"name": "plan_trip", "arguments": {"to": "Hsinchu Station"}}]}
+{"id": 60, "pred": {"intent": "departures", "stop": "HSR station", "route": "182"}, "ms": 42.7820419999998, "raw": [{"name": "next_departures", "arguments": {"stop": "HSR station", "route": "182"}}]}
+{"id": 61, "pred": {"intent": "other"}, "ms": 54.23937499999987, "raw": []}
+{"id": 62, "pred": {"intent": "trip", "to": "Hsinchu City Government", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 70.08133300000009, "raw": [{"name": "plan_trip", "arguments": {"to": "Hsinchu City Government"}}]}
+{"id": 63, "pred": {"intent": "other"}, "ms": 63.52512499999996, "raw": []}
+{"id": 64, "pred": {"intent": "other"}, "ms": 47.812082999999284, "raw": []}
+{"id": 65, "pred": {"intent": "trip", "to": "Far Eastern department store", "from": null, "vias": [], "time": null, "tomorrow": false, "arrive_by": false}, "ms": 51.856500000000416, "raw": [{"name": "plan_trip", "arguments": {"to": "Far Eastern department store"}}]}
+{"id": 66, "pred": {"intent": "other"}, "ms": 57.349249999999685, "raw": []}
+{"id": 67, "pred": {"intent": "other"}, "ms": 67.97462499999973, "raw": []}
+{"id": 68, "pred": {"intent": "other"}, "ms": 92.02062499999997, "raw": []}
+{"id": 69, "pred": {"intent": "other"}, "ms": 42.527499999999385, "raw": []}
+{"id": 70, "pred": {"intent": "other"}, "ms": 120.7608329999994, "raw": []}
+{"id": 71, "pred": {"intent": "other"}, "ms": 98.64612499999924, "raw": []}
+{"id": 72, "pred": {"intent": "other"}, "ms": 150.448291, "raw": []}
+{"id": 73, "pred": {"intent": "other"}, "ms": 118.05395799999997, "raw": []}
+{"id": 74, "pred": {"intent": "other"}, "ms": 158.40454200000042, "raw": []}
+{"id": 75, "pred": {"intent": "other"}, "ms": 113.83170800000109, "raw": []}
+{"id": 76, "pred": {"intent": "other"}, "ms": 150.17970800000137, "raw": []}
+{"id": 77, "pred": {"intent": "other"}, "ms": 72.36933399999934, "raw": []}
+{"id": 78, "pred": {"intent": "other"}, "ms": 116.45912500000044, "raw": []}
+{"id": 79, "pred": {"intent": "other"}, "ms": 80.38037500000073, "raw": []}
+{"id": 80, "pred": {"intent": "other"}, "ms": 99.86095800000072, "raw": []}
+{"id": 81, "pred": {"intent": "other"}, "ms": 80.71791699999942, "raw": []}
+{"id": 82, "pred": {"intent": "other"}, "ms": 113.9683749999989, "raw": []}
+{"id": 83, "pred": {"intent": "other"}, "ms": 133.46420800000124, "raw": []}
+{"id": 84, "pred": {"intent": "other"}, "ms": 72.94991600000067, "raw": []}
+{"id": 85, "pred": {"intent": "departures", "stop": "次いつ来ますか", "route": null}, "ms": 82.82116699999875, "raw": [{"name": "next_departures", "arguments": {"stop": "次いつ来ますか"}}]}
+{"id": 86, "pred": {"intent": "other"}, "ms": 116.63366700000033, "raw": []}
+{"id": 87, "pred": {"intent": "departures", "stop": "칭화대학교까지", "route": null}, "ms": 77.09399999999889, "raw": [{"name": "next_departures", "arguments": {"stop": "칭화대학교까지"}}]}
+{"id": 88, "pred": {"intent": "other"}, "ms": 110.6303749999995, "raw": []}
+{"id": 89, "pred": {"intent": "other"}, "ms": 178.22949999999872, "raw": []}
+{"id": 90, "pred": {"intent": "other"}, "ms": 121.2672089999991, "raw": []}
+{"id": 91, "pred": {"intent": "departures", "stop": "성황묘에서", "route": "있다가"}, "ms": 102.06891600000034, "raw": [{"name": "next_departures", "arguments": {"stop": "성황묘에서", "route": "있다가"}}]}
+{"id": 92, "pred": {"intent": "other"}, "ms": 72.17454199999906, "raw": []}
+{"id": 93, "pred": {"intent": "other"}, "ms": 131.94050000000067, "raw": []}
+{"id": 94, "pred": {"intent": "other"}, "ms": 66.56758299999943, "raw": []}
+{"id": 95, "pred": {"intent": "other"}, "ms": 85.69433399999937, "raw": []}
+{"id": 96, "pred": {"intent": "other"}, "ms": 124.45841599999952, "raw": []}
+{"id": 97, "pred": {"intent": "other"}, "ms": 195.25458400000062, "raw": []}
+{"id": 98, "pred": {"intent": "other"}, "ms": 58.15404099999988, "raw": []}
+{"id": 99, "pred": {"intent": "other"}, "ms": 123.2429590000006, "raw": []}
+{"id": 100, "pred": {"intent": "other"}, "ms": 95.3278330000007, "raw": []}

@@ -1,4 +1,4 @@
-import type { Departure, StopSummary } from "@twc/contracts";
+import type { Departure, Leg, StopSummary } from "@twc/contracts";
 
 /** Nearby stops sharing a name (a bus stop's two directions, a station's platforms), as one place. */
 export interface StopGroup {
@@ -94,4 +94,21 @@ export function vehicleAt(d: Departure, now: number): number | null {
 /** A route and direction at a stop: what the home screen and a stop's board draw as one card. */
 export function routeKey(d: Departure): string {
   return `${d.routeShortName ?? d.routeId}|${d.headsign ?? ""}`;
+}
+
+/**
+ * When the vehicle a trip leg rides leaves its first stop, from the stop's live board: the same
+ * route, the departure nearest the planned one. Undefined when the board has nothing close.
+ */
+export function legDeparture(departures: readonly Departure[] | undefined, leg: Leg): number | undefined {
+  const planned = Date.parse(leg.start.estimated ?? leg.start.scheduled);
+  let best: number | undefined;
+  for (const d of departures ?? []) {
+    if (!leg.route || d.routeId !== leg.route.id) continue;
+    const at = departureTime(d);
+    // A bus more than 20 min off the plan is another trip.
+    if (Math.abs(at - planned) > 20 * 60_000) continue;
+    if (best === undefined || Math.abs(at - planned) < Math.abs(best - planned)) best = at;
+  }
+  return best;
 }

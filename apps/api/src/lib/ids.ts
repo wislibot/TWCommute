@@ -132,10 +132,32 @@ const TRA_STATIONS: Record<string, string[]> = traStations;
 const sameTai = (zh: string) => zh.trim().replace(/台/g, "臺");
 const TRA_EN_BY_ZH = new Map(Object.values(TRA_STATIONS).map(([zh = "", en = ""]) => [sameTai(zh), en]));
 
-/** A TRA station's English name from its stop id (`TRA_1210` → Hsinchu). */
-export function traStationEn(otpStopId: string | null | undefined): string | undefined {
-  const m = /^TRA[_-](\d{3,5})$/.exec(localId(otpStopId) ?? "");
-  return m?.[1] ? TRA_STATIONS[m[1]]?.[1] : undefined;
+/**
+ * High Speed Rail stations by THSR station id: OTP has no English for them, and the line has
+ * only these twelve. "HSR" sets them apart from the TRA station of the same city.
+ */
+const THSR_STATIONS: Record<string, string> = {
+  "0990": "Nangang HSR",
+  "1000": "Taipei HSR",
+  "1010": "Banqiao HSR",
+  "1020": "Taoyuan HSR",
+  "1030": "Hsinchu HSR",
+  "1035": "Miaoli HSR",
+  "1040": "Taichung HSR",
+  "1043": "Changhua HSR",
+  "1047": "Yunlin HSR",
+  "1050": "Chiayi HSR",
+  "1060": "Tainan HSR",
+  "1070": "Zuoying HSR",
+};
+
+/** A rail station's English name from its stop id (`TRA_1210` → Hsinchu, `THSR_1030` → Hsinchu HSR). */
+export function stationEn(otpStopId: string | null | undefined): string | undefined {
+  const id = localId(otpStopId) ?? "";
+  const tra = /^TRA[_-](\d{3,5})$/.exec(id);
+  if (tra?.[1]) return TRA_STATIONS[tra[1]]?.[1];
+  const hsr = /^THSR[_-](\d{4})$/.exec(id);
+  return hsr?.[1] ? THSR_STATIONS[hsr[1]] : undefined;
 }
 
 /** A TRA station's English name from its Chinese one (彰化 → Changhua; 台 and 臺 alike). */
