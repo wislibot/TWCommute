@@ -1,9 +1,11 @@
-import { type ReactNode, useEffect } from "react";
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { createContext, type ReactNode, type Ref, useContext, useEffect, useState } from "react";
+import { type ScrollView, type ScrollViewProps, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   Extrapolation,
   interpolate,
+  type SharedValue,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -13,15 +15,24 @@ import { scheduleOnRN } from "react-native-worklets";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
+type Sheet = {
+  scrollY: SharedValue<number>;
+  native: ReturnType<typeof Gesture.Native>;
+  /** The list scrolls only with the sheet all the way up; below that, a drag moves the sheet. */
+  scrolls: boolean;
+};
+const SheetContext = createContext<Sheet | null>(null);
+
 /**
- * A sheet over the map: drag its header (grabber, search, tabs) between peek, half and full
- * (motion.sheet: a velocity-aware spring); the body below it scrolls. `accessory` floats just above
- * the sheet's top edge and rides with it, like the locate button.
+ * A sheet over the map: drag it anywhere between peek, half and full (motion.sheet: a velocity-aware
+ * spring). All the way up, its SheetScrollView scrolls, and a drag down on the list's top pulls the
+ * sheet back down, as Apple and Google Maps do. `accessory` floats just above the sheet's top edge.
  */
 export function BottomSheet({
   header,
   children,
   accessory,
+  divider,
   stops = [0.18, 0.52, 0.92],
   initial = 1,
   snap,
@@ -30,6 +41,8 @@ export function BottomSheet({
   header: ReactNode;
   children: ReactNode;
   accessory?: ReactNode;
+  /** A line under the header, between what stays put and what scrolls. */
+  divider?: boolean;
   stops?: number[];
   initial?: number;
   /** Move the sheet to this stop (an index into `stops`) when it changes. */
@@ -44,18 +57,42 @@ export function BottomSheet({
   const lowest = heights[0] ?? 0;
   const highest = heights[heights.length - 1] ?? screen;
   const height = useSharedValue(heights[initial] ?? lowest);
-  const start = useSharedValue(0);
+  const scrollY = useSharedValue(0);
+  const [at, setAt] = useState(initial);
+  const scrolls = at === heights.length - 1;
+  const listScrolls = useSharedValue(scrolls);
+  useEffect(() => {
+    listScrolls.value = scrolls;
+  }, [scrolls, listScrolls]);
+  // Whether this drag has moved the sheet, so a fling that only scrolled the list leaves it put.
+  const moved = useSharedValue(false);
+  const native = Gesture.Native();
 
-  // Vertical drags only, so taps and sideways swipes reach the buttons in the header.
+  const settle = (index: number) => {
+    setAt(index);
+    onSnap?.(index);
+  };
+
+  // Vertical drags only, so taps and sideways swipes reach the buttons and rows.
   const drag = Gesture.Pan()
     .activeOffsetY([-10, 10])
+    .simultaneousWithExternalGesture(native)
     .onBegin(() => {
-      start.value = height.value;
+      moved.value = false;
     })
-    .onUpdate((e) => {
-      height.value = Math.min(highest, Math.max(lowest, start.value - e.translationY));
+    .onChange((e) => {
+      // At the top the list goes first: it scrolls up, and scrolls back to its start before the sheet comes down.
+      if (listScrolls.value && height.value >= highest - 1 && (e.changeY < 0 || scrollY.value > 0)) return;
+      height.value = Math.min(highest, Math.max(lowest, height.value - e.changeY));
+      moved.value = true;
+      // Leaving the top, the list stops scrolling, so it does not scroll along as the sheet moves.
+      if (listScrolls.value && height.value < highest - 1) {
+        listScrolls.value = false;
+        scheduleOnRN(setAt, -1);
+      }
     })
     .onEnd((e) => {
+      if (!moved.value) return;
       // Where the fling would carry the sheet, then the nearest stop to that.
       const projected = height.value - e.velocityY * 0.2;
       let best = heights[0] ?? lowest;
@@ -63,7 +100,7 @@ export function BottomSheet({
       heights.forEach((h, i) => {
         if (Math.abs(h - projected) < Math.abs(best - projected)) [best, index] = [h, i];
       });
-      if (onSnap) scheduleOnRN(onSnap, index);
+      scheduleOnRN(settle, index);
       height.value = withSpring(best, {
         damping: 26,
         stiffness: 260,
@@ -76,8 +113,9 @@ export function BottomSheet({
   const target = snap === undefined ? undefined : heights[snap];
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new stop should move the sheet.
   useEffect(() => {
-    if (target !== undefined)
-      height.value = withSpring(target, { damping: 26, stiffness: 260, overshootClamping: reduced });
+    if (target === undefined || snap === undefined) return;
+    setAt(snap);
+    height.value = withSpring(target, { damping: 26, stiffness: 260, overshootClamping: reduced });
   }, [target]);
 
   const animated = useAnimatedStyle(() => ({ height: height.value }));
@@ -95,22 +133,53 @@ export function BottomSheet({
           {accessory}
         </Animated.View>
       )}
-      <Animated.View
-        style={[
-          styles.sheet,
-          { backgroundColor: theme.sheet, borderColor: theme.cardEdge, shadowColor: theme.shadow },
-          animated,
-        ]}
-      >
-        <GestureDetector gesture={drag}>
-          <View style={styles.header}>
+      <GestureDetector gesture={drag}>
+        <Animated.View
+          style={[
+            styles.sheet,
+            { backgroundColor: theme.sheet, borderColor: theme.cardEdge, shadowColor: theme.shadow },
+            animated,
+          ]}
+        >
+          <View
+            style={[
+              styles.header,
+              divider && { borderBottomColor: theme.border, borderBottomWidth: StyleSheet.hairlineWidth },
+            ]}
+          >
             <View style={[styles.grabber, { backgroundColor: theme.textTertiary }]} />
             {header}
           </View>
-        </GestureDetector>
-        <View style={styles.body}>{children}</View>
-      </Animated.View>
+          <SheetContext.Provider value={{ scrollY, native, scrolls }}>
+            <View style={styles.body}>{children}</View>
+          </SheetContext.Provider>
+        </Animated.View>
+      </GestureDetector>
     </>
+  );
+}
+
+/** The sheet's list: use it for the body, so dragging the list moves the sheet until it is all the way up. */
+export function SheetScrollView({ ref, ...props }: ScrollViewProps & { ref?: Ref<ScrollView> }) {
+  const sheet = useContext(SheetContext);
+  // Only the shared value goes into the worklet: a gesture object cannot be copied to the UI thread.
+  const scrollY = sheet?.scrollY;
+  const onScroll = useAnimatedScrollHandler((e) => {
+    if (scrollY) scrollY.value = e.contentOffset.y;
+  });
+  if (!sheet) return <Animated.ScrollView ref={ref} {...props} />;
+  return (
+    <GestureDetector gesture={sheet.native}>
+      <Animated.ScrollView
+        ref={ref}
+        {...props}
+        scrollEnabled={sheet.scrolls}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        bounces={false}
+        overScrollMode="never"
+      />
+    </GestureDetector>
   );
 }
 

@@ -12,6 +12,13 @@ import { type NativeSyntheticEvent, StyleSheet } from "react-native";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { MAP_STYLES } from "@/lib/config";
 
+/**
+ * The basemap's tiles stop at z14, so past about z19 nothing new appears, but MapLibre rebuilds each
+ * z14 tile at ever larger scale: on a Xiaomi 14 dragging fell to 40 fps at z24 and the app grew by
+ * 230 MB, enough to make Android kill other apps.
+ */
+const MAX_ZOOM = 19;
+
 interface Props {
   center: [number, number];
   zoom?: number;
@@ -60,6 +67,7 @@ export function TransitMap({
     >
       <Camera
         ref={cameraRef}
+        maxZoom={MAX_ZOOM}
         initialViewState={bounds ? { bounds, padding: { top: 60, bottom: 60, left: 40, right: 40 } } : { center, zoom }}
         trackUserLocation={follow ?? undefined}
         onTrackUserLocationChange={onFollowChange && ((e) => onFollowChange(e.nativeEvent.trackUserLocation))}

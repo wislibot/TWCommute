@@ -4,12 +4,12 @@ import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { useJourneySnapshot } from "@/components/journey-runner";
-import { BottomSheet } from "@/components/sheet";
+import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -214,14 +214,14 @@ export default function JourneyScreen() {
           </View>
         }
       >
-        <ScrollView contentContainerStyle={styles.steps}>
+        <SheetScrollView contentContainerStyle={styles.steps}>
           {legs?.map((p, i) => (
             <Step key={legKey(p.leg, i)} p={p} index={i} state={state} />
           ))}
           <ThemedText type="caption" themeColor="textSecondary">
             {t("walk.safety")}
           </ThemedText>
-        </ScrollView>
+        </SheetScrollView>
       </BottomSheet>
     </ThemedView>
   );

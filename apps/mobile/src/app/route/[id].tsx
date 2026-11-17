@@ -3,14 +3,14 @@ import type { RouteView } from "@twc/contracts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Pressable, type ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LiveDot } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
 import { BackButton, ErrorState } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { RoutePlate } from "@/components/route-card";
-import { BottomSheet } from "@/components/sheet";
+import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -222,7 +222,7 @@ export default function RouteScreen() {
           </View>
         ) : (
           // One scroll per tab: the stop list opens at the rider's stop, the times at the top.
-          <ScrollView key={tab} ref={list} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
+          <SheetScrollView key={tab} ref={list} contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
             {tab === "stops" || rail ? (
               <StopList view={view} color={color} now={now} />
             ) : (
@@ -231,7 +231,7 @@ export default function RouteScreen() {
             <View style={styles.pad}>
               <DataCredit />
             </View>
-          </ScrollView>
+          </SheetScrollView>
         )}
       </BottomSheet>
     </ThemedView>

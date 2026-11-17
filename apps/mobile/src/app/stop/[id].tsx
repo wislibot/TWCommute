@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   type NativeSyntheticEvent,
   Pressable,
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -18,7 +17,7 @@ import { DepartureRow } from "@/components/departure-row";
 import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
 import { RouteCard } from "@/components/route-card";
-import { BottomSheet } from "@/components/sheet";
+import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { badgeKind, MapGlyphs, StopBadgeLayers } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -242,7 +241,7 @@ export default function StopScreen() {
         {board.isLoading ? (
           <ActivityIndicator style={styles.loading} color={theme.textSecondary} />
         ) : (
-          <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+          <SheetScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
             {board.isError && !stop ? (
               <ErrorState error={board.error} onRetry={() => board.refetch()} />
             ) : (
@@ -293,7 +292,7 @@ export default function StopScreen() {
               </>
             )}
             <DataCredit />
-          </ScrollView>
+          </SheetScrollView>
         )}
       </BottomSheet>
     </ThemedView>

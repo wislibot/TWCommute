@@ -3,13 +3,13 @@ import { Marker } from "@maplibre/maplibre-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { DataCredit } from "@/components/data-credit";
 import { BackButton, PrimaryButton } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { BikeCard, stationName } from "@/components/nearby";
-import { BottomSheet } from "@/components/sheet";
+import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -122,7 +122,7 @@ export default function BikeScreen() {
           </View>
         }
       >
-        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+        <SheetScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
           {station ? (
             <BikeCard station={station} />
           ) : (
@@ -131,7 +131,7 @@ export default function BikeScreen() {
             </ThemedText>
           )}
           <DataCredit />
-        </ScrollView>
+        </SheetScrollView>
       </BottomSheet>
     </ThemedView>
   );

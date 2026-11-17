@@ -4,7 +4,9 @@
  */
 import { darkStyle } from "./map-style";
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000";
+/** Release builds talk to the public API; development builds to a server on this computer. */
+export const API_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? "http://localhost:3000" : "https://api.twcommute.com");
 
 /**
  * A server address typed in Settings, cleaned up: trimmed, `http://` added when no scheme is given,

@@ -2,13 +2,13 @@ import type { CameraRef } from "@maplibre/maplibre-react-native";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/components/home/live";
 import { PlaceButtons } from "@/components/home/saved";
 import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
-import { BottomSheet } from "@/components/sheet";
+import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -73,6 +73,7 @@ export function MapHome() {
       <BottomSheet
         stops={STOPS}
         initial={1}
+        divider
         snap={stop}
         onSnap={setStop}
         accessory={<MapButton icon="expand" onPress={() => router.push("/map")} accessibilityLabel={t("home.map")} />}
@@ -83,11 +84,11 @@ export function MapHome() {
           </>
         }
       >
-        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 96 }]}>
+        <SheetScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 96 }]}>
           <JourneyBanner />
           <PlaceHeader here={here} />
           <LiveList here={here} />
-        </ScrollView>
+        </SheetScrollView>
       </BottomSheet>
 
       {/* With the list up, the map is one tap away, as AllTrails does it. */}
@@ -117,7 +118,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   onInk: { color: "#FFFFFF" },
   corner: { position: "absolute", right: 16, flexDirection: "row", gap: 8 },
-  body: { paddingHorizontal: 16, gap: 10 },
+  body: { paddingHorizontal: 16, paddingTop: 14, gap: 10 },
   pillRow: { position: "absolute", left: 0, right: 0, alignItems: "center" },
   pill: {
     flexDirection: "row",
