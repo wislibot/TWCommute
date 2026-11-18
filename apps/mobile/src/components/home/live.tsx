@@ -38,7 +38,7 @@ interface RouteGroup {
  * own GPS fix would overwrite it back and forth in a loop.
  */
 export function useHere() {
-  const { pos } = useCurrentPosition();
+  const { pos, locate } = useCurrentPosition();
   const lastPosition = useSettings((s) => s.lastPosition);
   const setLastPosition = useSettings((s) => s.setLastPosition);
   useEffect(() => {
@@ -51,7 +51,7 @@ export function useHere() {
   const nearby = useNearbyStops(target ?? { lat: DEFAULT_CENTER[1], lon: DEFAULT_CENTER[0] });
   const stops = nearby.data?.stops ?? [];
   const places = useMemo(() => nearbyPlaces(stops), [stops]);
-  return { pos, target, nearby, places };
+  return { pos, target, nearby, places, locate };
 }
 
 export function usePlaceName() {

@@ -160,40 +160,6 @@ function RoundPlace({
   );
 }
 
-/** The rider's places as a row of pills; the next trip card above already shows the times. */
-export function PlacePills() {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const saved = useSettings((s) => s.savedPlaces);
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pills}>
-      {SAVED_KINDS.map((kind) => {
-        const place = saved[kind];
-        return (
-          <Pressable
-            key={kind}
-            onPress={() => (place ? goTo(place, t("common.currentLocation")) : choosePlace(kind))}
-            onLongPress={() => choosePlace(kind)}
-            accessibilityRole="button"
-            style={({ pressed: down }) => [
-              styles.pill,
-              place
-                ? { backgroundColor: theme.brandTint }
-                : { backgroundColor: theme.surface, borderColor: theme.textTertiary, borderWidth: 1.5 },
-              down && pressed,
-            ]}
-          >
-            <Icon name={place ? kind : "plus"} size={20} color={theme.brandOnTint} />
-            <ThemedText type="smallBold" style={{ color: theme.brandOnTint }}>
-              {t(`home.place.${kind}`)}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
-  );
-}
-
 /**
  * The next trip, big: "Leave in 4 min" for the place the rider most likely heads to now, its first
  * ride and when they arrive, and Go. Swipe for the other places. With no places saved yet, it asks
@@ -359,15 +325,6 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: "row", justifyContent: "space-between" },
   round: { alignItems: "center", gap: 4, minWidth: 72 },
   roundFace: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
-  pills: { gap: 8 },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 48,
-    borderRadius: 24,
-    paddingHorizontal: 18,
-  },
   heroRow: { gap: 12 },
   hero: { borderRadius: 24, padding: 20, gap: 6 },
   heroTop: { flexDirection: "row", alignItems: "center" },

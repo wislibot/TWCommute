@@ -2,7 +2,7 @@
  * Build-time configuration (EXPO_PUBLIC_* variables are inlined by Metro).
  * Android emulators reach the host machine at 10.0.2.2, not localhost.
  */
-import { darkStyle } from "./map-style";
+import { darkStyle, lightStyle } from "./map-style";
 
 /** Release builds talk to the public API; development builds to a server on this computer. */
 export const API_URL =
@@ -39,13 +39,13 @@ export function subnetServerUrls(phoneIp: string): string[] {
 }
 
 /**
- * Vector map styles by color scheme: OpenFreeMap's muted Positron, and Positron recoloured for dark
- * (map-style.ts), so our routes, stops and bikes stand out (both keep "Hsinchu 新竹市" bilingual
- * labels). No key needed; swap for MapTiler/Protomaps in production if needed.
+ * Vector map styles by color scheme: OpenFreeMap's Liberty, with its shops, parks and buildings, and
+ * Liberty recoloured for dark (map-style.ts); both keep "Hsinchu 新竹市" bilingual labels. No key
+ * needed; swap for MapTiler/Protomaps in production if needed.
  * EXPO_PUBLIC_MAP_STYLE_URL replaces both.
  */
 export const MAP_STYLES = {
-  light: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? "https://tiles.openfreemap.org/styles/positron",
+  light: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? lightStyle(),
   dark: process.env.EXPO_PUBLIC_MAP_STYLE_URL ?? darkStyle(),
 } as const;
 

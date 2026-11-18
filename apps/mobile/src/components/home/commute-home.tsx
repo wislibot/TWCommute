@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/components/home/live";
-import { NextTrips, PlacePills } from "@/components/home/saved";
+import { NextTrips, PlaceButtons } from "@/components/home/saved";
 import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
 import { ThemedText } from "@/components/themed-text";
@@ -84,7 +84,7 @@ export function CommuteHome() {
         </View>
 
         <NextTrips here={target} />
-        <PlacePills />
+        <PlaceButtons here={target} />
 
         <ThemedText type="title3" style={styles.section}>
           {t("home.nextDepartures")}
