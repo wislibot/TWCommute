@@ -1,0 +1,11 @@
+[Unit]
+Description=TWCommute map tiles (Taiwan buildings) for tiles.twcommute.com
+After=network-online.target
+
+[Service]
+ExecStart=/home/wisli/.local/bin/pmtiles serve /home/wisli/TWCommute/data/tiles --interface=127.0.0.1 --port=8091 --public-url=https://tiles.twcommute.com --cors=*
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -7,32 +7,49 @@ type Layer = { id: string; type: string; paint?: Paint; [key: string]: unknown }
 /**
  * The light map: OpenFreeMap's Liberty (saved as map-liberty.json), which draws the shops, cafés,
  * temples, parks and buildings the tiles carry, so riders can find a place by what is around it.
- * Changes: no 3D buildings (they cost frames on phones), no OpenStreetMap bus stops or stations (the
- * app draws its own, from the live feeds, and they open departures), and house numbers from z18.
+ * Changes: no 3D buildings (they cost frames on phones), and no OpenStreetMap bus stops or stations
+ * (the app draws its own, from the live feeds, and they open departures). No house numbers either:
+ * Taiwan's tiles carry about 2,000 per downtown z14 tile, and placing them at z19 dropped dragging
+ * to 30 fps on a Xiaomi 14.
  */
 export function lightStyle(): StyleSpecification {
   const layers: Layer[] = [];
   for (const layer of liberty.layers as Layer[]) {
     if (layer.id === "building-3d" || layer.id === "poi_transit") continue;
+    // Buildings from Overture, flat at every zoom (Liberty's own stop at z14 and go 3D after).
+    if (layer.id === "building") {
+      const { maxzoom: _maxzoom, ...flat } = layer;
+      layers.push({
+        ...flat,
+        source: "buildings",
+        "source-layer": "building",
+        paint: { "fill-color": "hsl(35,8%,85%)", "fill-outline-color": "hsl(35,6%,72%)" },
+      });
+      continue;
+    }
     // The ranked place layers carry bus stops and stations too: leave those to the app's own.
     layers.push(layer.id.startsWith("poi_") ? { ...layer, filter: ["all", layer.filter, NOT_TRANSIT] } : layer);
-    if (layer.id === "building") layers.push(HOUSE_NUMBERS);
   }
-  return { ...liberty, layers } as unknown as StyleSpecification;
+  const sources = {
+    ...liberty.sources,
+    buildings: {
+      type: "vector",
+      url: BUILDINGS_URL,
+      attribution: "Buildings © Overture Maps Foundation, © OpenStreetMap contributors, Qian Shi et al. (CC BY 4.0)",
+    },
+  };
+  return { ...liberty, sources, layers } as unknown as StyleSpecification;
 }
 
-const NOT_TRANSIT = ["!", ["match", ["get", "class"], ["bus", "railway", "rail", "airport"], true, false]];
+/**
+ * Overture's buildings: in Hsinchu city 26,461 outlines against OpenStreetMap's 7,536, the rest
+ * from the East Asian buildings dataset (Qian Shi et al., CC BY 4.0), so homes and apartment blocks
+ * show where OpenStreetMap has none. OpenStreetMap's buildings are part of it.
+ * Taiwan's part (with Penghu, Kinmen and Matsu) is served from our server; see infra/tiles.
+ */
+const BUILDINGS_URL = "https://tiles.twcommute.com/buildings-tw.json";
 
-const HOUSE_NUMBERS: Layer = {
-  id: "housenumber",
-  type: "symbol",
-  source: "openmaptiles",
-  "source-layer": "housenumber",
-  // Taiwan's data carries about 2,000 per downtown tile: at z17 they bury the street names.
-  minzoom: 18,
-  layout: { "text-field": "{housenumber}", "text-font": ["Noto Sans Regular"], "text-size": 10 },
-  paint: { "text-color": "#8A8580", "text-halo-color": "#F8F4F0", "text-halo-width": 1 },
-};
+const NOT_TRANSIT = ["!", ["match", ["get", "class"], ["bus", "railway", "rail", "airport"], true, false]];
 
 /**
  * The dark map: the light map's layers recoloured. Main roads keep at least 3:1 and labels at least
@@ -46,8 +63,8 @@ export const DARK = {
   park: "#17251E",
   water: "#0D2236",
   waterway: "#1F4566",
-  building: "#262B33",
-  buildingEdge: "#3A404B",
+  building: "#2D333C",
+  buildingEdge: "#474E5A",
   path: "#4A515C",
   minor: "#3E4550",
   majorCasing: "#262A31",
@@ -58,7 +75,6 @@ export const DARK = {
   boundary: "#5A6270",
   aeroway: "#2A2F37",
   roadLabel: "#AEB5C0",
-  houseNumber: "#8A92A0",
   label: "#D3D8E0",
   city: "#EEF1F5",
   waterLabel: "#8FB5DA",
@@ -73,7 +89,6 @@ function darkPaint({ id, type }: Layer): Paint {
     if (id.includes("shield") || id.includes("arrow")) return {};
     if (id.startsWith("water")) return text(DARK.waterLabel, DARK.water);
     if (id.startsWith("highway-name") || id === "airport") return text(DARK.roadLabel);
-    if (id === "housenumber") return text(DARK.houseNumber);
     if (/city|country/.test(id)) return text(DARK.city);
     return text(DARK.label);
   }

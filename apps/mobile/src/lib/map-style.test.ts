@@ -30,6 +30,14 @@ describe("dark map", () => {
     expect(leftover).toEqual([]);
   });
 
+  it("draws buildings at every zoom, light and dark", () => {
+    for (const layers of [light.layers, style.layers]) {
+      const building = layers.find((l) => l.id === "building") as { maxzoom?: number } | undefined;
+      expect(building).toBeDefined();
+      expect(building?.maxzoom).toBeUndefined();
+    }
+  });
+
   it("draws no light patterns on the dark map", () => {
     expect(style.layers.filter((l) => l.paint && "fill-pattern" in l.paint).map((l) => l.id)).toEqual([]);
   });
@@ -44,7 +52,6 @@ describe("dark map", () => {
     ["street names", DARK.roadLabel, DARK.land, 7],
     ["place names", DARK.label, DARK.land, 7],
     ["building edges", DARK.buildingEdge, DARK.land, 1.5],
-    ["house numbers", DARK.houseNumber, DARK.land, 4.5],
     ["water names", DARK.waterLabel, DARK.water, 7],
   ])("%s reach their contrast", (_, fg, bg, min) => {
     expect(contrast(fg, bg)).toBeGreaterThanOrEqual(min);

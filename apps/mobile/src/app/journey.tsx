@@ -167,16 +167,17 @@ export default function JourneyScreen() {
             )}
           </View>
         </View>
-        {follow === null && (
-          <View style={styles.recenter}>
-            <MapButton icon="locate" onPress={() => setFollow("heading")} accessibilityLabel={t("walk.recenter")} />
-          </View>
-        )}
       </SafeAreaView>
 
       <BottomSheet
         stops={SHEET_STOPS}
         initial={0}
+        // Bottom right, just above the sheet, where every other map keeps it.
+        accessory={
+          follow === null && (
+            <MapButton icon="locate" onPress={() => setFollow("heading")} accessibilityLabel={t("walk.recenter")} />
+          )
+        }
         header={
           <View style={styles.head}>
             {view && !arrived && (
@@ -298,7 +299,6 @@ const styles = StyleSheet.create({
   meters: { color: "#FFFFFF", fontSize: 30, lineHeight: 36, fontWeight: 800 },
   instruction: { color: "#FFFFFF", fontSize: 19, lineHeight: 25, fontWeight: 700 },
   detail: { color: "#FFFFFF", opacity: 0.85, marginTop: 4 },
-  recenter: { alignItems: "flex-end", paddingTop: 12 },
   head: { gap: 12, paddingBottom: 8 },
   actions: { flexDirection: "row", gap: 10 },
   steps: { gap: 6, paddingBottom: 48 },
