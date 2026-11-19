@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   BackHandler,
@@ -11,17 +11,23 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
+  Easing,
+  Extrapolation,
+  interpolate,
   type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withRepeat,
   withSequence,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 import { PrimaryButton } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
@@ -68,6 +74,9 @@ const RING = "#FFC21A";
 /** Grey with 3:1 contrast on the page, for the other steps' dots. */
 const OUTLINE = "#878F9C";
 const FINGER = 44;
+/** Swiping between steps: the caption leaves fast (ease-out) and the next one springs in from the far side. */
+const LEAVE = { duration: 170, easing: Easing.bezier(0.23, 1, 0.32, 1) };
+const ENTER = { damping: 22, stiffness: 260, mass: 0.9 };
 
 /** Loop a track of [duration ms, value] moves forever; each track starts with a jump to its start. */
 function loop(track: Array<[number, number]>) {
@@ -269,6 +278,66 @@ function Walkthrough({ layout, onBack }: { layout: HomeLayout; onBack: () => voi
   const step = steps[index] as Step;
   const last = index === steps.length - 1;
 
+  // The caption is a pager: it follows a sideways drag and turns the page on distance or a flick.
+  const dx = useSharedValue(0);
+  const entering = useRef(0);
+  const turn = (dir: 1 | -1) => {
+    if (index + dir < 0) return onBack();
+    entering.current = dir;
+    setIndex(index + dir);
+  };
+  // The new caption first renders off to the side the old one left by, then springs in from the other.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dx is stable; run once per page turn.
+  useEffect(() => {
+    const dir = entering.current;
+    entering.current = 0;
+    if (!dir) return;
+    if (reduced) {
+      dx.value = 0;
+      return;
+    }
+    dx.value = dir * width * 0.4;
+    dx.value = withSpring(0, ENTER);
+  }, [index]);
+  const leave = (dir: 1 | -1) => {
+    if (reduced || index + dir < 0) return turn(dir);
+    dx.value = withTiming(-dir * width, LEAVE, (done) => {
+      if (done) scheduleOnRN(turn, dir);
+    });
+  };
+  const lastIndex = steps.length - 1;
+  const swipe = Gesture.Pan()
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-14, 14])
+    .onChange((e) => {
+      // Past the last step there is no page: the caption gives a little, with more resistance the further it goes.
+      const t = e.translationX;
+      dx.value = index === lastIndex && t < 0 ? -width * 0.12 * (1 - Math.exp(t / (width * 0.4))) : t;
+    })
+    .onEnd((e) => {
+      const t = e.translationX;
+      const dir = t < 0 ? 1 : -1;
+      const far = Math.abs(t) > width * 0.22;
+      // A flick: a short, fast drag the right way also turns the page.
+      const flick = Math.abs(e.velocityX) > 450 && Math.abs(t) > 24 && Math.sign(e.velocityX) === Math.sign(t);
+      if ((far || flick) && !(dir === 1 && index === lastIndex)) {
+        if (reduced || index + dir < 0) {
+          dx.value = withSpring(0, ENTER);
+          scheduleOnRN(turn, dir);
+          return;
+        }
+        dx.value = withTiming(-dir * width, LEAVE, (done) => {
+          if (done) scheduleOnRN(turn, dir);
+        });
+        return;
+      }
+      dx.value = withSpring(0, { ...ENTER, velocity: e.velocityX });
+    });
+  const captionStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(Math.abs(dx.value), [0, width * 0.5], [1, 0], Extrapolation.CLAMP),
+    transform: [{ translateX: dx.value }],
+  }));
+
   // The phone fills what the caption leaves; k turns screenshot pixels into points.
   const phoneH = Math.min(height - insets.top - insets.bottom - 300, ((width - 96) * IMG_H) / IMG_W);
   const phoneW = (phoneH * IMG_W) / IMG_H;
@@ -331,7 +400,7 @@ function Walkthrough({ layout, onBack }: { layout: HomeLayout; onBack: () => voi
     <ThemedView style={[styles.flex, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
       <View style={styles.topBar}>
         <Pressable
-          onPress={() => (index > 0 ? setIndex(index - 1) : onBack())}
+          onPress={() => leave(-1)}
           accessibilityRole="button"
           accessibilityLabel={t("common.back")}
           hitSlop={4}
@@ -354,44 +423,57 @@ function Walkthrough({ layout, onBack }: { layout: HomeLayout; onBack: () => voi
         </Pressable>
       </View>
 
-      {/* The picture says nothing a screen reader needs: the caption below carries it. */}
-      <View
-        style={[styles.phone, { width: phoneW, height: phoneH, borderRadius: 34 * k * 2, shadowColor: theme.shadow }]}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Image source={images[0]} style={styles.fill} accessibilityIgnoresInvertColors />
-        {images[1] && (
-          <Animated.Image source={images[1]} style={[styles.fill, secondStyle]} accessibilityIgnoresInvertColors />
-        )}
-        <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
-        <Animated.View pointerEvents="none" style={[styles.finger, fingerStyle]} />
-      </View>
+      <GestureDetector gesture={swipe}>
+        <View style={styles.flex}>
+          {/* The picture says nothing a screen reader needs: the caption below carries it. */}
+          <View
+            style={[
+              styles.phone,
+              { width: phoneW, height: phoneH, borderRadius: 34 * k * 2, shadowColor: theme.shadow },
+            ]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Image source={images[0]} style={styles.fill} accessibilityIgnoresInvertColors />
+            {images[1] && (
+              <Animated.Image source={images[1]} style={[styles.fill, secondStyle]} accessibilityIgnoresInvertColors />
+            )}
+            <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
+            <Animated.View pointerEvents="none" style={[styles.finger, fingerStyle]} />
+          </View>
 
-      <View style={styles.caption}>
-        <ThemedText type="caption" themeColor="textSecondary" style={styles.bold}>
-          {t("welcome.stepOf", { step: index + 1, total: steps.length })}
-        </ThemedText>
-        <ThemedText type="title3" accessibilityRole="header" accessibilityLiveRegion="polite">
-          {title}
-        </ThemedText>
-        <ThemedText type="default" themeColor="textSecondary" style={styles.body}>
-          {body}
-        </ThemedText>
-        <View style={styles.dots}>
-          {steps.map((_, i) => (
-            <View
-              // biome-ignore lint/suspicious/noArrayIndexKey: one dot per step, in order.
-              key={i}
-              style={[styles.dot, { backgroundColor: i === index ? theme.tint : OUTLINE }, i === index && styles.dotOn]}
+          <View style={styles.caption}>
+            <Animated.View style={[styles.captionText, captionStyle]}>
+              <ThemedText type="caption" themeColor="textSecondary" style={styles.bold}>
+                {t("welcome.stepOf", { step: index + 1, total: steps.length })}
+              </ThemedText>
+              <ThemedText type="title3" accessibilityRole="header" accessibilityLiveRegion="polite">
+                {title}
+              </ThemedText>
+              <ThemedText type="default" themeColor="textSecondary" style={styles.body}>
+                {body}
+              </ThemedText>
+            </Animated.View>
+            <View style={styles.dots}>
+              {steps.map((_, i) => (
+                <View
+                  // biome-ignore lint/suspicious/noArrayIndexKey: one dot per step, in order.
+                  key={i}
+                  style={[
+                    styles.dot,
+                    { backgroundColor: i === index ? theme.tint : OUTLINE },
+                    i === index && styles.dotOn,
+                  ]}
+                />
+              ))}
+            </View>
+            <PrimaryButton
+              title={last ? t("welcome.start") : t("welcome.next")}
+              onPress={() => (last ? finish(layout) : leave(1))}
             />
-          ))}
+          </View>
         </View>
-        <PrimaryButton
-          title={last ? t("welcome.start") : t("welcome.next")}
-          onPress={() => (last ? finish(layout) : setIndex(index + 1))}
-        />
-      </View>
+      </GestureDetector>
     </ThemedView>
   );
 }
@@ -462,6 +544,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   caption: { flex: 1, justifyContent: "flex-end", paddingHorizontal: 24, gap: 8 },
+  captionText: { gap: 8 },
   body: { minHeight: 48 },
   dots: { flexDirection: "row", gap: 6, alignSelf: "center", marginVertical: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },

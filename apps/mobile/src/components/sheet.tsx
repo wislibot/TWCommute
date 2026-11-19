@@ -37,6 +37,7 @@ export function BottomSheet({
   initial = 1,
   snap,
   onSnap,
+  scrollY: sharedScrollY,
 }: {
   header: ReactNode;
   children: ReactNode;
@@ -49,6 +50,8 @@ export function BottomSheet({
   snap?: number;
   /** The stop the sheet came to rest at after a drag. */
   onSnap?: (index: number) => void;
+  /** Receives how far the sheet's list is scrolled, for things outside the sheet that react to it. */
+  scrollY?: SharedValue<number>;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -57,7 +60,8 @@ export function BottomSheet({
   const lowest = heights[0] ?? 0;
   const highest = heights[heights.length - 1] ?? screen;
   const height = useSharedValue(heights[initial] ?? lowest);
-  const scrollY = useSharedValue(0);
+  const ownScrollY = useSharedValue(0);
+  const scrollY = sharedScrollY ?? ownScrollY;
   const [at, setAt] = useState(initial);
   const scrolls = at === heights.length - 1;
   const listScrolls = useSharedValue(scrolls);

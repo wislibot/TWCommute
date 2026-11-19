@@ -3,7 +3,18 @@ import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/components/home/live";
 import { PlaceButtons } from "@/components/home/saved";
 import { Icon } from "@/components/icon";
@@ -27,6 +38,14 @@ import { useSettings } from "@/lib/store";
 /** The sheet's resting heights: the map nearly whole, half and half, the list nearly whole. */
 const STOPS = [0.3, 0.56, 0.92];
 const FULL = STOPS.length - 1;
+/** The Map pill rides the list like a ball: a little hop, then it drops out; it springs back up with a bounce. */
+const PILL_H = 52;
+const HOP = { duration: 110, easing: Easing.out(Easing.quad) };
+const DROP = { duration: 230, easing: Easing.in(Easing.quad) };
+// Measured on the simulator: about 24% overshoot, a smaller rebound, settled in about half a second.
+const BOUNCE = { damping: 12, stiffness: 260, mass: 0.8 };
+/** Scrolled this far in one direction before the pill reacts, so a jittery thumb does not flicker it. */
+const SLACK = 12;
 
 /**
  * Home, map first (chosen at first launch): the live map with buses and trains moving on top, and a
@@ -43,6 +62,7 @@ export function MapHome() {
   const here = useHere();
   const { target } = here;
   const [stop, setStop] = useState(1);
+  const pill = useMapPill(stop === FULL, insets.bottom + 20);
   const vehicles = useVehicles(target ? bboxAround(target, 0.02) : null);
   // The stops around you, tappable like on the full map: one thing picked at a time.
   const [zoom, setZoom] = useState(15);
@@ -117,6 +137,7 @@ export function MapHome() {
         divider
         snap={stop}
         onSnap={setStop}
+        scrollY={pill.listY}
         accessory={
           <>
             {place && (
@@ -156,9 +177,14 @@ export function MapHome() {
         </SheetScrollView>
       </BottomSheet>
 
-      {/* With the list up, the map is one tap away, as AllTrails does it. */}
-      {stop === FULL && (
-        <View style={[styles.pillRow, { bottom: insets.bottom + 20 }]} pointerEvents="box-none">
+      {/* With the list up, the map is one tap away, as AllTrails does it; it steps aside while you read down. */}
+      {pill.mounted && (
+        <Animated.View
+          style={[styles.pillRow, { bottom: insets.bottom + 20 }, pill.style]}
+          pointerEvents={pill.shown ? "box-none" : "none"}
+          accessibilityElementsHidden={!pill.shown}
+          importantForAccessibility={pill.shown ? "auto" : "no-hide-descendants"}
+        >
           <Pressable
             onPress={() => setStop(1)}
             accessibilityRole="button"
@@ -173,10 +199,77 @@ export function MapHome() {
               {t("home.map")}
             </ThemedText>
           </Pressable>
-        </View>
+        </Animated.View>
       )}
     </ThemedView>
   );
+}
+
+/**
+ * The Map pill's show and hide: shown while the list is up, except while the rider scrolls down it;
+ * scrolling back up (or reaching the top) brings it back. With reduced motion it only fades.
+ */
+function useMapPill(listUp: boolean, bottom: number) {
+  const reduced = useReducedMotion();
+  const listY = useSharedValue(0);
+  const away = PILL_H + bottom + 24;
+  const y = useSharedValue(away);
+  const fade = useSharedValue(0);
+  const up = useSharedValue(listUp);
+  // Where the last direction change happened, and which way the list is going since.
+  const anchor = useSharedValue(0);
+  const want = useSharedValue(false);
+  const [mounted, setMounted] = useState(listUp);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    up.value = listUp;
+    if (listUp) setMounted(true);
+  }, [listUp, up]);
+
+  useAnimatedReaction(
+    () => ({ at: listY.value, list: up.value }),
+    (now, before) => {
+      let next = want.value;
+      if (!now.list) next = false;
+      else if (!before?.list || now.at <= 0) {
+        next = true;
+        anchor.value = now.at;
+      } else {
+        // Scrolling down hides it, scrolling up shows it, each after SLACK points one way.
+        if ((want.value && now.at < anchor.value) || (!want.value && now.at > anchor.value)) anchor.value = now.at;
+        if (want.value && now.at - anchor.value > SLACK) next = false;
+        if (!want.value && anchor.value - now.at > SLACK) next = true;
+        if (next !== want.value) anchor.value = now.at;
+      }
+      if (next === want.value) return;
+      want.value = next;
+      scheduleOnRN(setShown, next);
+      if (reduced) {
+        y.value = 0;
+        fade.value = withTiming(next ? 1 : 0, { duration: 160 });
+        return;
+      }
+      if (next) {
+        fade.value = withTiming(1, { duration: 120 });
+        y.value = withSpring(0, BOUNCE);
+      } else {
+        y.value = withSequence(withTiming(-10, HOP), withTiming(away, DROP));
+        fade.value = withSequence(withTiming(1, HOP), withTiming(0, DROP));
+      }
+    },
+    [reduced, away],
+  );
+
+  // Unmount once it has left and the list is no longer up.
+  useEffect(() => {
+    if (listUp || shown) return;
+    const t = setTimeout(() => setMounted(false), 400);
+    return () => clearTimeout(t);
+  }, [listUp, shown]);
+
+  const style = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateY: y.value }] }));
+  return { listY, mounted, shown, style };
 }
 
 const styles = StyleSheet.create({
