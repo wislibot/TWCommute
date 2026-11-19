@@ -41,6 +41,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError((err as Error).message, null);
   }
   if (!res.ok) throw new ApiError(`HTTP ${res.status}`, res.status);
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -65,6 +66,9 @@ export const api = {
   departures: (stopId: string) => request<DepartureBoard>(`/v1/stops/${encodeURIComponent(stopId)}/departures`),
   bikes: (b: BBox) => request<{ stations: BikeStation[] }>(`/v1/bikes?${qs({ ...b })}`),
   vehicles: (b: BBox, locale: Locale) => request<VehiclesResponse>(`/v1/vehicles?${qs({ ...b, locale })}`),
+  /** One tap on the Pro test sheet: what was chosen, never who (see apps/api/src/interest.ts). */
+  interest: (body: Record<string, string | boolean>) =>
+    request<void>("/v1/interest", { method: "POST", body: JSON.stringify(body) }),
   /** `rider`: `stop` (the stop they came from) or `lat`/`lon` (where they are), or neither. */
   route: (id: string, rider: Record<string, string | number>, locale: Locale) =>
     request<RouteView>(`/v1/routes/${encodeURIComponent(id)}?${qs({ ...rider, locale })}`),

@@ -4,7 +4,7 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
   default: { getItem: vi.fn(), setItem: vi.fn(), removeItem: vi.fn() },
 }));
 
-const { draftToRequest, useDraft } = await import("./store");
+const { draftToRequest, FREE_STOPS, useDraft } = await import("./store");
 
 describe("draft", () => {
   const here = { lat: 25.0478, lon: 121.517 };
@@ -44,10 +44,10 @@ describe("draft", () => {
     });
   });
 
-  it("caps vias and clamps dwell time", () => {
+  it("caps vias at the free stops and clamps dwell time", () => {
     const s = useDraft.getState();
     for (let i = 0; i < 7; i++) s.addVia();
-    expect(useDraft.getState().vias).toHaveLength(5);
+    expect(useDraft.getState().vias).toHaveLength(FREE_STOPS);
     useDraft.getState().setDwell(0, 9999);
     expect(useDraft.getState().vias[0]?.dwellMinutes).toBe(720);
     useDraft.getState().setPlace("via:1", here);

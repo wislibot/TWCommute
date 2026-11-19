@@ -68,6 +68,7 @@ export default function RootLayout() {
             <Stack.Screen name="stop/[id]" options={{ title: t("stop.departures") }} />
             <Stack.Screen name="bike/[id]" options={{ title: t("leg.BICYCLE") }} />
             <Stack.Screen name="settings" options={{ title: t("settings.title") }} />
+            <Stack.Screen name="pro" options={{ title: t("pro.title") }} />
           </Stack>
           <JourneyRunner />
         </ThemeProvider>

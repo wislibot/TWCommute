@@ -481,5 +481,54 @@
         "body": "Tap the small map, or pull the page down, to watch buses live."
       }
     }
+  },
+  "pro": {
+    "title": "TWCommute Pro",
+    "soon": "Coming soon",
+    "intro": "Pro isn't for sale yet. Before we build it, we'd like to know if it would be worth it to you. Everything you use today stays free.",
+    "settingsRow": "Coming soon. Tell us what it's worth",
+    "settingsRowDone": "Thanks. You'll see it here first",
+    "adds": "What Pro would add",
+    "f": {
+      "widgets": {
+        "title": "Home-screen widgets",
+        "body": "The next departures from your places, without opening the app"
+      },
+      "alerts": {
+        "title": "Leave-now alerts",
+        "body": "A notification when it's time to walk out, for Home, Work and School"
+      },
+      "stops": {
+        "title": "Longer days",
+        "body": "Plan a day with more than 2 stops"
+      },
+      "tpass": {
+        "title": "TPASS savings",
+        "body": "How much your pass saved you each month"
+      },
+      "offline": {
+        "title": "Offline maps",
+        "body": "Maps and timetables without mobile data"
+      },
+      "looks": {
+        "title": "App icons and bus colours",
+        "body": "Make the app yours"
+      }
+    },
+    "free": "Always free: live times, the live map, trip planning, YouBike and every language.",
+    "pick": "Which would you choose?",
+    "yearly": "Yearly",
+    "yearlyPrice": "NT$390 a year",
+    "yearlyNote": "About NT$32 a month",
+    "monthly": "Monthly",
+    "monthlyPrice": "NT$45 a month",
+    "trip": "Trip pass",
+    "tripPrice": "NT$99",
+    "tripNote": "14 days, doesn't renew",
+    "fair": "What feels fair per month?",
+    "fairNone": "Nothing",
+    "notify": "Tell me when Pro is ready",
+    "notified": "Thanks! You'll see it here first.",
+    "privacy": "Nothing is charged and there's no sign-up. This page only counts taps: no names, no device IDs, no location."
   }
 }

@@ -42,6 +42,8 @@ Confirmed: 8.57M visitors in 2025, 76.4% independent travelers ([CNA](https://ww
 | Tourist Pass | NT$99 / 14 days (non-renewing) | Pro for a trip |
 | Later | commission | THSR / day-tour affiliate links (Klook, KKday) |
 
+**Before payments: the Pro test sheet.** Settings → TWCommute Pro, "Add a stop" once a day already has the 2 free stops, or the link `twcommute://pro` shows what Pro would add and its three prices, asks what feels fair per month, and offers "Tell me when Pro is ready". Nothing can be bought. Each step is sent to `POST /v1/interest` with only the day, the choice, the language and the platform, plus whether this install is doing it for the first time (so people are counted without any id). The API appends them to `INTEREST_PATH`; read the results with `pnpm --filter @twc/api exec tsx src/interest-cli.ts <INTEREST_PATH>`. Pass: at least 5% of the people who open it ask to be told, and NT$45 sits inside the range people call fair.
+
 Subscriptions via RevenueCat (App Store / Play billing). Costs are mostly fixed: one VM for OTP plus the TDX tier, and they do not grow with users.
 
 ## Risks

@@ -243,6 +243,7 @@ function ServerSettings() {
 /** Settings: Home layout and places, language, display (pinyin), TPASS pass, server, about. */
 export default function SettingsScreen() {
   const { t } = useTranslation();
+  const theme = useTheme();
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const settings = useSettings();
@@ -251,6 +252,19 @@ export default function SettingsScreen() {
     <ThemedView style={styles.flex}>
       <ScreenHeader title={t("settings.title")} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 40 }]}>
+        <Group>
+          <Row
+            first
+            icon="sparkle"
+            iconBg={theme.brandTint}
+            iconColor={theme.brandOnTint}
+            title={t("pro.title")}
+            subtitle={settings.pro.notified ? t("pro.settingsRowDone") : t("pro.settingsRow")}
+            chevron
+            onPress={() => router.push({ pathname: "/pro", params: { from: "settings" } })}
+          />
+        </Group>
+
         <HomeSettings />
 
         <Group header={t("settings.language")}>

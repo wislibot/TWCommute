@@ -84,6 +84,14 @@ describe("API server", () => {
     expect(passes.map((p: { id: string }) => p.id)).toContain("kpntp");
   });
 
+  it("accepts a Pro interest tap and rejects anything else", async () => {
+    const app = await createServer(deps());
+    const ok = { event: "notify", plan: "yearly", source: "settings", locale: "en", platform: "ios", first: true };
+    expect((await app.inject({ method: "POST", url: "/v1/interest", payload: ok })).statusCode).toBe(204);
+    const bad = { ...ok, deviceId: "abc", event: "buy" };
+    expect((await app.inject({ method: "POST", url: "/v1/interest", payload: bad })).statusCode).toBe(400);
+  });
+
   it("asks for the access key when one is set, except on health", async () => {
     const app = await createServer(deps({ apiToken: "k".repeat(32) }));
     const url = "/v1/bikes?minLat=25&minLon=121.5&maxLat=25.05&maxLon=121.55";

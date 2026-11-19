@@ -12,7 +12,8 @@ import { Group, IconButton, Row, Segmented } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
 import { formatTime } from "@/lib/format";
 import { useCurrentPosition, useLocale } from "@/lib/hooks";
-import { type DraftVia, draftToRequest, type PlaceTarget, useDraft, useSettings } from "@/lib/store";
+import { addStopOrPro } from "@/lib/pro";
+import { type DraftVia, draftToRequest, FREE_STOPS, type PlaceTarget, useDraft, useSettings } from "@/lib/store";
 import { toTaipeiIso } from "@/lib/time";
 
 type When = "now" | "depart" | "arrive";
@@ -204,7 +205,7 @@ export default function PlanScreen() {
             {draft.vias.length < MAX_VIAS && (
               <OnLine node="add" above below>
                 <Pressable
-                  onPress={draft.addVia}
+                  onPress={addStopOrPro}
                   accessibilityRole="button"
                   style={({ pressed }) => [
                     styles.addStop,
@@ -216,7 +217,9 @@ export default function PlanScreen() {
                     {t("plan.addStop")}
                   </ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
-                    {t("plan.stopsCount", { count: draft.vias.length, max: MAX_VIAS })}
+                    {draft.vias.length < FREE_STOPS
+                      ? t("plan.stopsCount", { count: draft.vias.length, max: FREE_STOPS })
+                      : "Pro"}
                   </ThemedText>
                 </Pressable>
               </OnLine>

@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type Itinerary, type Locale, MAX_VIAS, type PlaceInput, type PlanRequestInput } from "@twc/contracts";
+import type { Itinerary, Locale, PlaceInput, PlanRequestInput } from "@twc/contracts";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { JourneyState } from "./journey";
@@ -7,6 +7,16 @@ import type { JourneyState } from "./journey";
 /** Home's two arrangements: the live map with a sheet, or the next commute first. */
 export type HomeLayout = "map" | "commute";
 export const SAVED_KINDS = ["home", "work", "school"] as const;
+export type ProEvent = "view" | "plan" | "fair" | "notify";
+export type ProPlan = "yearly" | "monthly" | "trip";
+export type ProFair = "0" | "30" | "45" | "60" | "90";
+/** The Pro test sheet (Pro cannot be bought yet): the steps this install has done, and its answers. */
+export interface ProInterest {
+  done: ProEvent[];
+  plan: ProPlan | null;
+  fair: ProFair | null;
+  notified: boolean;
+}
 export type SavedKind = (typeof SAVED_KINDS)[number];
 
 interface SettingsState {
@@ -29,6 +39,8 @@ interface SettingsState {
   homeLayout: HomeLayout | null;
   /** The rider's own places, kept on the phone until accounts exist. */
   savedPlaces: Partial<Record<SavedKind, PlaceInput>>;
+  pro: ProInterest;
+  setPro: (change: Partial<ProInterest>) => void;
   setHomeLayout: (layout: HomeLayout) => void;
   savePlace: (kind: SavedKind, place: PlaceInput | null) => void;
   addRecentAsk: (q: string, a: string) => void;
@@ -65,6 +77,8 @@ export const useSettings = create<SettingsState>()(
       recentAsks: [],
       homeLayout: null,
       savedPlaces: {},
+      pro: { done: [], plan: null, fair: null, notified: false },
+      setPro: (change) => set((s) => ({ pro: { ...s.pro, ...change } })),
       setHomeLayout: (homeLayout) => set({ homeLayout }),
       savePlace: (kind, place) =>
         set((s) => {
@@ -133,6 +147,11 @@ interface DraftState {
 }
 
 export const DEFAULT_DWELL_MINUTES = 60;
+/**
+ * Stops along the way a day can have for free. The API takes up to MAX_VIAS (5); the rest is for Pro,
+ * which cannot be bought yet, so "Add a stop" past this opens the Pro test sheet (lib/pro.ts).
+ */
+export const FREE_STOPS = 2;
 
 let counter = 0;
 const newId = () => `via-${Date.now().toString(36)}-${counter++}`;
@@ -155,7 +174,7 @@ export const useDraft = create<DraftState>()((set) => ({
     }),
   addVia: () =>
     set((s) =>
-      s.vias.length >= MAX_VIAS
+      s.vias.length >= FREE_STOPS
         ? s
         : { vias: [...s.vias, { id: newId(), place: null, dwellMinutes: DEFAULT_DWELL_MINUTES }] },
     ),
@@ -172,7 +191,7 @@ export const useDraft = create<DraftState>()((set) => ({
     set({
       from,
       to,
-      vias: vias.slice(0, MAX_VIAS).map((place) => ({ id: newId(), place, dwellMinutes: DEFAULT_DWELL_MINUTES })),
+      vias: vias.slice(0, FREE_STOPS).map((place) => ({ id: newId(), place, dwellMinutes: DEFAULT_DWELL_MINUTES })),
     }),
 }));
 

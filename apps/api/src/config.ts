@@ -19,6 +19,8 @@ const EnvSchema = z.object({
    * writes them; try-it.sh builds data/otp-<region>/places.json. Stops and stations only when unset.
    */
   PLACES_PATH: z.string().optional(),
+  /** Where the Pro test sheet's taps are kept (JSON lines, no ids); see src/interest.ts. */
+  INTEREST_PATH: z.string().optional(),
   /** Bus legs departing within this window get the TDX live-ETA overlay. */
   LIVE_OVERLAY_WINDOW_MIN: z.coerce.number().int().positive().default(45),
 });

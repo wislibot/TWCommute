@@ -6,6 +6,7 @@ import { BBox, Locale, PlanRequest, WalkQuery } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import { z } from "zod";
+import { InterestEvent, recordInterest } from "./interest";
 import type { IngestClient } from "./lib/ingest-client";
 import type { OtpClient } from "./otp/client";
 import { OtpError } from "./otp/client";
@@ -25,6 +26,8 @@ export interface ApiDeps {
   planRateLimitPerMin: number;
   /** OpenStreetMap places for search (a JSON file of PlaceRow); stops and stations only when unset. */
   placesPath?: string;
+  /** Where the Pro test sheet's taps are appended as JSON lines; logged only when unset. */
+  interestPath?: string;
   /** When set, /v1 routes other than /v1/health need `Authorization: Bearer <apiToken>`. */
   apiToken?: string;
   now?: () => Date;
@@ -193,6 +196,15 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
       return reply.code(400).send({ error: "bbox_too_large" });
     const lang = Locale.safeParse(locale).data ?? "en";
     return vehiclesIn(b, lang, { ingest: deps.ingest, shapes, rail, ...(deps.now ? { now: deps.now } : {}) });
+  });
+
+  // The Pro test sheet: counts interest before Pro can be bought (see interest.ts for what is kept).
+  app.post("/v1/interest", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req, reply) => {
+    const parsed = InterestEvent.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: "invalid_request" });
+    if (deps.interestPath) await recordInterest(parsed.data, deps.interestPath, deps.now?.() ?? new Date());
+    else req.log.info({ interest: parsed.data }, "pro interest");
+    return reply.code(204).send();
   });
 
   app.get("/v1/tpass/passes", async () => ({

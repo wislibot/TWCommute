@@ -116,7 +116,9 @@ export default function AskScreen() {
     for (const [i, v] of it.vias.entries()) draft.setDwell(i, v.stay ?? DEFAULT_DWELL_MINUTES);
     draft.setTime(it.time ? nextTime(it.time, it.tomorrow) : null);
     draft.setArriveBy(it.time ? it.arrive_by : false);
-    const summary = [from?.label ?? t("common.currentLocation"), ...places.map((p) => p.label), to.label].join(" → ");
+    // Past the free stops the planner keeps the first ones, so the answer names only those.
+    const kept = useDraft.getState().vias.map((v) => v.place?.label ?? "");
+    const summary = [from?.label ?? t("common.currentLocation"), ...kept, to.label].join(" → ");
     return { kind: "day", said, summary };
   };
 

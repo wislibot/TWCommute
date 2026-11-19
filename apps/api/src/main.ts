@@ -12,6 +12,7 @@ async function main() {
     planRateLimitPerMin: config.PLAN_RATE_LIMIT_PER_MIN,
     apiToken: config.API_TOKEN,
     placesPath: config.PLACES_PATH,
+    interestPath: config.INTEREST_PATH,
     logger: true,
   });
   const close = async () => {

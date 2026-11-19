@@ -1,4 +1,3 @@
-import { MAX_VIAS } from "@twc/contracts";
 import { router } from "expo-router";
 import { useIncomingShare } from "expo-sharing";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +9,7 @@ import { ThemedView } from "@/components/themed-view";
 import { useTheme } from "@/hooks/use-theme";
 import { useCurrentPosition, useLocale } from "@/lib/hooks";
 import { readShare, type SharedPlace } from "@/lib/shared-place";
-import { draftToRequest, useDraft, useSettings } from "@/lib/store";
+import { draftToRequest, FREE_STOPS, useDraft, useSettings } from "@/lib/store";
 
 /** How long to wait for a location fix before routing from the last known place instead. */
 const FIX_WAIT_MS = 4000;
@@ -50,7 +49,7 @@ export default function SharedScreen() {
         // A route with stops: the whole day goes on the plan screen; too many stops are said first.
         routed.current = true;
         useDraft.getState().loadTrip(trip.from && label(trip.from), trip.vias.map(label), label(trip.to));
-        if (trip.vias.length > MAX_VIAS) return setDropped(trip.vias.length - MAX_VIAS);
+        if (trip.vias.length > FREE_STOPS) return setDropped(trip.vias.length - FREE_STOPS);
         return router.replace("/plan");
       }
       setPlace(trip.to);
@@ -87,7 +86,7 @@ export default function SharedScreen() {
       <View style={styles.body}>
         {dropped > 0 ? (
           <>
-            <ThemedText type="subtitle">{t("shared.tooMany", { count: dropped, max: MAX_VIAS })}</ThemedText>
+            <ThemedText type="subtitle">{t("shared.tooMany", { count: dropped, max: FREE_STOPS })}</ThemedText>
             <PrimaryButton title={t("shared.openDay")} icon="route" onPress={() => router.replace("/plan")} />
           </>
         ) : failed ? (

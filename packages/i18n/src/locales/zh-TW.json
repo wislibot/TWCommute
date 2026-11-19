@@ -481,5 +481,54 @@
         "body": "點小地圖，或把頁面往下拉，就能即時看公車。"
       }
     }
+  },
+  "pro": {
+    "title": "TWCommute Pro",
+    "soon": "即將推出",
+    "intro": "Pro 還沒開賣。開發之前，我們想先知道它對你值不值得。你現在用的功能都會繼續免費。",
+    "settingsRow": "即將推出，告訴我們它值多少",
+    "settingsRowDone": "謝謝！推出時會先在這裡通知你",
+    "adds": "Pro 會多出什麼",
+    "f": {
+      "widgets": {
+        "title": "桌面小工具",
+        "body": "不用打開 App，就看到常用地點的下一班車"
+      },
+      "alerts": {
+        "title": "出門提醒",
+        "body": "該出門時發通知，家、公司和學校都適用"
+      },
+      "stops": {
+        "title": "更長的一日遊",
+        "body": "一天可以排超過 2 個地點"
+      },
+      "tpass": {
+        "title": "TPASS 省多少",
+        "body": "每個月月票幫你省下多少錢"
+      },
+      "offline": {
+        "title": "離線地圖",
+        "body": "沒有行動網路也能看地圖和時刻表"
+      },
+      "looks": {
+        "title": "App 圖示與公車配色",
+        "body": "打造你自己的 App"
+      }
+    },
+    "free": "永遠免費：即時到站、即時地圖、路線規劃、YouBike 和所有語言。",
+    "pick": "你會選哪一個？",
+    "yearly": "年訂",
+    "yearlyPrice": "每年 NT$390",
+    "yearlyNote": "每月約 NT$32",
+    "monthly": "月訂",
+    "monthlyPrice": "每月 NT$45",
+    "trip": "旅程通行證",
+    "tripPrice": "NT$99",
+    "tripNote": "14 天，不會自動續訂",
+    "fair": "你覺得每月多少錢合理？",
+    "fairNone": "不付費",
+    "notify": "Pro 推出時通知我",
+    "notified": "謝謝！推出時會先在這裡通知你。",
+    "privacy": "不會收費，也不用註冊。這一頁只計算點擊次數：沒有姓名、裝置識別碼或位置。"
   }
 }

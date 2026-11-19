@@ -10,6 +10,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { formatTime } from "@/lib/format";
 import { useLocale } from "@/lib/hooks";
+import { addStopOrPro } from "@/lib/pro";
 import { type PlaceTarget, useDraft } from "@/lib/store";
 import { toTaipeiIso } from "@/lib/time";
 
@@ -192,8 +193,7 @@ export function DaySentence({ onFind }: { onFind: () => void }) {
       {draft.vias.length < MAX_VIAS && (
         <Pressable
           onPress={() => {
-            draft.addVia();
-            pick(`via:${draft.vias.length}`);
+            if (addStopOrPro()) pick(`via:${draft.vias.length}`);
           }}
           accessibilityRole="button"
           style={({ pressed: down }) => [styles.add, { borderColor: theme.tint }, down && pressed]}
