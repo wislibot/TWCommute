@@ -176,8 +176,10 @@ export async function searchStops(
       e.kind === "place"
         ? `place:${normalizeName(name)}:${Math.round(e.lat * 100)}:${Math.round(e.lon * 100)}`
         : `${e.kind}:${e.modes.join()}:${normalizeName(name)}`;
-    if (seen.has(key)) continue;
+    // The places file can list one OSM object twice (a school's outline split across tiles): one result.
+    if (seen.has(key) || seen.has(e.id)) continue;
     seen.add(key);
+    seen.add(e.id);
     results.push({
       id: e.id,
       name,

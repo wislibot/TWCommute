@@ -103,6 +103,9 @@ describe("places from OpenStreetMap", () => {
     ["osm:w4", "國立清華大學", "National Tsing Hua University", 24.7917, 120.9924, "清大;國立清華大學"],
     ["osm:n5", "國立清華大學", "National Tsing Hua University", 24.7918, 120.9925, null],
     ["osm:w6", "新竹市政府", "Hsinchu City Government", 24.8065, 120.9693, null],
+    // One school listed twice with points that round apart (the app keys its list by id).
+    ["osm:w7", "西門國小", "Ximen Elementary School", 24.99535, 121.30504, null],
+    ["osm:w7", "西門國小", "Ximen Elementary School", 24.9951, 121.30436, null],
   ]);
   const idx = new StopIndex({ query: vi.fn().mockResolvedValue(stops) }, Date.now, places);
   const bigCity = { lat: 24.8094, lon: 120.9755 };
@@ -117,6 +120,10 @@ describe("places from OpenStreetMap", () => {
     // The point and the campus outline of one university are one result.
     expect((await searchStops("清大", "zh-TW", { index: idx })).map((r) => r.id)).toEqual(["osm:w4"]);
     expect(places).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an OSM object listed twice only once", async () => {
+    expect((await searchStops("Ximen Elementary", "en", { index: idx })).map((r) => r.id)).toEqual(["osm:w7"]);
   });
 
   it("finds a city government by its city hall", async () => {
