@@ -6,7 +6,18 @@ import type { JourneyState } from "./journey";
 
 /** Home's two arrangements: the live map with a sheet, or the next commute first. */
 export type HomeLayout = "map" | "commute";
-export const SAVED_KINDS = ["home", "work", "school"] as const;
+/** Places a rider can save for free; adding another opens the Pro test sheet (lib/pro.ts). */
+export const FREE_PLACES = 3;
+/** A place the rider saved, under a name they chose, in any language ("家", "Dorm", "아르바이트"). */
+export interface SavedPlace extends PlaceInput {
+  id: string;
+  name: string;
+}
+/** A trip the rider started to a saved place, at Taipei's hour of day: how Home guesses the next one. */
+export interface PlaceTrip {
+  id: string;
+  hour: number;
+}
 export type ProEvent = "view" | "plan" | "fair" | "notify";
 export type ProPlan = "yearly" | "monthly" | "trip";
 export type ProFair = "0" | "30" | "45" | "60" | "90";
@@ -17,7 +28,6 @@ export interface ProInterest {
   fair: ProFair | null;
   notified: boolean;
 }
-export type SavedKind = (typeof SAVED_KINDS)[number];
 
 interface SettingsState {
   /** null = follow the device language. */
@@ -37,12 +47,18 @@ interface SettingsState {
   recentAsks: Array<{ q: string; a: string }>;
   /** Which Home the rider chose at first launch; null until they have chosen (Home then shows the welcome). */
   homeLayout: HomeLayout | null;
-  /** The rider's own places, kept on the phone until accounts exist. */
-  savedPlaces: Partial<Record<SavedKind, PlaceInput>>;
+  /** The rider's own places, in their order, kept on the phone (no account). */
+  savedPlaces: SavedPlace[];
+  /** The last trips started to saved places, newest first (at most 60). */
+  placeTrips: PlaceTrip[];
   pro: ProInterest;
   setPro: (change: Partial<ProInterest>) => void;
   setHomeLayout: (layout: HomeLayout) => void;
-  savePlace: (kind: SavedKind, place: PlaceInput | null) => void;
+  /** Set a saved place's location, or add one (`"new"`, named after the place until renamed). */
+  savePlace: (id: string, place: PlaceInput) => void;
+  renamePlace: (id: string, name: string) => void;
+  removePlace: (id: string) => void;
+  noteTrip: (id: string, hour: number) => void;
   addRecentAsk: (q: string, a: string) => void;
   setLocale: (locale: Locale | null) => void;
   setPinyin: (on: boolean) => void;
@@ -76,17 +92,26 @@ export const useSettings = create<SettingsState>()(
       dayView: null,
       recentAsks: [],
       homeLayout: null,
-      savedPlaces: {},
+      savedPlaces: [],
+      placeTrips: [],
       pro: { done: [], plan: null, fair: null, notified: false },
       setPro: (change) => set((s) => ({ pro: { ...s.pro, ...change } })),
       setHomeLayout: (homeLayout) => set({ homeLayout }),
-      savePlace: (kind, place) =>
+      savePlace: (id, place) =>
         set((s) => {
-          const savedPlaces = { ...s.savedPlaces };
-          if (place) savedPlaces[kind] = place;
-          else delete savedPlaces[kind];
-          return { savedPlaces };
+          if (id !== "new")
+            return { savedPlaces: s.savedPlaces.map((p) => (p.id === id ? { ...place, id, name: p.name } : p)) };
+          if (s.savedPlaces.length >= FREE_PLACES) return s;
+          return { savedPlaces: [...s.savedPlaces, { ...place, id: newPlaceId(), name: place.label ?? "" }] };
         }),
+      renamePlace: (id, name) =>
+        set((s) => ({ savedPlaces: s.savedPlaces.map((p) => (p.id === id ? { ...p, name } : p)) })),
+      removePlace: (id) =>
+        set((s) => ({
+          savedPlaces: s.savedPlaces.filter((p) => p.id !== id),
+          placeTrips: s.placeTrips.filter((t) => t.id !== id),
+        })),
+      noteTrip: (id, hour) => set((s) => ({ placeTrips: [{ id, hour }, ...s.placeTrips].slice(0, 60) })),
       addRecentAsk: (q, a) =>
         set((s) => ({ recentAsks: [{ q, a }, ...s.recentAsks.filter((r) => r.q !== q)].slice(0, 3) })),
       setLocale: (locale) => set({ locale }),
@@ -100,18 +125,41 @@ export const useSettings = create<SettingsState>()(
     {
       name: "twc-settings",
       storage: createJSONStorage(() => AsyncStorage),
+      // 1: Home/Work/School slots became a list of named places; old ones keep their slot's name.
+      version: 1,
+      migrate: async (state, version) => {
+        const s = state as Record<string, unknown>;
+        if (version < 1) {
+          const { default: i18n } = await import("./i18n");
+          s.savedPlaces = fromSlots(s.savedPlaces as OldSlots | undefined, (kind) => i18n.t(`home.place.${kind}`));
+          s.placeTrips = [];
+        }
+        return s as unknown as SettingsState;
+      },
       // The returned callback runs after loading, whether it succeeded or failed.
       onRehydrateStorage: () => () => markLoaded(),
     },
   ),
 );
 
-/** Which field a search/pick screen should fill. */
-export type PlaceTarget = "from" | "to" | `via:${number}` | `save:${SavedKind}`;
+let placeCount = 0;
+const newPlaceId = () => `place-${Date.now().toString(36)}-${placeCount++}`;
+
+type OldSlots = Partial<Record<"home" | "work" | "school", PlaceInput>>;
+/** Settings before version 1 kept places in Home/Work/School slots: a list, each named after its slot. */
+export function fromSlots(old: OldSlots | undefined, nameOf: (kind: "home" | "work" | "school") => string) {
+  return (["home", "work", "school"] as const).flatMap((kind) => {
+    const place = old?.[kind];
+    return place ? [{ ...place, id: kind, name: nameOf(kind) }] : [];
+  });
+}
+
+/** Which field a search/pick screen should fill; `save:new` adds a saved place, `save:<id>` moves one. */
+export type PlaceTarget = "from" | "to" | `via:${number}` | `save:${string}`;
 
 /** Fill a search or map pick's target: a field of the trip being planned, or one of the rider's places. */
 export function setTarget(target: PlaceTarget, place: PlaceInput) {
-  if (target.startsWith("save:")) useSettings.getState().savePlace(target.slice(5) as SavedKind, place);
+  if (target.startsWith("save:")) useSettings.getState().savePlace(target.slice(5), place);
   else useDraft.getState().setPlace(target as Exclude<PlaceTarget, `save:${string}`>, place);
 }
 

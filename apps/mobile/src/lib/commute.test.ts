@@ -2,19 +2,32 @@ import type { Itinerary, Leg } from "@twc/contracts";
 import { describe, expect, it } from "vitest";
 import { leaveSoon, nextPlaces } from "./commute";
 
-const home = { lat: 24.8, lon: 120.97, label: "Home" };
-const work = { lat: 24.78, lon: 121.0, label: "Work" };
-const school = { lat: 24.79, lon: 120.99, label: "School" };
+const dorm = { id: "a", name: "宿舍", lat: 24.8, lon: 120.97 };
+const lab = { id: "b", name: "Lab", lat: 24.78, lon: 121.0 };
+const gym = { id: "c", name: "체육관", lat: 24.79, lon: 120.99 };
+const ids = (places: { id: string }[]) => places.map((p) => p.id);
 
 describe("nextPlaces", () => {
-  it("goes out in the morning and back home later", () => {
-    expect(nextPlaces({ home, work, school }, 8, null)).toEqual(["work", "school", "home"]);
-    expect(nextPlaces({ home, work, school }, 18, null)).toEqual(["home", "work", "school"]);
-    expect(nextPlaces({ home, work }, 1, null)).toEqual(["home", "work"]);
+  it("keeps the saved order until the rider has habits", () => {
+    expect(ids(nextPlaces([dorm, lab, gym], [], 8, null))).toEqual(["a", "b", "c"]);
+  });
+
+  it("puts first where the rider usually goes at this time of day", () => {
+    const trips = [
+      { id: "b", hour: 8 },
+      { id: "b", hour: 9 },
+      { id: "a", hour: 18 },
+      { id: "a", hour: 19 },
+      { id: "c", hour: 23 },
+    ];
+    expect(ids(nextPlaces([dorm, lab, gym], trips, 8, null))).toEqual(["b", "a", "c"]);
+    expect(ids(nextPlaces([dorm, lab, gym], trips, 18, null))).toEqual(["a", "b", "c"]);
+    // 23:00 is within 2 hours of 01:00 across midnight.
+    expect(ids(nextPlaces([dorm, lab, gym], trips, 1, null))).toEqual(["c", "a", "b"]);
   });
 
   it("leaves out the place you are at", () => {
-    expect(nextPlaces({ home, work }, 18, { lat: 24.8001, lon: 120.9701 })).toEqual(["work"]);
+    expect(ids(nextPlaces([dorm, lab], [], 18, { lat: 24.8001, lon: 120.9701 }))).toEqual(["b"]);
   });
 });
 

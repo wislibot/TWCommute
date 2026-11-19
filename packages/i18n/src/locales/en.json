@@ -180,9 +180,12 @@
     "homeLayoutHint": "How Home opens.",
     "replay": "Show the walkthrough again",
     "places": "Your places",
-    "placesHint": "Stored only on this phone.",
-    "notSet": "Not set",
-    "remove": "Remove"
+    "placesHint": "Up to {{count}} places, named your way. Stored only on this phone.",
+    "remove": "Remove",
+    "placesLeft_one": "{{count}} more free",
+    "placesLeft_other": "{{count}} more free",
+    "placeName": "Place name",
+    "movePlace": "Move"
   },
   "errors": {
     "network": "Can't reach the TWCommute server. Check your connection and the server address in Settings.",
@@ -215,13 +218,11 @@
       "school": "School"
     },
     "goTo": "Go to {{place}}",
-    "setPlace": "Set {{place}}",
-    "set": "Set",
     "minutes_one": "{{count}} min",
     "minutes_other": "{{count}} min",
     "nextTrip": "Your next trip",
     "addPlacesTitle": "Add your places",
-    "addPlacesBody": "Save Home and Work, and this card tells you when to leave.",
+    "addPlacesBody": "Save up to 3 places, named your way, and this card tells you when to leave.",
     "leaveNow": "Leave now",
     "leaveIn_one": "Leave in {{count}} min",
     "leaveIn_other": "Leave in {{count}} min",
@@ -230,7 +231,9 @@
     "arriveAt": "arrive {{time}}",
     "tpassCovered": "TPASS covered",
     "go": "Go",
-    "nextDepartures": "Next departures"
+    "nextDepartures": "Next departures",
+    "add": "Add",
+    "addPlace": "Add a place"
   },
   "pick": {
     "hint": "Move the map until the pin is on the place.",
@@ -458,7 +461,7 @@
       },
       "s2": {
         "title": "Your places, one tap",
-        "body": "Save Home, Work and School. Each shows how long the trip takes right now."
+        "body": "Save up to 3 places and name them as you like. Each shows how long the trip takes right now."
       },
       "s3": {
         "title": "Swipe up for the list",
@@ -490,13 +493,17 @@
     "settingsRowDone": "Thanks. You'll see it here first",
     "adds": "What Pro would add",
     "f": {
+      "places": {
+        "title": "More saved places",
+        "body": "Save more than 3 places"
+      },
       "widgets": {
         "title": "Home-screen widgets",
         "body": "The next departures from your places, without opening the app"
       },
       "alerts": {
         "title": "Leave-now alerts",
-        "body": "A notification when it's time to walk out, for Home, Work and School"
+        "body": "A notification when it's time to walk out, for each of your places"
       },
       "stops": {
         "title": "Longer days",

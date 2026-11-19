@@ -180,9 +180,12 @@
     "homeLayoutHint": "ホームの表示方法。",
     "replay": "使い方をもう一度見る",
     "places": "よく行く場所",
-    "placesHint": "この端末にだけ保存されます。",
-    "notSet": "未設定",
-    "remove": "削除"
+    "placesHint": "{{count}}か所まで、好きな名前で保存できます。この端末にだけ保存されます。",
+    "remove": "削除",
+    "placesLeft_one": "あと{{count}}か所無料",
+    "placesLeft_other": "あと{{count}}か所無料",
+    "placeName": "場所の名前",
+    "movePlace": "場所を変更"
   },
   "errors": {
     "network": "TWCommuteのサーバーに接続できません。通信環境と、設定のサーバーアドレスをご確認ください。",
@@ -215,13 +218,11 @@
       "school": "学校"
     },
     "goTo": "{{place}}へ",
-    "setPlace": "{{place}}を設定",
-    "set": "設定",
     "minutes_one": "{{count}}分",
     "minutes_other": "{{count}}分",
     "nextTrip": "次の移動",
     "addPlacesTitle": "よく行く場所を追加",
-    "addPlacesBody": "自宅と職場を保存すると、出発時刻をこのカードでお知らせします。",
+    "addPlacesBody": "場所を3つまで好きな名前で保存すると、このカードが出発時刻を知らせます。",
     "leaveNow": "今すぐ出発",
     "leaveIn_one": "{{count}}分後に出発",
     "leaveIn_other": "{{count}}分後に出発",
@@ -230,7 +231,9 @@
     "arriveAt": "{{time}}着",
     "tpassCovered": "TPASS対象",
     "go": "出発",
-    "nextDepartures": "まもなく発車"
+    "nextDepartures": "まもなく発車",
+    "add": "追加",
+    "addPlace": "場所を追加"
   },
   "pick": {
     "hint": "ピンが場所に重なるように地図を動かしてください。",
@@ -458,7 +461,7 @@
       },
       "s2": {
         "title": "よく行く場所はワンタップ",
-        "body": "自宅・職場・学校を保存すると、今から何分かかるか表示します。"
+        "body": "場所を3つまで好きな名前で保存。今からの所要時間がそれぞれに表示されます。"
       },
       "s3": {
         "title": "上にスワイプで一覧",
@@ -490,13 +493,17 @@
     "settingsRowDone": "ありがとうございます。公開時はまずここでお知らせします",
     "adds": "Pro で増えること",
     "f": {
+      "places": {
+        "title": "保存できる場所を増やす",
+        "body": "4か所以上を保存"
+      },
       "widgets": {
         "title": "ホーム画面ウィジェット",
         "body": "アプリを開かずに、よく行く場所からの次の便がわかります"
       },
       "alerts": {
         "title": "出発アラート",
-        "body": "出かける時間になったら通知。自宅・職場・学校で使えます"
+        "body": "出かける時間になったら通知。保存したすべての場所で使えます"
       },
       "stops": {
         "title": "もっと長い一日",

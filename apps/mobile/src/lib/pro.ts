@@ -4,8 +4,8 @@ import { api } from "./api";
 import i18n from "./i18n";
 import { FREE_STOPS, type ProEvent, useDraft, useSettings } from "./store";
 
-/** Where the Pro sheet was opened from: Settings, "Add a stop" past the free stops, or a link. */
-export type ProSource = "settings" | "stops" | "link";
+/** Where the Pro sheet was opened from: Settings, a stop or saved place past the free ones, or a link. */
+export type ProSource = "settings" | "stops" | "places" | "link";
 
 /** Add a stop to the day; past the free stops, open the Pro sheet instead. Returns whether one was added. */
 export function addStopOrPro(): boolean {

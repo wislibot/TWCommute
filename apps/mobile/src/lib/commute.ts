@@ -1,25 +1,31 @@
 import type { Itinerary, Leg, LegTime, Locale, PlaceInput, PlanRequestInput } from "@twc/contracts";
 import { distanceMeters } from "./geo";
-import type { SavedKind } from "./store";
+import type { PlaceTrip, SavedPlace } from "./store";
 
 /** Closer than this, you are already at the place: no trip to it. */
 const THERE_METERS = 300;
 
+/** Hours apart on the clock, so 23:00 and 01:00 are 2 apart. */
+const hoursApart = (a: number, b: number) => Math.min(Math.abs(a - b), 24 - Math.abs(a - b));
+
 /**
- * The rider's saved places in the order they most likely want to go next: mornings out (Work,
- * School, then Home), afternoons and evenings back (Home first). A place you are standing at is left
- * out. `hour` is Taipei's hour of the day.
+ * The rider's saved places in the order they most likely want to go next. Places are named freely
+ * ("家", "Dorm"), so the order comes from the rider's own trips: the place they most often set off
+ * to within 2 hours of this time of day comes first, then the rest in their saved order. A place you
+ * are standing at is left out. `hour` is Taipei's hour of the day; nothing leaves the phone.
  */
 export function nextPlaces(
-  saved: Partial<Record<SavedKind, PlaceInput>>,
+  saved: readonly SavedPlace[],
+  trips: readonly PlaceTrip[],
   hour: number,
   here: { lat: number; lon: number } | null,
-): SavedKind[] {
-  const order: SavedKind[] = hour >= 4 && hour < 12 ? ["work", "school", "home"] : ["home", "work", "school"];
-  return order.filter((k) => {
-    const p = saved[k];
-    return p !== undefined && !(here && distanceMeters(here, p) < THERE_METERS);
-  });
+): SavedPlace[] {
+  const habit = (id: string) => trips.filter((t) => t.id === id && hoursApart(t.hour, hour) <= 2).length;
+  return saved
+    .filter((p) => !(here && distanceMeters(here, p) < THERE_METERS))
+    .map((p, i) => ({ p, i, n: habit(p.id) }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map(({ p }) => p);
 }
 
 /** A trip from where you are to a saved place, leaving now. */

@@ -2,7 +2,7 @@ import type { PlaceInput } from "@twc/contracts";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
@@ -10,7 +10,7 @@ import { leaveSoon, nextPlaces, tripTo } from "@/lib/commute";
 import { formatTime, routeName } from "@/lib/format";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
 import { deviceLocale } from "@/lib/i18n";
-import { draftToRequest, SAVED_KINDS, type SavedKind, useDraft, useSettings } from "@/lib/store";
+import { draftToRequest, FREE_PLACES, type SavedPlace, useDraft, useSettings } from "@/lib/store";
 
 /** Taipei's hour of the day, for which trip is likely next. */
 const taipeiHour = (now: number) =>
@@ -40,9 +40,11 @@ function useTrip(place: PlaceInput | undefined, from: PlaceInput | null) {
 
 /**
  * Open the routes from where you are to a place, leaving now. The planner holds the same trip, so
- * the rider can change it from the results.
+ * the rider can change it from the results. A saved place's trip is noted, so Home learns which place
+ * comes next at this time of day.
  */
-export function goTo(place: PlaceInput, currentLabel: string) {
+export function goTo(place: PlaceInput, currentLabel: string, savedId?: string) {
+  if (savedId) useSettings.getState().noteTrip(savedId, taipeiHour(Date.now()));
   const draft = useDraft.getState();
   draft.loadTrip(null, [], place);
   draft.setTime(null);
@@ -55,62 +57,61 @@ export function goTo(place: PlaceInput, currentLabel: string) {
   router.push("/results");
 }
 
-/** Choose (or change) one of the rider's places in search. */
-export const choosePlace = (kind: SavedKind) =>
-  router.push({ pathname: "/search", params: { target: `save:${kind}` } });
+/** Move one of the rider's places, in search (`id`), or add one; past the free places, open Pro instead. */
+export function choosePlace(id?: string) {
+  if (!id && useSettings.getState().savedPlaces.length >= FREE_PLACES)
+    return router.push({ pathname: "/pro", params: { from: "places" } });
+  router.push({ pathname: "/search", params: { target: `save:${id ?? "new"}` } });
+}
+
+/** The first letter of a place's name, for its round button: "宿" for 宿舍, "L" for Lab. */
+const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? "·";
 
 /**
- * The rider's places as four big round buttons (Home, Work, School, Add), each with how long the
- * trip there takes right now. An empty one opens search to set it.
+ * The rider's places (up to three, named their way) as big round buttons, each with how long the trip
+ * there takes right now, then Add while there is room and Edit once there are places. A long press
+ * opens Settings to rename or move them.
  */
 export function PlaceButtons({ here }: { here: { lat: number; lon: number } | null }) {
   const { t } = useTranslation();
   const saved = useSettings((s) => s.savedPlaces);
   const from = useFrom(here);
   return (
-    <View style={styles.buttons}>
-      {SAVED_KINDS.map((kind) => (
-        <PlaceButton key={kind} kind={kind} place={saved[kind]} from={from} />
+    <View style={[styles.buttons, saved.length < FREE_PLACES - 1 && styles.buttonsStart]}>
+      {saved.map((place) => (
+        <PlaceButton key={place.id} place={place} from={from} />
       ))}
-      <RoundPlace
-        icon="plus"
-        label={t("home.edit")}
-        outline
-        onPress={() => router.push("/settings")}
-        a11y={t("home.editPlaces")}
-      />
+      {saved.length < FREE_PLACES && (
+        <RoundPlace icon="plus" label={t("home.add")} outline onPress={() => choosePlace()} a11y={t("home.addPlace")} />
+      )}
+      {saved.length > 0 && (
+        <RoundPlace
+          icon="tune"
+          label={t("home.edit")}
+          outline
+          onPress={() => router.push("/settings")}
+          a11y={t("home.editPlaces")}
+        />
+      )}
     </View>
   );
 }
 
-function PlaceButton({
-  kind,
-  place,
-  from,
-}: {
-  kind: SavedKind;
-  place: PlaceInput | undefined;
-  from: PlaceInput | null;
-}) {
+function PlaceButton({ place, from }: { place: SavedPlace; from: PlaceInput | null }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { soon, now } = useTrip(place, from);
   const minutes = soon ? Math.max(1, Math.round((Date.parse(soon.arrive) - now) / 60_000)) : null;
   return (
     <RoundPlace
-      icon={kind}
-      label={t(`home.place.${kind}`)}
-      outline={!place}
-      onPress={() => (place ? goTo(place, t("common.currentLocation")) : choosePlace(kind))}
-      onLongPress={() => choosePlace(kind)}
-      a11y={
-        place
-          ? t("home.goTo", { place: t(`home.place.${kind}`) })
-          : t("home.setPlace", { place: t(`home.place.${kind}`) })
-      }
+      initial={initial(place.name)}
+      label={place.name}
+      onPress={() => goTo(place, t("common.currentLocation"), place.id)}
+      onLongPress={() => router.push("/settings")}
+      a11y={t("home.goTo", { place: place.name })}
     >
-      <ThemedText type="caption" style={[styles.bold, { color: place ? theme.success : theme.textSecondary }]}>
-        {place ? (minutes === null ? " " : t("home.minutes", { count: minutes })) : t("home.set")}
+      <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
+        {minutes === null ? " " : t("home.minutes", { count: minutes })}
       </ThemedText>
     </RoundPlace>
   );
@@ -118,6 +119,7 @@ function PlaceButton({
 
 function RoundPlace({
   icon,
+  initial: letter,
   label,
   outline,
   onPress,
@@ -125,7 +127,9 @@ function RoundPlace({
   a11y,
   children,
 }: {
-  icon: "home" | "work" | "school" | "plus";
+  icon?: IconName;
+  /** A letter in place of the icon: a saved place's first. */
+  initial?: string;
   label: string;
   outline?: boolean;
   onPress: () => void;
@@ -150,9 +154,13 @@ function RoundPlace({
             : { backgroundColor: theme.brandTint },
         ]}
       >
-        <Icon name={icon} size={24} color={outline ? theme.textSecondary : theme.brandOnTint} />
+        {icon ? (
+          <Icon name={icon} size={24} color={outline ? theme.textSecondary : theme.brandOnTint} />
+        ) : (
+          <ThemedText style={[styles.initial, { color: theme.brandOnTint }]}>{letter}</ThemedText>
+        )}
       </View>
-      <ThemedText type="smallBold" numberOfLines={1}>
+      <ThemedText type="smallBold" numberOfLines={1} style={styles.roundLabel}>
         {label}
       </ThemedText>
       {children}
@@ -162,23 +170,23 @@ function RoundPlace({
 
 /**
  * The next trip, big: "Leave in 4 min" for the place the rider most likely heads to now, its first
- * ride and when they arrive, and Go. Swipe for the other places. With no places saved yet, it asks
- * for Home and Work instead.
+ * ride and when they arrive, and Go. Swipe for the other places. With no place to go to yet, it asks
+ * the rider to add one.
  */
 export function NextTrips({ here }: { here: { lat: number; lon: number } | null }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const saved = useSettings((s) => s.savedPlaces);
+  const trips = useSettings((s) => s.placeTrips);
   const from = useFrom(here);
   const now = useNow(60_000);
-  const kinds = nextPlaces(saved, taipeiHour(now), here);
+  const places = nextPlaces(saved, trips, taipeiHour(now), here);
   const cardWidth = width - 32;
 
-  // Nothing to show a trip to: offer the places not saved yet (being near a saved one is not a reason).
-  const unsaved = SAVED_KINDS.filter((k) => !saved[k]).slice(0, 2);
-  if (kinds.length === 0 && unsaved.length === 0) return null;
-  if (kinds.length === 0)
+  // Nothing to show a trip to: offer to add a place while there is room.
+  if (places.length === 0 && saved.length >= FREE_PLACES) return null;
+  if (places.length === 0)
     return (
       <View style={[styles.hero, { backgroundColor: theme.tint }]}>
         <ThemedText type="label" style={styles.heroKicker}>
@@ -191,9 +199,7 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
           {t("home.addPlacesBody")}
         </ThemedText>
         <View style={styles.heroActions}>
-          {unsaved.map((k) => (
-            <HeroButton key={k} label={t(`home.place.${k}`)} icon={k} onPress={() => choosePlace(k)} />
-          ))}
+          <HeroButton label={t("home.addPlace")} icon="plus" onPress={() => choosePlace()} />
         </View>
       </View>
     );
@@ -207,31 +213,21 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.heroRow}
     >
-      {kinds.map((kind, i) => (
-        <HeroCard
-          key={kind}
-          kind={kind}
-          place={saved[kind] as PlaceInput}
-          from={from}
-          width={cardWidth}
-          page={i}
-          pages={kinds.length}
-        />
+      {places.map((place, i) => (
+        <HeroCard key={place.id} place={place} from={from} width={cardWidth} page={i} pages={places.length} />
       ))}
     </ScrollView>
   );
 }
 
 function HeroCard({
-  kind,
   place,
   from,
   width,
   page,
   pages,
 }: {
-  kind: SavedKind;
-  place: PlaceInput;
+  place: SavedPlace;
   from: PlaceInput | null;
   width: number;
   page: number;
@@ -255,7 +251,7 @@ function HeroCard({
     <View style={[styles.hero, { width, backgroundColor: theme.tint }]}>
       <View style={styles.heroTop}>
         <ThemedText type="label" style={[styles.heroKicker, styles.flex]}>
-          {t("home.nextTo", { place: t(`home.place.${kind}`) })}
+          {t("home.nextTo", { place: place.name })}
         </ThemedText>
         {pages > 1 && (
           <View style={styles.dots}>
@@ -288,9 +284,9 @@ function HeroCard({
           <View />
         )}
         <Pressable
-          onPress={() => goTo(place, t("common.currentLocation"))}
+          onPress={() => goTo(place, t("common.currentLocation"), place.id)}
           accessibilityRole="button"
-          accessibilityLabel={t("home.goTo", { place: t(`home.place.${kind}`) })}
+          accessibilityLabel={t("home.goTo", { place: place.name })}
           style={({ pressed: down }) => [styles.go, down && pressed]}
         >
           <ThemedText type="headline" style={{ color: theme.tint }}>
@@ -302,7 +298,7 @@ function HeroCard({
   );
 }
 
-function HeroButton({ label, icon, onPress }: { label: string; icon: SavedKind; onPress: () => void }) {
+function HeroButton({ label, icon, onPress }: { label: string; icon: IconName; onPress: () => void }) {
   const theme = useTheme();
   return (
     <Pressable
@@ -323,7 +319,11 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 700 },
   onInk: { color: "#FFFFFF" },
   buttons: { flexDirection: "row", justifyContent: "space-between" },
-  round: { alignItems: "center", gap: 4, minWidth: 72 },
+  // With one or no places the buttons sit together on the left instead of spreading apart.
+  buttonsStart: { justifyContent: "flex-start", gap: 16 },
+  round: { alignItems: "center", gap: 4, width: 76 },
+  roundLabel: { maxWidth: 76 },
+  initial: { fontSize: 24, lineHeight: 30, fontWeight: 800 },
   roundFace: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   heroRow: { gap: 12 },
   hero: { borderRadius: 24, padding: 20, gap: 6 },

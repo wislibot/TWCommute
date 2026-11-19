@@ -37,12 +37,14 @@ Confirmed: 8.57M visitors in 2025, 76.4% independent travelers ([CNA](https://ww
 
 | Tier | Price | Includes |
 | --- | --- | --- |
-| Free | — | Routing, live arrivals, YouBike map, 4 languages, up to 2 stops along the way, no ads |
-| Pro | NT$45/month or NT$390/year | Unlimited stops, saved routines + departure alerts, dock-risk alerts, later widgets / Live Activities |
+| Free | — | Routing, live arrivals, YouBike map, 4 languages, up to 2 stops along the way, 3 saved places named any way, no ads |
+| Pro | NT$45/month or NT$390/year | Up to 5 stops, more saved places, saved routines + departure alerts, dock-risk alerts, later widgets / Live Activities |
 | Tourist Pass | NT$99 / 14 days (non-renewing) | Pro for a trip |
 | Later | commission | THSR / day-tour affiliate links (Klook, KKday) |
 
-**Before payments: the Pro test sheet.** Settings → TWCommute Pro, "Add a stop" once a day already has the 2 free stops, or the link `twcommute://pro` shows what Pro would add and its three prices, asks what feels fair per month, and offers "Tell me when Pro is ready". Nothing can be bought. Each step is sent to `POST /v1/interest` with only the day, the choice, the language and the platform, plus whether this install is doing it for the first time (so people are counted without any id). The API appends them to `INTEREST_PATH`; read the results with `pnpm --filter @twc/api exec tsx src/interest-cli.ts <INTEREST_PATH>`. Pass: at least 5% of the people who open it ask to be told, and NT$45 sits inside the range people call fair.
+**Before payments: the Pro test sheet.** Settings → TWCommute Pro, "Add a stop" once a day already has the 2 free stops, "Add a place" once 3 are saved, or the link `twcommute://pro` shows what Pro would add and its three prices, asks what feels fair per month, and offers "Tell me when Pro is ready". Nothing can be bought. Each step is sent to `POST /v1/interest` with only the day, the choice, the language and the platform, plus whether this install is doing it for the first time (so people are counted without any id). The API appends them to `INTEREST_PATH`; read the results with `pnpm --filter @twc/api exec tsx src/interest-cli.ts <INTEREST_PATH>`. Pass: at least 5% of the people who open it ask to be told, and NT$45 sits inside the range people call fair.
+
+**Saved places.** No fixed Home, Work and School: a rider saves up to 3 places and names them in any language. With no fixed kinds, Home's next-trip card orders places by the rider's own habit: the place they most often set off to within 2 hours of this time of day comes first (`nextPlaces`, kept on the phone). Settings from before this change keep their places, named Home, Work and School in the rider's language.
 
 Subscriptions via RevenueCat (App Store / Play billing). Costs are mostly fixed: one VM for OTP plus the TDX tier, and they do not grow with users.
 

@@ -13,6 +13,7 @@ import { logPro, type ProSource } from "@/lib/pro";
 import { type ProFair, type ProPlan, useSettings } from "@/lib/store";
 
 const FEATURES: Array<{ key: string; icon: IconName }> = [
+  { key: "places", icon: "pin" },
   { key: "widgets", icon: "sparkle" },
   { key: "alerts", icon: "clock" },
   { key: "stops", icon: "route" },
@@ -26,7 +27,8 @@ const FAIR: ProFair[] = ["0", "30", "45", "60", "90"];
 /**
  * The Pro test sheet. Pro cannot be bought yet: this shows what it would add and its prices, and
  * counts who would choose which plan, what feels fair, and who wants to be told (lib/pro.ts).
- * Settings opens it with `?from=settings` and "Add a stop" past the free stops with `?from=stops`;
+ * Settings opens it with `?from=settings`, "Add a stop" past the free stops with `?from=stops`, adding
+ * a saved place past the free ones with `?from=places`;
  * anything else (a link sent to testers) counts as "link".
  */
 export default function ProScreen() {
@@ -34,7 +36,7 @@ export default function ProScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { from } = useLocalSearchParams<{ from?: string }>();
-  const source: ProSource = from === "settings" || from === "stops" ? from : "link";
+  const source: ProSource = from === "settings" || from === "stops" || from === "places" ? from : "link";
   const { pro, setPro } = useSettings();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: one view per opening.

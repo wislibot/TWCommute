@@ -11,8 +11,8 @@ export const InterestEvent = z.object({
   plan: z.enum(["yearly", "monthly", "trip"]).optional(),
   /** "What's fair per month?", in NT$; "90" means 90 or more. */
   fair: z.enum(["0", "30", "45", "60", "90"]).optional(),
-  /** Settings, "Add a stop" past the free stops, or a link sent to testers. */
-  source: z.enum(["settings", "stops", "link"]),
+  /** Settings, a stop or saved place past the free ones, or a link sent to testers. */
+  source: z.enum(["settings", "stops", "places", "link"]),
   locale: Locale,
   platform: z.enum(["ios", "android"]),
   /** The first time this install did this, so people can be counted without an id. */

@@ -180,9 +180,12 @@
     "homeLayoutHint": "홈 화면이 열리는 방식.",
     "replay": "사용법 다시 보기",
     "places": "자주 가는 곳",
-    "placesHint": "이 휴대폰에만 저장돼요.",
-    "notSet": "설정 안 됨",
-    "remove": "삭제"
+    "placesHint": "최대 {{count}}곳, 이름은 마음대로. 이 휴대폰에만 저장돼요.",
+    "remove": "삭제",
+    "placesLeft_one": "무료로 {{count}}곳 더",
+    "placesLeft_other": "무료로 {{count}}곳 더",
+    "placeName": "장소 이름",
+    "movePlace": "위치 변경"
   },
   "errors": {
     "network": "TWCommute 서버에 연결할 수 없어요. 네트워크와 설정의 서버 주소를 확인해 주세요.",
@@ -215,13 +218,11 @@
       "school": "학교"
     },
     "goTo": "{{place}}(으)로 가기",
-    "setPlace": "{{place}} 설정",
-    "set": "설정",
     "minutes_one": "{{count}}분",
     "minutes_other": "{{count}}분",
     "nextTrip": "다음 이동",
     "addPlacesTitle": "자주 가는 곳 추가",
-    "addPlacesBody": "집과 직장을 저장하면 이 카드가 언제 나갈지 알려 줘요.",
+    "addPlacesBody": "장소를 3곳까지 원하는 이름으로 저장하면, 이 카드가 출발 시간을 알려 줘요.",
     "leaveNow": "지금 출발",
     "leaveIn_one": "{{count}}분 후 출발",
     "leaveIn_other": "{{count}}분 후 출발",
@@ -230,7 +231,9 @@
     "arriveAt": "{{time}} 도착",
     "tpassCovered": "TPASS 적용",
     "go": "출발",
-    "nextDepartures": "곧 출발"
+    "nextDepartures": "곧 출발",
+    "add": "추가",
+    "addPlace": "장소 추가"
   },
   "pick": {
     "hint": "핀이 장소에 오도록 지도를 움직이세요.",
@@ -458,7 +461,7 @@
       },
       "s2": {
         "title": "자주 가는 곳은 한 번에",
-        "body": "집, 직장, 학교를 저장하면 지금 가면 몇 분 걸리는지 보여 줘요."
+        "body": "장소를 3곳까지 원하는 이름으로 저장하세요. 지금 가면 얼마나 걸리는지 각각 보여 줘요."
       },
       "s3": {
         "title": "위로 밀어 목록 보기",
@@ -490,13 +493,17 @@
     "settingsRowDone": "감사합니다. 출시되면 여기에서 먼저 알려 드려요",
     "adds": "Pro에 추가될 기능",
     "f": {
+      "places": {
+        "title": "더 많은 저장 장소",
+        "body": "3곳 넘게 저장"
+      },
       "widgets": {
         "title": "홈 화면 위젯",
         "body": "앱을 열지 않고 내 장소의 다음 차편 확인"
       },
       "alerts": {
         "title": "출발 알림",
-        "body": "나갈 시간이 되면 알림. 집, 직장, 학교에 사용"
+        "body": "나갈 시간이 되면 알림. 저장한 모든 장소에 사용"
       },
       "stops": {
         "title": "더 긴 하루 일정",
