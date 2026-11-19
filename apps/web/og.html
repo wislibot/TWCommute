@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- The link-preview image (1200x630). Render: see README.md. Not shipped as a page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Overpass"; font-weight: 400 800; src: url("src/fonts/overpass-latin.woff2") format("woff2"); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { background: #13294b; color: #fff; font-family: "Overpass", "PingFang TC", sans-serif; display: grid; grid-template-columns: 1fr 420px; }
+.text { padding: 72px 0 0 80px; display: grid; align-content: start; gap: 26px; }
+.sign { display: inline-grid; width: max-content; padding: 12px 20px 12px 16px; border-radius: 16px; background: #fff; color: #13294b; border-left: 10px solid #0f7f40; }
+.sign ruby { font-family: "PingFang TC", sans-serif; font-weight: 700; font-size: 44px; letter-spacing: 0.08em; }
+.sign rt { font-family: "Overpass"; font-size: 15px; font-weight: 600; letter-spacing: 0; color: #4b5563; }
+.sign span { font-weight: 600; font-size: 19px; }
+h1 { margin: 0; font-size: 84px; line-height: 1; font-weight: 800; letter-spacing: -0.02em; }
+p { margin: 0; font-size: 28px; font-weight: 600; color: #c7d3e6; display: flex; align-items: center; gap: 16px; }
+p img { width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 0 0 2px #2b4a7a; }
+.rail { position: absolute; left: 80px; right: 480px; bottom: 70px; height: 10px; border-radius: 5px; background: #0f7f40; }
+.rail::before, .rail::after { content: ""; position: absolute; top: -9px; width: 28px; height: 28px; border-radius: 50%; }
+.rail::before { left: -4px; background: #fff; box-shadow: inset 0 0 0 6px #0f7f40; }
+.rail::after { right: -4px; background: #f5b400; }
+.phone { margin-top: 60px; width: 340px; height: 760px; padding: 10px; border-radius: 46px; background: #0b1a33; box-shadow: 0 0 0 2px #2b4a7a; }
+.phone img { width: 100%; border-radius: 37px; display: block; }
+</style>
+</head>
+<body>
+<div class="text">
+  <div class="sign"><ruby lang="zh-Hant">新<rt>xīn</rt>竹<rt>zhú</rt>站<rt>zhàn</rt></ruby><span>Hsinchu Station</span></div>
+  <h1>Your bus,<br>live on the map.</h1>
+  <p><img src="src/img/mark.svg" alt="">twcommute.com&nbsp;&nbsp;·&nbsp;&nbsp;Keelung to Hsinchu</p>
+</div>
+<div><div class="phone"><img src="src/img/home-map.webp" alt=""></div></div>
+<div class="rail"></div>
+</body>
+</html>
