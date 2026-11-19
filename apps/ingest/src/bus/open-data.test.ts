@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { OpenBusEtaFeed, parseOpenBusEta, parseStopDirections } from "./open-data";
+import { OpenBusEtaFeed, parseOpenBusEta, parseOpenBusPositions, parseStopDirections } from "./open-data";
 
 const gz = (o: unknown) => new Uint8Array(gzipSync(JSON.stringify(o)));
 const stops = gz({
@@ -38,6 +38,50 @@ describe("parseOpenBusEta", () => {
 
   it("rejects an empty feed", () => {
     expect(() => parseOpenBusEta("TPE", gz({ BusInfo: [] }), new Map())).toThrow(/no rows/);
+  });
+});
+
+describe("parseOpenBusPositions", () => {
+  // Rows as GetBusData.gz serves them (2026-11-18): every value a string, local Taipei time.
+  const gps = gz({
+    EssentialInfo: { UpdateTime: "2026/11/18 22:57:15" },
+    BusInfo: [
+      {
+        BusID: "010-U3",
+        RouteID: "108440",
+        GoBack: "1",
+        Latitude: "25.051843",
+        Longitude: "121.543825",
+        Speed: "1",
+        Azimuth: "089",
+        DutyStatus: "1",
+        BusStatus: "0",
+        DataTime: "2026-11-18 22:58:29",
+      },
+      { BusID: "", RouteID: "1", GoBack: "0", Latitude: "25", Longitude: "121" },
+      { BusID: "KKA-1", RouteID: "2", GoBack: "2", Latitude: "x", Longitude: "121" },
+    ],
+  });
+
+  it("maps fixes to TDX positions on the route the city's id names", () => {
+    expect(parseOpenBusPositions("TPE", gps)).toEqual([
+      {
+        PlateNumb: "010-U3",
+        RouteUID: "TPE108440",
+        SubRouteUID: "TPE108440",
+        Direction: 1,
+        BusPosition: { PositionLat: 25.051843, PositionLon: 121.543825 },
+        Speed: 1,
+        Azimuth: 89,
+        DutyStatus: 1,
+        BusStatus: 0,
+        GPSTime: "2026-11-18T22:58:29+08:00",
+      },
+    ]);
+  });
+
+  it("rejects a feed with no usable buses", () => {
+    expect(() => parseOpenBusPositions("TPE", gz({ BusInfo: [] }))).toThrow(/no rows/);
   });
 });
 

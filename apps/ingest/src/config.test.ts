@@ -66,4 +66,22 @@ describe("loadConfig", () => {
     expect(estimatedCallsPerMinute(c)).toBeCloseTo(3 + 2 / 3 + 0.5 + 0.5 + (2 * 60) / 21600 + (3 * 60) / 43200, 6);
     expect(estimatedCallsPerMinute(c)).toBeLessThan(5);
   });
+
+  it("keeps the North Taiwan preset (try-it.sh north) within the free plan, map open", () => {
+    const c = loadConfig({
+      ...creds,
+      BUS_CITIES: "Taipei,NewTaipei,Taoyuan,Keelung,Hsinchu,HsinchuCounty",
+      BIKE_CITIES: "Taipei,NewTaipei,Taoyuan,Hsinchu,HsinchuCounty",
+      BUS_INTERCITY: "true",
+      BUS_INTERCITY_ROUTES: "auto",
+      BUS_ETA_INTERVAL_S: "240",
+      BIKE_AVAILABILITY_INTERVAL_S: "180",
+      VEHICLE_CITIES: "Taipei,NewTaipei",
+      VEHICLE_ETA_CITIES: "Taoyuan,Keelung,Hsinchu,HsinchuCounty",
+    });
+    // Taipei and New Taipei (bus times and GPS) and three YouBike cities are free: 5 TDX bus feeds
+    // every 4 min + 2 YouBike cities every 3 min + TRA delays and board + the slow lists.
+    expect(estimatedCallsPerMinute(c)).toBeCloseTo(5 / 4 + 2 / 3 + 0.5 + 0.5 + (2 * 60) / 21600 + (7 * 60) / 43200, 6);
+    expect(estimatedCallsPerMinute(c)).toBeLessThan(3.5);
+  });
 });

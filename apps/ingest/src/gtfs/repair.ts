@@ -1,3 +1,4 @@
+import { distanceMeters } from "../lib/geo";
 import { parseRecord, splitRecords } from "./csv";
 import { editRecords, quote } from "./csv-bytes";
 
@@ -136,6 +137,37 @@ function dropDangling(
 }
 
 /** Stops with location_type 1 (stations). */
+/** The longest real station walkway: TDX also links exits of stations tens of km apart. */
+export const MAX_PATHWAY_METERS = 1000;
+
+/**
+ * Each stop's coordinates, or its parent station's for nodes inside a station that have none of
+ * their own (TDX's stairs and escalators).
+ */
+function stopPoints(stops: CsvTable): Map<string, [number, number]> {
+  const [id, lat, lon, parent] = ["stop_id", "stop_lat", "stop_lon", "parent_station"].map((c) => stops.col(c)) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  const out = new Map<string, [number, number]>();
+  if (id < 0 || lat < 0 || lon < 0) return out;
+  const parents = new Map<string, string>();
+  for (const r of stops.records) {
+    const f = parseRecord(r);
+    const [a, b] = [Number(f[lat]), Number(f[lon])];
+    if (!f[id]) continue;
+    if (f[lat] && f[lon] && Number.isFinite(a) && Number.isFinite(b)) out.set(f[id] as string, [a, b]);
+    else if (parent >= 0 && f[parent]) parents.set(f[id] as string, f[parent] as string);
+  }
+  for (const [stop, station] of parents) {
+    const at = out.get(station);
+    if (at) out.set(stop, at);
+  }
+  return out;
+}
+
 function stationIds(stops: CsvTable): Set<string> {
   const id = stops.col("stop_id");
   const type = stops.col("location_type");
@@ -220,6 +252,21 @@ export function repairFeed(files: Map<string, string>, options: RepairOptions = 
       });
       const loops = before - pathways.records.length;
       if (loops) repairs.push({ file: "pathways.txt", rows: loops, what: "from and to the same stop: removed" });
+      // OTP walks a pathway in its traversal time whatever the distance: one from Taoyuan Airport's
+      // exit 1 to an exit in Da'an, Taipei (31 km) let trips "walk" there in 18 min (2026-11-18).
+      const points = stopPoints(stops);
+      const far = pathways.records.length;
+      pathways.records = pathways.records.filter((r) => {
+        const fields = parseRecord(r);
+        const [a, b] = [points.get(fields[from] ?? ""), points.get(fields[to] ?? "")];
+        return !a || !b || distanceMeters(a[0], a[1], b[0], b[1]) <= MAX_PATHWAY_METERS;
+      });
+      if (far > pathways.records.length)
+        repairs.push({
+          file: "pathways.txt",
+          rows: far - pathways.records.length,
+          what: `ends over ${MAX_PATHWAY_METERS} m apart: removed`,
+        });
     }
     mark("pathways.txt", pathways.records.length !== before);
   }

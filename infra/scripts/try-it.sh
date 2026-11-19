@@ -55,7 +55,7 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed. $2"; }
 
 usage() {
   cat >&2 <<EOF
-Choose a region: $SELF hsinchu  (or taipei)
+Choose a region: $SELF hsinchu  (or taipei, or north: Keelung to Hsinchu)
 Then, for the active region: $SELF start | stop | status | rebuild | autostart [on|off]
 EOF
   exit 1
@@ -71,6 +71,7 @@ preset() {
       BUS_CITIES=Taipei BIKE_CITIES=Taipei BUS_INTERCITY=false BUS_INTERCITY_ROUTES=""
       # Taipei's buses come from the city's free feed, so polling it every minute costs nothing.
       BUS_ETA_INTERVAL_S=60 BIKE_AVAILABILITY_INTERVAL_S=120 PRESET_BUILD_HEAP=4g PRESET_SERVE_HEAP=3g
+      VEHICLE_CITIES="" VEHICLE_ETA_CITIES="" STOP_REACH=""
       ;;
     hsinchu)
       # Hsinchu City, Zhubei and HSR Hsinchu, Baoshan and the Science Park, Zhudong, Zhunan. Intercity
@@ -82,6 +83,22 @@ preset() {
       # recording, polling every 3 minutes was as accurate as every minute (median 51 s vs 50 s off;
       # 5 minutes: 67 s), for a third of the calls.
       BUS_ETA_INTERVAL_S=180 BIKE_AVAILABILITY_INTERVAL_S=180 PRESET_BUILD_HEAP=3g PRESET_SERVE_HEAP=2g
+      VEHICLE_CITIES=Hsinchu,HsinchuCounty VEHICLE_ETA_CITIES="" STOP_REACH=""
+      ;;
+    north)
+      # Keelung, Taipei, New Taipei, Taoyuan and Hsinchu as one region, so trips between them (Taipei
+      # to Hsinchu, the airport to Taipei) are planned in one search. Taipei and New Taipei buses and
+      # YouBike in Taipei, New Taipei and Taoyuan come from the cities' free feeds; the rest from TDX.
+      REGION_NAME="North Taiwan" REGION_BBOX=120.85,24.67,121.80,25.30
+      BUS_CITIES=Taipei,NewTaipei,Taoyuan,Keelung,Hsinchu,HsinchuCounty
+      BIKE_CITIES=Taipei,NewTaipei,Taoyuan,Hsinchu,HsinchuCounty BUS_INTERCITY=true BUS_INTERCITY_ROUTES=auto
+      # Map buses: Taipei and New Taipei from the cities' free GPS files, the rest from their bus times
+      # (no GPS calls). The worst case with the map open stays near 3 of TDX's 5 requests/minute, and
+      # bus times poll only while riders ask about that city.
+      BUS_ETA_INTERVAL_S=240 BIKE_AVAILABILITY_INTERVAL_S=180 PRESET_BUILD_HEAP=6g PRESET_SERVE_HEAP=3g
+      VEHICLE_CITIES=Taipei,NewTaipei VEHICLE_ETA_CITIES=Taoyuan,Keelung,Hsinchu,HsinchuCounty
+      # Trains and intercity buses leave the box: map ~1 km around their stops outside it too.
+      STOP_REACH=1
       ;;
     *) return 1 ;;
   esac
@@ -200,7 +217,7 @@ build() {
   fi
   # prepare-otp keeps only trips serving the region (GTFS_BBOX); fetch-data clips the map (BBOX).
   DATA_DIR="$DATA_DIR" OTP_DIR="$OTP_DIR" BBOX="$REGION_BBOX" GTFS_BBOX="$REGION_BBOX" \
-    OTP_INGEST_URL="$INGEST_LOCAL_URL" SKIP_DOWNLOAD="$skip" QUIET_NEXT=1 infra/scripts/fetch-data.sh
+    OTP_INGEST_URL="$INGEST_LOCAL_URL" STOP_REACH="$STOP_REACH" SKIP_DOWNLOAD="$skip" QUIET_NEXT=1 infra/scripts/fetch-data.sh
   say "Building the route graph for $REGION_NAME (a few minutes)"
   rm -f "$OTP_DIR/graph.obj"
   OTP_DIR="$OTP_DIR" OTP_HEAP="$BUILD_HEAP" OTP_JAR="$OTP_JAR" JAVA="$JAVA" infra/scripts/otp-local.sh build \
@@ -297,6 +314,7 @@ start() {
   launch ingest env DATA_DIR="$DATA_DIR" GTFS_INDEX_PATH="$OTP_DIR/gtfs/tw.gtfs.zip" HOST=127.0.0.1 \
     PORT="$INGEST_PORT" PUBLIC_BASE_URL="$INGEST_LOCAL_URL" BUS_CITIES="$BUS_CITIES" BIKE_CITIES="$BIKE_CITIES" \
     BUS_INTERCITY="$BUS_INTERCITY" BUS_INTERCITY_ROUTES="$BUS_INTERCITY_ROUTES" BUS_ETA_INTERVAL_S="$BUS_ETA_INTERVAL_S" \
+    VEHICLE_CITIES="$VEHICLE_CITIES" VEHICLE_ETA_CITIES="$VEHICLE_ETA_CITIES" \
     TRA_DELAY_INTERVAL_S=120 BIKE_AVAILABILITY_INTERVAL_S="$BIKE_AVAILABILITY_INTERVAL_S" BIKE_STATIONS_INTERVAL_S=21600 \
     pnpm --filter @twc/ingest start
   # OTP reads YouBike docks from ingest once at start-up and does not retry, so wait for them.
@@ -349,7 +367,7 @@ autostart() {
   others="$(crontab -l 2>/dev/null | grep -vF "$AUTOSTART_TAG" || true)"
   case "${1:-on}" in
     on)
-      [ -n "$(active_region)" ] || die "Choose a region first: $SELF hsinchu  (or taipei)"
+      [ -n "$(active_region)" ] || die "Choose a region first: $SELF hsinchu  (or taipei, or north)"
       need crontab "Install cron: sudo apt install cron"
       local line
       # The wait lets the network come up; try-it.sh start then waits for TDX itself.
@@ -409,7 +427,7 @@ if [ "$EUID" -eq 0 ] && [ "${TRY_IT_ALLOW_ROOT:-}" != 1 ]; then
 fi
 mkdir -p "$RUN"
 case "${1:-}" in
-  taipei | hsinchu) check_prereqs; select_region "$1"; [ -f "$BUILT" ] || build; start ;;
+  taipei | hsinchu | north) check_prereqs; select_region "$1"; [ -f "$BUILT" ] || build; start ;;
   "" | start | rebuild)
     region="$(active_region)"
     [ -n "$region" ] || usage

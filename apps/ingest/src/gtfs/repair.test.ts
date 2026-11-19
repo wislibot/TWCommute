@@ -60,6 +60,29 @@ describe("repairFeed", () => {
     ]);
   });
 
+  it("drops pathways whose ends are kilometres apart, placing nodes at their station", () => {
+    const { changed, repairs } = repairFeed(
+      feed({
+        // Taoyuan Airport T1's exit 1 linked to stairs of Da'an station (31 km away), as TDX had it.
+        "stops.txt": [
+          "stop_id,stop_lat,stop_lon,location_type,parent_station",
+          "T1,25.081732,121.239555,1,",
+          "AIR1,25.081815,121.239268,2,T1",
+          "AIRLIFT,,,3,T1",
+          "DAAN,25.033369,121.543606,1,",
+          "DAANSTAIRS,,,3,DAAN",
+          "LOOSE,,,3,",
+        ].join("\n"),
+        "pathways.txt":
+          "pathway_id,from_stop_id,to_stop_id\nOK,AIR1,AIRLIFT\nFAR,AIR1,DAANSTAIRS\nUNKNOWN,AIR1,LOOSE\n",
+      }),
+    );
+    expect(changed.get("pathways.txt")).toBe(
+      "pathway_id,from_stop_id,to_stop_id\nOK,AIR1,AIRLIFT\nUNKNOWN,AIR1,LOOSE\n",
+    );
+    expect(repairs).toEqual([{ file: "pathways.txt", rows: 1, what: "ends over 1000 m apart: removed" }]);
+  });
+
   it("changes nothing in a consistent feed", () => {
     const r = repairFeed(feed({ "stops.txt": "stop_id,level_id\nS1,L1\n", "levels.txt": "level_id\nL1\n" }));
     expect(r.changed.size).toBe(0);

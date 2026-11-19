@@ -233,3 +233,29 @@ Found while running the Hsinchu region on a home Ubuntu server, during the 薔�
 **Search:**
 - OTP's `name` filter matches only the requested language's names and their exact spelling. In English, 清華大學 found nothing, and "Tsing Hua" found nothing either.
 - The API now searches its own index of every stop's Chinese and English names. It ignores case, spaces and punctuation and treats 臺 as 台, and loads from OTP once every 6 hours.
+
+### North Taiwan (Keelung to Hsinchu) — 2026-11-18 23:00 Taipei (Wednesday)
+
+`try-it.sh north`, box `120.85,24.67,121.80,25.30`, from the 2026-10-23 downloads. The graph was built on a Mac (18 GB) with the server's OTP jar and served there to measure; the 8 GB server only serves it.
+
+| Step | Result |
+| --- | --- |
+| GTFS trim | `tw.gtfs.zip` 55.0 MB, `trtc.gtfs.zip` 1.3 MB; TRA, THSR, Taipei Metro, Taoyuan Airport MRT (TYMC) and New Taipei Metro (NTMC) included |
+| Graph build, `-Xmx8g` | 2 min, 4.4 GB peak; `graph.obj` 1.02 GB, 61,024 stops |
+| Serving, `-Xmx3g` | 2.57 GB after loading, 3.17 GB after the trips below; no OutOfMemory |
+
+**Bad pathways.** TDX's pathways link station exits to stairs and escalators of other stations: Taoyuan Airport T1's exit 1 to Da'an station's stairs, 31 km away. OTP walks a pathway in its traversal time whatever the distance, so trips from the airport "walked" to Da'an in 18 minutes. `repairFeed` now drops pathways whose ends (or, for nodes with no coordinates, their stations) are over 1 km apart: 24 in this region.
+
+Trips at 08:30 (graph alone, no live data):
+
+| Trip | Result |
+| --- | --- |
+| Taipei Main → Tamsui | 1.2 s; metro 淡水信義線, 52 min |
+| Taoyuan Airport T1 → Taipei Main | 0.2 s; Airport MRT then TRA 58 min, or buses 50-55 min |
+| Taipei Main → Hsinchu Station | 0.3 s; TRA then bus, 84 min |
+| Keelung Station → Taipei 101 | 0.2 s; buses, 33 min |
+| Zhongli Station → Taoyuan HSR | 0.1 s; bus 170, 17 min |
+| Banqiao → Xinzhuang | 0.2 s; bus 810, 24 min |
+
+Some bus options look too fast (Taoyuan → Sanchong on 723 in 10 minutes): timetable data to check.
+

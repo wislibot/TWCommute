@@ -130,7 +130,7 @@ export function estimatedCallsPerMinute(c: Config): number {
       busFeeds / (12 * 3600) +
       1 / c.TRA_DELAY_INTERVAL_S +
       // While the live map is open; nothing otherwise.
-      c.VEHICLE_CITIES.length / c.VEHICLE_INTERVAL_S +
+      c.VEHICLE_CITIES.filter((city) => !free(city, OPEN_BUS_FEEDS)).length / c.VEHICLE_INTERVAL_S +
       1 / c.TRA_BOARD_INTERVAL_S)
   );
 }

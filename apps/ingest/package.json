@@ -11,7 +11,8 @@
     "test": "vitest run",
     "prepare-otp": "tsx src/gtfs/prepare-otp-cli.ts",
     "osm-places": "tsx src/osm/places-cli.ts",
-    "audit": "tsx src/audit/run-audit-cli.ts"
+    "audit": "tsx src/audit/run-audit-cli.ts",
+    "reach-area": "tsx src/gtfs/reach-cli.ts"
   },
   "dependencies": {
     "@twc/contracts": "workspace:*",

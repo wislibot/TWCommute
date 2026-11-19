@@ -67,7 +67,14 @@ dest="$OTP_DIR/osm/taiwan.osm.pbf"
 # $dest may be a hard link to the download (from a run without BBOX): writing through it would
 # destroy the download, so start from a new file.
 rm -f "$dest"
-if [ -n "${BBOX:-}" ]; then
+if [ -n "${BBOX:-}" ] && [ -n "${STOP_REACH:-}" ]; then
+  # The box plus about 1 km of streets around every stop outside it that the region's trains and
+  # intercity buses still serve, so trips can start or end there (Taipei to Taichung, Tainan...).
+  need_osmium "BBOX"
+  reach="$OTP_DIR.reach.geojson"
+  OTP_DIR="$OTP_DIR" GTFS_BBOX="$BBOX" pnpm -s --filter @twc/ingest reach-area > "$reach"
+  osmium extract --overwrite -p "$reach" "$src" -o "$dest"
+elif [ -n "${BBOX:-}" ]; then
   need_osmium "BBOX"
   osmium extract --overwrite -b "$BBOX" "$src" -o "$dest"
 else

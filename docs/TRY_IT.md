@@ -3,6 +3,7 @@
 The backend runs on a Linux computer at home and the app runs on your Android phone on the same Wi-Fi. Pick one region:
 
 - **Hsinchu** (`hsinchu`): Hsinchu City, Zhubei with HSR Hsinchu station, Baoshan with the Science Park, Zhudong and Zhunan. It uses about 1.2 GB of memory while running.
+- **North Taiwan** (`north`): Keelung, Taipei, New Taipei, Taoyuan and Hsinchu as one region, so trips between them are planned in one search. The graph builds in about 2 minutes at a 4.4 GB peak and serves in about 3.2 GB (3 GB heap); a computer with 8 GB of RAM runs it.
 - **Greater Taipei** (`taipei`): Taipei, New Taipei, Keelung and Tamsui. It uses about 3.5 GB while running and needs 4 GB free to build.
 
 All of Taiwan needs a 16 GB server, so this setup covers one region at a time. The steps below use Hsinchu; for Taipei, type `taipei` instead of `hsinchu`.

@@ -1,5 +1,5 @@
 import { gunzipSync } from "node:zlib";
-import type { BusCity, TdxBusEta } from "@twc/tdx";
+import type { BusCity, TdxBusEta, TdxBusPosition } from "@twc/tdx";
 import { taiwanTime } from "../bike/open-data";
 
 /**
@@ -21,6 +21,18 @@ interface EtaRow {
   StopID: number | string;
   EstimateTime: number | string;
   GoBack: number | string;
+}
+interface GpsRow {
+  BusID: string;
+  RouteID: number | string;
+  GoBack: number | string;
+  Latitude: number | string;
+  Longitude: number | string;
+  Speed?: number | string;
+  Azimuth?: number | string;
+  DutyStatus?: number | string;
+  BusStatus?: number | string;
+  DataTime?: string;
 }
 interface StopRow {
   Id: number | string;
@@ -65,6 +77,38 @@ export function parseOpenBusEta(code: string, gz: Uint8Array, directions: StopDi
   return out;
 }
 
+/**
+ * TDX-shaped GPS fixes from the city's GetBusData file: the same buses TDX's RealTimeByFrequency
+ * serves, for free. RouteID is TDX's SubRouteID for these cities (TPE10471 is route 10471), and
+ * GoBack its direction; the API tries a bus against both directions of its route anyway.
+ */
+export function parseOpenBusPositions(code: string, gz: Uint8Array): TdxBusPosition[] {
+  const feed = JSON.parse(gunzipSync(gz).toString("utf8")) as Feed<GpsRow>;
+  const out: TdxBusPosition[] = [];
+  for (const r of feed.BusInfo ?? []) {
+    const lat = Number(r.Latitude);
+    const lon = Number(r.Longitude);
+    const goBack = Number(r.GoBack);
+    if (!r.BusID || !Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+    const speed = Number(r.Speed);
+    const azimuth = Number(r.Azimuth);
+    out.push({
+      PlateNumb: r.BusID,
+      RouteUID: `${code}${r.RouteID}`,
+      SubRouteUID: `${code}${r.RouteID}`,
+      Direction: goBack === 1 ? 1 : 0,
+      BusPosition: { PositionLat: lat, PositionLon: lon },
+      ...(Number.isFinite(speed) ? { Speed: speed } : {}),
+      ...(Number.isFinite(azimuth) ? { Azimuth: azimuth } : {}),
+      DutyStatus: Number(r.DutyStatus ?? 0),
+      BusStatus: Number(r.BusStatus ?? 0),
+      GPSTime: taiwanTime(r.DataTime),
+    });
+  }
+  if (out.length === 0) throw new Error("the bus GPS feed had no rows");
+  return out;
+}
+
 async function fetchGz(url: string, fetchFn: typeof fetch): Promise<Uint8Array> {
   const res = await fetchFn(url, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
@@ -88,6 +132,10 @@ export class OpenBusEtaFeed {
   async refreshStops(): Promise<number> {
     this.directions = parseStopDirections(await fetchGz(`${this.feed.base}/GetStop.gz`, this.fetchFn));
     return this.directions.size;
+  }
+
+  async positions(): Promise<TdxBusPosition[]> {
+    return parseOpenBusPositions(this.feed.code, await fetchGz(`${this.feed.base}/GetBusData.gz`, this.fetchFn));
   }
 
   async eta(): Promise<TdxBusEta[]> {

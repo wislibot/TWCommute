@@ -199,6 +199,8 @@ export function buildJobs(
   // The live map: nothing is polled unless someone has it open (vehicleDemand).
   config.VEHICLE_CITIES.forEach((city, i) => {
     const ms = config.VEHICLE_INTERVAL_S * 1000;
+    // Taipei and New Taipei publish their buses' GPS for free; TDX only when that file fails.
+    const open = config.FREE_CITY_FEEDS && OPEN_BUS_FEEDS[city] ? new OpenBusEtaFeed(city) : null;
     jobs.push({
       delayMs: spread(i, config.VEHICLE_CITIES.length, ms),
       job: {
@@ -206,6 +208,13 @@ export function buildJobs(
         intervalMs: ms,
         run: async () => {
           if (!state.vehicleDemand.isActive(city)) return state.vehicles.dropBuses(city);
+          if (open) {
+            try {
+              return state.vehicles.setBuses(city, await open.positions());
+            } catch (err) {
+              log.warn({ city, err: (err as Error).message }, "free bus GPS feed failed; using TDX");
+            }
+          }
           state.vehicles.setBuses(city, await getBusPositions(tdx, city));
         },
       },
