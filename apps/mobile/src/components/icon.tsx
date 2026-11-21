@@ -57,6 +57,7 @@ export const ICONS = {
   roundCounterclockwise: ["arrow.counterclockwise", "roundabout_left"],
   elevator: ["arrow.up.arrow.down", "elevator"],
   signs: ["signpost.right.fill", "signpost"],
+  account: ["person.crop.circle.fill", "account_circle"],
   // The rider's saved places.
   home: ["house.fill", "home"],
   work: ["briefcase.fill", "work"],

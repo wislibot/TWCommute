@@ -181,6 +181,7 @@
     "replay": "Show the walkthrough again",
     "places": "Your places",
     "placesHint": "Up to {{count}} places, named your way. Stored only on this phone.",
+    "placesHintSynced": "Up to {{count}} places, named your way. Kept in sync with your account.",
     "remove": "Remove",
     "placesLeft_one": "{{count}} more free",
     "placesLeft_other": "{{count}} more free",
@@ -407,7 +408,10 @@
     "replan": "Plan again",
     "left_one": "{{count}} min to go",
     "left_other": "{{count}} min to go",
-    "inProgress": "Trip in progress"
+    "inProgress": "Trip in progress",
+    "whileYouWait": "While you wait",
+    "ad": "Ad",
+    "adNote": "Ads show only while you wait at a stop, never while you move."
   },
   "vehicle": {
     "show": "Live vehicles",
@@ -537,5 +541,36 @@
     "notify": "Tell me when Pro is ready",
     "notified": "Thanks! You'll see it here first.",
     "privacy": "Nothing is charged and there's no sign-up. This page only counts taps: no names, no device IDs, no location."
+  },
+  "account": {
+    "title": "Account",
+    "settingsRowOut": "Sign in to keep your places on every phone",
+    "settingsRowIn": "Signed in as {{email}}",
+    "intro": "Sign in to keep your saved places, their names and your settings on every phone. TWCommute works fully without an account.",
+    "orEmail": "or with a code by email",
+    "email": "Email address",
+    "sendCode": "Send code",
+    "codeSent": "We sent a sign-in code to {{email}}. Enter it here, or open the email on this phone and tap Sign in.",
+    "code": "Code from the email",
+    "verify": "Sign in",
+    "resend": "Send again",
+    "changeEmail": "Change email",
+    "keeps": "Synced: saved places and their names, the hours you usually go to them, language, TPASS and home layout. Your live location never leaves this phone.",
+    "synced": "Synced at {{time}} · tap to sync now",
+    "notSynced": "Not synced yet · tap to sync now",
+    "syncNow": "Sync now",
+    "dropped_one": "{{count}} place from this phone didn't fit in the 3 free places.",
+    "dropped_other": "{{count}} places from this phone didn't fit in the 3 free places.",
+    "signOut": "Sign out",
+    "delete": "Delete account",
+    "deleteConfirm": "Delete your account?",
+    "deleteBody": "Your sign-in and the synced copy are deleted for good. This phone keeps its places.",
+    "tooMany": "Too many codes for now. Try again in an hour.",
+    "badCode": "That code didn't work. Check it, or send a new one.",
+    "failed": "Couldn't reach the account service. Check your connection and try again.",
+    "unavailable": "Accounts aren't available in this version.",
+    "signingIn": "Signing you in…",
+    "linkFailed": "That sign-in link didn't work",
+    "linkFailedBody": "Links work once, for 1 hour, on the phone that asked for them. Send a new one from Account."
   }
 }

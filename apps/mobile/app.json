@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "app.twcommute",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": true },
         "NSLocalNetworkUsageDescription": "TWCommute looks for your TWCommute server on this Wi-Fi network.",
@@ -95,7 +96,16 @@
           "android": { "enabled": true, "singleShareMimeTypes": ["text/plain"] }
         }
       ],
-      "expo-widgets"
+      "expo-widgets",
+      "expo-apple-authentication",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ]
     ],
     "experiments": {
       "reactCompiler": true

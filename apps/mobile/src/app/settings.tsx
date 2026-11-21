@@ -15,10 +15,12 @@ import { ThemedView } from "@/components/themed-view";
 import { Group, IconTile, Row } from "@/components/ui";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useAccount } from "@/lib/account";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
 import { useLocale, usePinyin } from "@/lib/hooks";
 import { FREE_PLACES, type HomeLayout, type SavedPlace, useSettings } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 
 const LAYOUTS: HomeLayout[] = ["map", "commute"];
 
@@ -27,6 +29,7 @@ function HomeSettings() {
   const { t } = useTranslation();
   const theme = useTheme();
   const { homeLayout, setHomeLayout, savedPlaces } = useSettings();
+  const signedIn = useAccount((a) => !!a.userId);
   const shown = homeLayout ?? "map";
   return (
     <>
@@ -47,7 +50,10 @@ function HomeSettings() {
           onPress={() => router.push({ pathname: "/welcome", params: { layout: shown } })}
         />
       </Group>
-      <Group header={t("settings.places")} footer={t("settings.placesHint", { count: FREE_PLACES })}>
+      <Group
+        header={t("settings.places")}
+        footer={t(signedIn ? "settings.placesHintSynced" : "settings.placesHint", { count: FREE_PLACES })}
+      >
         {savedPlaces.map((place, i) => (
           <PlaceRow key={place.id} place={place} first={i === 0} />
         ))}
@@ -285,6 +291,7 @@ export default function SettingsScreen() {
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const settings = useSettings();
+  const email = useAccount((a) => a.email);
 
   return (
     <ThemedView style={styles.flex}>
@@ -301,6 +308,17 @@ export default function SettingsScreen() {
             chevron
             onPress={() => router.push({ pathname: "/pro", params: { from: "settings" } })}
           />
+          {supabase && (
+            <Row
+              icon="account"
+              iconBg={theme.fill}
+              iconColor={theme.text}
+              title={t("account.title")}
+              subtitle={email ? t("account.settingsRowIn", { email }) : t("account.settingsRowOut")}
+              chevron
+              onPress={() => router.push("/account")}
+            />
+          )}
         </Group>
 
         <HomeSettings />

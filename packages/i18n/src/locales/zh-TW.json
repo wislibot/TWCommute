@@ -181,6 +181,7 @@
     "replay": "再看一次導覽",
     "places": "常用地點",
     "placesHint": "最多 {{count}} 個地點，名字自己取。只存在這支手機上。",
+    "placesHintSynced": "最多 {{count}} 個地點，名字自己取。會與你的帳號同步。",
     "remove": "移除",
     "placesLeft_one": "還能免費新增 {{count}} 個",
     "placesLeft_other": "還能免費新增 {{count}} 個",
@@ -407,7 +408,10 @@
     "replan": "重新規劃",
     "left_one": "還有 {{count}} 分鐘",
     "left_other": "還有 {{count}} 分鐘",
-    "inProgress": "行程進行中"
+    "inProgress": "行程進行中",
+    "whileYouWait": "候車時",
+    "ad": "廣告",
+    "adNote": "廣告只在你於站牌候車時出現，移動中不會顯示。"
   },
   "vehicle": {
     "show": "即時車輛",
@@ -537,5 +541,36 @@
     "notify": "Pro 推出時通知我",
     "notified": "謝謝！推出時會先在這裡通知你。",
     "privacy": "不會收費，也不用註冊。這一頁只計算點擊次數：沒有姓名、裝置識別碼或位置。"
+  },
+  "account": {
+    "title": "帳號",
+    "settingsRowOut": "登入後，在每支手機都保留你的地點",
+    "settingsRowIn": "已登入：{{email}}",
+    "intro": "登入後，你的已存地點、名稱與設定會保留在每支手機上。不登入也能使用 TWCommute 的所有功能。",
+    "orEmail": "或用電子郵件驗證碼",
+    "email": "電子郵件地址",
+    "sendCode": "寄送驗證碼",
+    "codeSent": "已寄送登入驗證碼到 {{email}}。請在這裡輸入，或在這支手機上開啟郵件並點「登入」。",
+    "code": "郵件中的驗證碼",
+    "verify": "登入",
+    "resend": "重新寄送",
+    "changeEmail": "更改電子郵件",
+    "keeps": "會同步：已存地點與名稱、你常去的時段、語言、TPASS 與首頁版面。你的即時位置不會離開這支手機。",
+    "synced": "{{time}} 已同步 · 點一下立即同步",
+    "notSynced": "尚未同步 · 點一下立即同步",
+    "syncNow": "立即同步",
+    "dropped_one": "這支手機有 {{count}} 個地點超過免費的 3 個上限，未加入帳號。",
+    "dropped_other": "這支手機有 {{count}} 個地點超過免費的 3 個上限，未加入帳號。",
+    "signOut": "登出",
+    "delete": "刪除帳號",
+    "deleteConfirm": "要刪除帳號嗎？",
+    "deleteBody": "你的登入與同步資料會永久刪除。這支手機上的地點會保留。",
+    "tooMany": "驗證碼寄送次數過多，請一小時後再試。",
+    "badCode": "驗證碼不正確，請確認或重新寄送。",
+    "failed": "無法連線到帳號服務，請檢查網路後再試。",
+    "unavailable": "此版本尚未提供帳號功能。",
+    "signingIn": "正在登入…",
+    "linkFailed": "這個登入連結無法使用",
+    "linkFailedBody": "連結只能在提出要求的手機上使用一次，1 小時內有效。請到「帳號」重新寄送。"
   }
 }

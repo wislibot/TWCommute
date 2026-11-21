@@ -1,0 +1,22 @@
+<!--
+  The sign-in email, pasted into Supabase (Authentication > Emails) as both "Magic link" and
+  "Confirm sign up": a new rider gets the second, a returning one the first. Needs custom SMTP.
+  The language is the app's at sign-up (app/account.tsx sends `data.locale`); English otherwise.
+-->
+{{ $l := "en" }}{{ with .Data }}{{ with .locale }}{{ $l = . }}{{ end }}{{ end }}
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang TC','Hiragino Sans','Apple SD Gothic Neo',sans-serif;max-width:440px;margin:0 auto;padding:24px;color:#13294B">
+  <p style="font-size:17px;font-weight:600;margin:0 0 16px">TWCommute</p>
+  <p style="font-size:16px;line-height:1.5;margin:0 0 12px">
+    {{ if eq $l "zh-TW" }}你的登入驗證碼：{{ else if eq $l "ja" }}ログインコード：{{ else if eq $l "ko" }}로그인 코드:{{ else }}Your sign-in code:{{ end }}
+  </p>
+  <p style="font-size:34px;font-weight:700;letter-spacing:8px;margin:0 0 20px">{{ .Token }}</p>
+  <p style="font-size:15px;line-height:1.5;margin:0 0 20px">
+    {{ if eq $l "zh-TW" }}在 App 輸入這組數字，或在這支手機上點下方按鈕。{{ else if eq $l "ja" }}アプリにこの数字を入力するか、このスマホで下のボタンをタップしてください。{{ else if eq $l "ko" }}앱에 이 숫자를 입력하거나, 이 휴대폰에서 아래 버튼을 눌러 주세요.{{ else }}Enter it in the app, or tap the button below on this phone.{{ end }}
+  </p>
+  <p style="margin:0 0 24px">
+    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#13294B;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:12px 22px;border-radius:12px">{{ if eq $l "zh-TW" }}登入{{ else if eq $l "ja" }}ログイン{{ else if eq $l "ko" }}로그인{{ else }}Sign in{{ end }}</a>
+  </p>
+  <p style="font-size:13px;line-height:1.5;color:#5B6B82;margin:0">
+    {{ if eq $l "zh-TW" }}驗證碼 1 小時內有效，只能使用一次。如果不是你要求的，請忽略這封信。{{ else if eq $l "ja" }}コードの有効期限は 1 時間で、1 回だけ使えます。心当たりがなければ、このメールは無視してください。{{ else if eq $l "ko" }}코드는 1시간 동안 한 번만 쓸 수 있어요. 요청한 적이 없다면 이 메일을 무시해 주세요.{{ else }}The code works once, for 1 hour. If you didn't ask for it, ignore this email.{{ end }}
+  </p>
+</div>

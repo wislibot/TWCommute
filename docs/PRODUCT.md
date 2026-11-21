@@ -25,7 +25,7 @@ Confirmed: 8.57M visitors in 2025, 76.4% independent travelers ([CNA](https://ww
 1. **Multi-stop transit days.** "MRT to Dihua St, stay 90 min, bus to Dadaocheng Wharf, then home." Google Maps disables stops along the way in transit mode; Citymapper has none either.
 2. **YouBike and transit in one trip, with dock risk.** We warn when the pickup has few bikes or the drop-off few docks, and suggest a backup station.
 3. **TPASS-aware.** Every route says whether your pass covers it.
-4. **Truly multilingual and calm.** zh-TW, English, Japanese, Korean; station codes always shown; no ads; **no account needed** (UMAJI's sign-up wall was one of its failures).
+4. **Truly multilingual and calm.** zh-TW, English, Japanese, Korean; station codes always shown; no ads while you move (one ad card only while you wait at a stop); **no account needed** (an optional one keeps places on every phone) (UMAJI's sign-up wall was one of its failures).
 
 ## Users
 
@@ -37,7 +37,7 @@ Confirmed: 8.57M visitors in 2025, 76.4% independent travelers ([CNA](https://ww
 
 | Tier | Price | Includes |
 | --- | --- | --- |
-| Free | — | Routing, live arrivals, YouBike map, 4 languages, up to 2 stops along the way, 3 saved places named any way, no ads |
+| Free | — | Routing, live arrivals, YouBike map, 4 languages, up to 2 stops along the way, 3 saved places named any way, one ad card only while waiting at a stop |
 | Pro | NT$45/month or NT$390/year | Up to 5 stops, more saved places, saved routines + departure alerts, dock-risk alerts, later widgets / Live Activities |
 | Tourist Pass | NT$99 / 14 days (non-renewing) | Pro for a trip |
 | Later | commission | THSR / day-tour affiliate links (Klook, KKday) |
@@ -45,6 +45,10 @@ Confirmed: 8.57M visitors in 2025, 76.4% independent travelers ([CNA](https://ww
 **Before payments: the Pro test sheet.** Settings → TWCommute Pro, "Add a stop" once a day already has the 2 free stops, "Add a place" once 3 are saved, or the link `twcommute://pro` shows what Pro would add and its three prices, asks what feels fair per month, and offers "Tell me when Pro is ready". Nothing can be bought. Each step is sent to `POST /v1/interest` with only the day, the choice, the language and the platform, plus whether this install is doing it for the first time (so people are counted without any id). The API appends them to `INTEREST_PATH`; read the results with `pnpm --filter @twc/api exec tsx src/interest-cli.ts <INTEREST_PATH>`. Pass: at least 5% of the people who open it ask to be told, and NT$45 sits inside the range people call fair.
 
 **Saved places.** No fixed Home, Work and School: a rider saves up to 3 places and names them in any language. With no fixed kinds, Home's next-trip card orders places by the rider's own habit: the place they most often set off to within 2 hours of this time of day comes first (`nextPlaces`, kept on the phone). Settings from before this change keep their places, named Home, Work and School in the rider's language.
+
+**Waiting card ad.** During a trip, once the rider has stood within 60 m of the boarding stop for 10 s and the ride leaves in 3 minutes or more, the trip sheet rises a little and shows one AdMob native ad under "While you wait", laid out like the app's own cards with an "Ad" label and the AdChoices icon (`components/wait-ad.tsx`, rule in `lib/wait-ad.ts`). It never shows while walking or riding, stays while the rider paces at the stop, leaves when the ride is under 3 minutes away and does not come back for that ride. Requests are non-personalised and rated PG, and the ad SDK starts only when the first ad is wanted. Development builds use Google's test ad unit and test app ids; release builds show nothing until the real unit ids are set in `EXPO_PUBLIC_ADMOB_NATIVE_IOS` / `_ANDROID` and the real app ids replace the test ones in `app.json`. Design and motion: Figma, "Waiting card · while you wait (Nov 20)".
+
+**Accounts (optional).** TWCommute works fully without one; Settings → Account offers sign-in with Apple (iPhone), a 6-digit code by email, and later Google. An account keeps saved places, their names, the hours a rider usually goes to them, language, TPASS and home layout on every phone; live location, the server setting and trips never leave the phone. Supabase (project `uorkjocxpidvafkpksko`, free tier) holds only accounts: one `profiles` row per rider with row-level security (`supabase/migrations`), and `delete_my_account()` behind "Delete account". Transit data stays on our own API, so the free tier (500 MB, 5 GB egress a month) only carries a few KB per rider. Sync (`lib/account.ts`, rule in `lib/account-sync.ts`): the first time an account meets a phone both copies are kept (the account's places first, the same place by id, name or within 50 m counted once, up to the free 3); after that the copy changed last wins whole, so deletions stick. Before launch: connect a mail service (Supabase's own sends 2 emails an hour), enable the Apple provider with client id `app.twcommute`, back up `profiles` weekly with `pg_dump` from the home server (the free tier keeps no backups), and later verify Supabase tokens on our API for Pro endpoints.
 
 Subscriptions via RevenueCat (App Store / Play billing). Costs are mostly fixed: one VM for OTP plus the TDX tier, and they do not grow with users.
 

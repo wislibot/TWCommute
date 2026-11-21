@@ -2,9 +2,10 @@ import { GeoJSONSource, Layer, Marker, type TrackUserLocation } from "@maplibre/
 import type { Leg } from "@twc/contracts";
 import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
+import Animated, { Easing, LinearTransition } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/form";
 import { Icon, MODE_ICONS } from "@/components/icon";
@@ -14,6 +15,7 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
 import { MapButton } from "@/components/ui";
+import { useWaitAd, WaitAd } from "@/components/wait-ad";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
@@ -25,6 +27,12 @@ import { lineName } from "@/lib/journey-view";
 import { useDraft, useJourney } from "@/lib/store";
 
 const SHEET_STOPS = [0.2, 0.45, 0.85];
+/** The steps below the waiting card's ad slide to make room, on the ad's own curve. */
+const MAKE_ROOM = LinearTransition.duration(320).easing(Easing.bezier(0.23, 1, 0.32, 1));
+/** When the ad leaves, the steps wait for its 140 ms fade so they never slide through it. */
+const CLOSE_GAP = LinearTransition.duration(320)
+  .easing(Easing.bezier(0.23, 1, 0.32, 1))
+  .delay(140);
 
 /**
  * A trip in progress, like Google Maps' "Start": the next thing to do in a big banner, the map
@@ -41,6 +49,23 @@ export default function JourneyScreen() {
   const snap = useJourneySnapshot((s) => s.snap);
   const [follow, setFollow] = useState<TrackUserLocation | null>("heading");
   const geojson = useMemo(() => (itinerary ? itineraryGeoJson(itinerary) : null), [itinerary]);
+  const adWanted = useWaitAd();
+  // The sheet rises to show the ad when it appears at the peek, and goes back down when it leaves.
+  const sheetAt = useRef(0);
+  const raised = useRef(false);
+  const [snapTo, setSnapTo] = useState<number>();
+  const adShown = (shown: boolean) => {
+    if (shown && sheetAt.current === 0) {
+      raised.current = true;
+      sheetAt.current = 1;
+      setSnapTo(1);
+    } else if (!shown && raised.current) {
+      raised.current = false;
+      const back = sheetAt.current === 1;
+      if (back) sheetAt.current = 0;
+      setSnapTo(back ? 0 : undefined);
+    }
+  };
 
   // Ended (here or from the notification): leave the screen.
   useEffect(() => {
@@ -172,6 +197,10 @@ export default function JourneyScreen() {
       <BottomSheet
         stops={SHEET_STOPS}
         initial={0}
+        snap={snapTo}
+        onSnap={(i) => {
+          sheetAt.current = i;
+        }}
         // Bottom right, just above the sheet, where every other map keeps it.
         accessory={
           follow === null && (
@@ -216,12 +245,15 @@ export default function JourneyScreen() {
         }
       >
         <SheetScrollView contentContainerStyle={styles.steps}>
-          {legs?.map((p, i) => (
-            <Step key={legKey(p.leg, i)} p={p} index={i} state={state} />
-          ))}
-          <ThemedText type="caption" themeColor="textSecondary">
-            {t("walk.safety")}
-          </ThemedText>
+          {adWanted && <WaitAd onShown={adShown} />}
+          <Animated.View layout={adWanted ? MAKE_ROOM : CLOSE_GAP} style={styles.list}>
+            {legs?.map((p, i) => (
+              <Step key={legKey(p.leg, i)} p={p} index={i} state={state} />
+            ))}
+            <ThemedText type="caption" themeColor="textSecondary">
+              {t("walk.safety")}
+            </ThemedText>
+          </Animated.View>
         </SheetScrollView>
       </BottomSheet>
     </ThemedView>
@@ -301,7 +333,8 @@ const styles = StyleSheet.create({
   detail: { color: "#FFFFFF", opacity: 0.85, marginTop: 4 },
   head: { gap: 12, paddingBottom: 8 },
   actions: { flexDirection: "row", gap: 10 },
-  steps: { gap: 6, paddingBottom: 48 },
+  steps: { paddingBottom: 48 },
+  list: { gap: 6 },
   step: { flexDirection: "row", gap: 12, padding: 12, borderRadius: Radii.card },
   done: { opacity: 0.5 },
   bold: { fontWeight: 700 },

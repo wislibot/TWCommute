@@ -10,6 +10,7 @@ import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { JourneyRunner } from "@/components/journey-runner";
 import { Colors } from "@/constants/theme";
+import { startAccountSync } from "@/lib/account";
 import { deviceLocale } from "@/lib/i18n";
 import { useSettings } from "@/lib/store";
 
@@ -28,6 +29,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     SplashScreen.hideAsync();
+    startAccountSync();
   }, []);
 
   const dark = colorScheme === "dark";
@@ -69,6 +71,8 @@ export default function RootLayout() {
             <Stack.Screen name="bike/[id]" options={{ title: t("leg.BICYCLE") }} />
             <Stack.Screen name="settings" options={{ title: t("settings.title") }} />
             <Stack.Screen name="pro" options={{ title: t("pro.title") }} />
+            <Stack.Screen name="account" options={{ title: t("account.title") }} />
+            <Stack.Screen name="auth" options={{ title: t("account.title"), gestureEnabled: false }} />
           </Stack>
           <JourneyRunner />
         </ThemeProvider>
