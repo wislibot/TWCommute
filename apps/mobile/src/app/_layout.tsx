@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { JourneyRunner } from "@/components/journey-runner";
-import { Colors } from "@/constants/theme";
+import { Colors, Radii } from "@/constants/theme";
 import { startAccountSync } from "@/lib/account";
 import { deviceLocale } from "@/lib/i18n";
 import { useSettings } from "@/lib/store";
@@ -69,6 +69,19 @@ export default function RootLayout() {
             <Stack.Screen name="journey" options={{ title: t("journey.title"), gestureEnabled: false }} />
             <Stack.Screen name="stop/[id]" options={{ title: t("stop.departures") }} />
             <Stack.Screen name="bike/[id]" options={{ title: t("leg.BICYCLE") }} />
+            <Stack.Screen
+              name="profile"
+              options={{
+                title: t("profile.open"),
+                presentation: "formSheet",
+                sheetAllowedDetents: "fitToContents",
+                sheetGrabberVisible: true,
+                sheetCornerRadius: Radii.sheet,
+                contentStyle: { backgroundColor: colors.sheet },
+              }}
+            />
+            <Stack.Screen name="places" options={{ title: t("settings.places") }} />
+            <Stack.Screen name="trips" options={{ title: t("profile.trips") }} />
             <Stack.Screen name="settings" options={{ title: t("settings.title") }} />
             <Stack.Screen name="pro" options={{ title: t("pro.title") }} />
             <Stack.Screen name="account" options={{ title: t("account.title") }} />

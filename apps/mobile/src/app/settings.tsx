@@ -5,124 +5,44 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton, ScreenHeader } from "@/components/form";
-import { choosePlace } from "@/components/home/saved";
-import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Group, IconTile, Row } from "@/components/ui";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { useAccount } from "@/lib/account";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
 import { useLocale, usePinyin } from "@/lib/hooks";
-import { FREE_PLACES, type HomeLayout, type SavedPlace, useSettings } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
+import { type HomeLayout, useSettings } from "@/lib/store";
 
 const LAYOUTS: HomeLayout[] = ["map", "commute"];
 
-/** How Home opens (chosen at first launch), its walkthrough again, and the rider's saved places. */
+/** How Home opens (chosen at first launch), and its walkthrough again. Places live in the profile. */
 function HomeSettings() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const { homeLayout, setHomeLayout, savedPlaces } = useSettings();
-  const signedIn = useAccount((a) => !!a.userId);
+  const { homeLayout, setHomeLayout } = useSettings();
   const shown = homeLayout ?? "map";
   return (
-    <>
-      <Group header={t("settings.homeLayout")} footer={t("settings.homeLayoutHint")}>
-        {LAYOUTS.map((l, i) => (
-          <Row
-            key={l}
-            first={i === 0}
-            title={t(`welcome.${l}.title`)}
-            subtitle={t(`welcome.${l}.body`)}
-            checked={homeLayout === l}
-            onPress={() => setHomeLayout(l)}
-          />
-        ))}
+    <Group header={t("settings.homeLayout")} footer={t("settings.homeLayoutHint")}>
+      {LAYOUTS.map((l, i) => (
         <Row
-          title={t("settings.replay")}
-          chevron
-          onPress={() => router.push({ pathname: "/welcome", params: { layout: shown } })}
+          key={l}
+          first={i === 0}
+          title={t(`welcome.${l}.title`)}
+          subtitle={t(`welcome.${l}.body`)}
+          checked={homeLayout === l}
+          onPress={() => setHomeLayout(l)}
         />
-      </Group>
-      <Group
-        header={t("settings.places")}
-        footer={t(signedIn ? "settings.placesHintSynced" : "settings.placesHint", { count: FREE_PLACES })}
-      >
-        {savedPlaces.map((place, i) => (
-          <PlaceRow key={place.id} place={place} first={i === 0} />
-        ))}
-        <Row
-          first={savedPlaces.length === 0}
-          icon="plus"
-          iconBg={theme.brandTint}
-          iconColor={theme.brandOnTint}
-          title={t("home.addPlace")}
-          subtitle={
-            savedPlaces.length >= FREE_PLACES
-              ? "Pro"
-              : t("settings.placesLeft", { count: FREE_PLACES - savedPlaces.length })
-          }
-          chevron
-          onPress={() => choosePlace()}
-        />
-      </Group>
-    </>
-  );
-}
-
-/** One saved place: its name to type over, where it is, and buttons to move or remove it. */
-function PlaceRow({ place, first }: { place: SavedPlace; first: boolean }) {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const { renamePlace, removePlace } = useSettings();
-  const [name, setName] = useState(place.name);
-  const save = () => {
-    const trimmed = name.trim();
-    if (trimmed) renamePlace(place.id, trimmed);
-    else setName(place.name);
-  };
-  return (
-    <View style={[styles.place, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.border }]}>
-      <View style={styles.flex}>
-        <TextInput
-          value={name}
-          onChangeText={setName}
-          onEndEditing={save}
-          onSubmitEditing={save}
-          returnKeyType="done"
-          maxLength={24}
-          accessibilityLabel={t("settings.placeName")}
-          style={[styles.placeName, { color: theme.text, backgroundColor: theme.fill }]}
-        />
-        <ThemedText type="footnote" themeColor="textSecondary" numberOfLines={1} lang="zh">
-          {place.label}
-        </ThemedText>
-      </View>
-      <Pressable
-        onPress={() => choosePlace(place.id)}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("settings.movePlace")} ${place.name}`}
-        hitSlop={4}
-        style={({ pressed: down }) => [styles.remove, down && { opacity: 0.6 }]}
-      >
-        <Icon name="pin" size={20} color={theme.textSecondary} />
-      </Pressable>
-      <Pressable
-        onPress={() => removePlace(place.id)}
-        accessibilityRole="button"
-        accessibilityLabel={`${t("settings.remove")} ${place.name}`}
-        hitSlop={4}
-        style={({ pressed: down }) => [styles.remove, down && { opacity: 0.6 }]}
-      >
-        <Icon name="close" size={16} color={theme.textSecondary} />
-      </Pressable>
-    </View>
+      ))}
+      <Row
+        title={t("settings.replay")}
+        chevron
+        onPress={() => router.push({ pathname: "/welcome", params: { layout: shown } })}
+      />
+    </Group>
   );
 }
 
@@ -284,14 +204,13 @@ function ServerSettings() {
   );
 }
 
-/** Settings: Home layout and places, language, display (pinyin), TPASS pass, server, about. */
+/** Settings, from the profile: Pro, Home layout, language, display (pinyin), TPASS pass, server, about. */
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
   const insets = useSafeAreaInsets();
   const settings = useSettings();
-  const email = useAccount((a) => a.email);
 
   return (
     <ThemedView style={styles.flex}>
@@ -308,17 +227,6 @@ export default function SettingsScreen() {
             chevron
             onPress={() => router.push({ pathname: "/pro", params: { from: "settings" } })}
           />
-          {supabase && (
-            <Row
-              icon="account"
-              iconBg={theme.fill}
-              iconColor={theme.text}
-              title={t("account.title")}
-              subtitle={email ? t("account.settingsRowIn", { email }) : t("account.settingsRowOut")}
-              chevron
-              onPress={() => router.push("/account")}
-            />
-          )}
         </Group>
 
         <HomeSettings />
@@ -399,7 +307,4 @@ const styles = StyleSheet.create({
   input: { height: 48, borderRadius: 12, paddingHorizontal: 14, fontSize: 16, paddingVertical: 0 },
   price: { fontWeight: 600, fontVariant: ["tabular-nums"] },
   about: { gap: 8, paddingVertical: 14 },
-  remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  place: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 10 },
-  placeName: { height: 40, borderRadius: 10, paddingHorizontal: 10, fontSize: 17, fontWeight: 600, marginBottom: 4 },
 });

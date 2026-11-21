@@ -69,27 +69,46 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? "
 
 /**
  * The rider's places (up to three, named their way) as big round buttons, each with how long the trip
- * there takes right now, then Add while there is room and Edit once there are places. A long press
- * opens Settings to rename or move them.
+ * there takes right now, then Add while there is room and Edit once there are places. Edit, or a long
+ * press, opens the places page to rename or move them.
  */
-export function PlaceButtons({ here }: { here: { lat: number; lon: number } | null }) {
+export function PlaceButtons({
+  here,
+  before,
+}: {
+  here: { lat: number; lon: number } | null;
+  /** Runs before any button navigates: the profile sheet closes itself first. */
+  before?: () => void;
+}) {
   const { t } = useTranslation();
   const saved = useSettings((s) => s.savedPlaces);
   const from = useFrom(here);
   return (
     <View style={[styles.buttons, saved.length < FREE_PLACES - 1 && styles.buttonsStart]}>
       {saved.map((place) => (
-        <PlaceButton key={place.id} place={place} from={from} />
+        <PlaceButton key={place.id} place={place} from={from} before={before} />
       ))}
       {saved.length < FREE_PLACES && (
-        <RoundPlace icon="plus" label={t("home.add")} outline onPress={() => choosePlace()} a11y={t("home.addPlace")} />
+        <RoundPlace
+          icon="plus"
+          label={t("home.add")}
+          outline
+          onPress={() => {
+            before?.();
+            choosePlace();
+          }}
+          a11y={t("home.addPlace")}
+        />
       )}
       {saved.length > 0 && (
         <RoundPlace
           icon="tune"
           label={t("home.edit")}
           outline
-          onPress={() => router.push("/settings")}
+          onPress={() => {
+            before?.();
+            router.push("/places");
+          }}
           a11y={t("home.editPlaces")}
         />
       )}
@@ -97,7 +116,7 @@ export function PlaceButtons({ here }: { here: { lat: number; lon: number } | nu
   );
 }
 
-function PlaceButton({ place, from }: { place: SavedPlace; from: PlaceInput | null }) {
+function PlaceButton({ place, from, before }: { place: SavedPlace; from: PlaceInput | null; before?: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { soon, now } = useTrip(place, from);
@@ -106,8 +125,14 @@ function PlaceButton({ place, from }: { place: SavedPlace; from: PlaceInput | nu
     <RoundPlace
       initial={initial(place.name)}
       label={place.name}
-      onPress={() => goTo(place, t("common.currentLocation"), place.id)}
-      onLongPress={() => router.push("/settings")}
+      onPress={() => {
+        before?.();
+        goTo(place, t("common.currentLocation"), place.id);
+      }}
+      onLongPress={() => {
+        before?.();
+        router.push("/places");
+      }}
       a11y={t("home.goTo", { place: place.name })}
     >
       <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>

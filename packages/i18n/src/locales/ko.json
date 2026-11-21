@@ -544,8 +544,6 @@
   },
   "account": {
     "title": "계정",
-    "settingsRowOut": "로그인하고 모든 휴대폰에 장소 저장하기",
-    "settingsRowIn": "{{email}}(으)로 로그인됨",
     "intro": "로그인하면 저장한 장소와 이름, 설정을 모든 휴대폰에서 쓸 수 있어요. 계정이 없어도 TWCommute의 모든 기능을 쓸 수 있어요.",
     "orEmail": "또는 이메일 코드로",
     "email": "이메일 주소",
@@ -572,5 +570,25 @@
     "signingIn": "로그인하는 중…",
     "linkFailed": "이 로그인 링크는 쓸 수 없어요",
     "linkFailedBody": "링크는 요청한 휴대폰에서 1시간 안에 한 번만 쓸 수 있어요. 계정 화면에서 새 링크를 보내 주세요."
+  },
+  "profile": {
+    "open": "프로필",
+    "signIn": "로그인",
+    "signInBody": "어느 휴대폰에서나 장소를 쓸 수 있어요.",
+    "synced": "장소가 모든 휴대폰에서 동기화돼요.",
+    "close": "닫기",
+    "places": "장소",
+    "trips": "이동",
+    "recent": "최근 이동",
+    "seeAll": "모두 보기",
+    "noTrips": "경로에서 시작한 이동이 여기에 표시돼요.",
+    "to": "{{place}} 행",
+    "again": "다시 가기",
+    "againTo": "{{place}}까지 다시 경로 찾기",
+    "yesterday": "어제",
+    "phoneOnly": "이동 기록은 이 휴대폰에만 저장되고 계정과 동기화되지 않아요.",
+    "clear": "이동 기록 지우기",
+    "clearConfirm": "모든 이동을 지울까요?",
+    "clearBody": "이 휴대폰에만 저장되어 있어서 되돌릴 수 없어요."
   }
 }

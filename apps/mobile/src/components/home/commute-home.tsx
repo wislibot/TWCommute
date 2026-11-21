@@ -6,6 +6,7 @@ import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/compo
 import { NextTrips, PlaceButtons } from "@/components/home/saved";
 import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
+import { ProfileButton } from "@/components/profile";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -47,7 +48,7 @@ export function CommuteHome() {
             <PlaceHeader here={here} />
           </View>
           <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
-          <CornerButton icon="tune" label={t("settings.title")} onPress={() => router.push("/settings")} />
+          <ProfileButton />
         </View>
         <JourneyBanner />
 

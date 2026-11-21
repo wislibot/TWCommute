@@ -272,16 +272,14 @@ export function SearchBar() {
   );
 }
 
-/** A round button for the corner: settings, the pinyin switch. */
+/** A round button for the corner: the pinyin switch. */
 export function CornerButton({
-  icon,
   glyph,
   label,
   on,
   onPress,
 }: {
-  icon?: "tune" | "map";
-  glyph?: string;
+  glyph: string;
   label: string;
   on?: boolean;
   onPress: () => void;
@@ -303,13 +301,9 @@ export function CornerButton({
         down && pressed,
       ]}
     >
-      {icon ? (
-        <Icon name={icon} size={20} color={theme.text} />
-      ) : (
-        <ThemedText lang="zh" plain style={[styles.glyph, { color: on ? theme.brandOnTint : theme.text }]}>
-          {glyph}
-        </ThemedText>
-      )}
+      <ThemedText lang="zh" plain style={[styles.glyph, { color: on ? theme.brandOnTint : theme.text }]}>
+        {glyph}
+      </ThemedText>
     </Pressable>
   );
 }

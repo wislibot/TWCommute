@@ -77,7 +77,7 @@ export function resolve(
 /** A stored document, or null when it isn't one this app wrote. */
 export function readDoc(data: unknown): AccountDoc | null {
   const d = data as Partial<AccountDoc> | null;
-  if (!d || d.v !== 1 || !Array.isArray(d.places) || !Array.isArray(d.trips) || !d.prefs || typeof d.prefs !== "object")
+  if (d?.v !== 1 || !Array.isArray(d.places) || !Array.isArray(d.trips) || !d.prefs || typeof d.prefs !== "object")
     return null;
   return d as AccountDoc;
 }

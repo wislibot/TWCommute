@@ -3,6 +3,7 @@ import type { Itinerary, Locale, PlaceInput, PlanRequestInput } from "@twc/contr
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { JourneyState } from "./journey";
+import { addPastTrip, type PastTrip } from "./trips";
 
 /** Home's two arrangements: the live map with a sheet, or the next commute first. */
 export type HomeLayout = "map" | "commute";
@@ -51,6 +52,10 @@ interface SettingsState {
   savedPlaces: SavedPlace[];
   /** The last trips started to saved places, newest first (at most 60). */
   placeTrips: PlaceTrip[];
+  /** Every trip followed from Start, newest first: the profile's history (lib/trips). Phone only. */
+  pastTrips: PastTrip[];
+  addPastTrip: (trip: PastTrip) => void;
+  clearPastTrips: () => void;
   pro: ProInterest;
   setPro: (change: Partial<ProInterest>) => void;
   setHomeLayout: (layout: HomeLayout) => void;
@@ -94,6 +99,9 @@ export const useSettings = create<SettingsState>()(
       homeLayout: null,
       savedPlaces: [],
       placeTrips: [],
+      pastTrips: [],
+      addPastTrip: (trip) => set((s) => ({ pastTrips: addPastTrip(s.pastTrips, trip) })),
+      clearPastTrips: () => set({ pastTrips: [] }),
       pro: { done: [], plan: null, fair: null, notified: false },
       setPro: (change) => set((s) => ({ pro: { ...s.pro, ...change } })),
       setHomeLayout: (homeLayout) => set({ homeLayout }),

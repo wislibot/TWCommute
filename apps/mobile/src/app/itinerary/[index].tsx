@@ -24,7 +24,8 @@ import { boundsOf, itineraryGeoJson } from "@/lib/geo";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
 import { prepare, startJourney } from "@/lib/journey";
 import { legColor } from "@/lib/modes";
-import { useDraft, useJourney } from "@/lib/store";
+import { useDraft, useJourney, useSettings } from "@/lib/store";
+import { pastTrip } from "@/lib/trips";
 
 /** One route: the map with the route and a destination flag, then a sheet with the summary and timeline. */
 export default function ItineraryScreen() {
@@ -118,6 +119,7 @@ export default function ItineraryScreen() {
           onPress={() => {
             // A copy: a later plan (the results refresh) must not change the trip being followed.
             useJourney.getState().start(itinerary, startJourney(prepare(itinerary), Date.now()));
+            useSettings.getState().addPastTrip(pastTrip(itinerary, useDraft.getState().to));
             router.push("/journey");
           }}
         />

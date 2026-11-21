@@ -544,8 +544,6 @@
   },
   "account": {
     "title": "Account",
-    "settingsRowOut": "Sign in to keep your places on every phone",
-    "settingsRowIn": "Signed in as {{email}}",
     "intro": "Sign in to keep your saved places, their names and your settings on every phone. TWCommute works fully without an account.",
     "orEmail": "or with a code by email",
     "email": "Email address",
@@ -572,5 +570,25 @@
     "signingIn": "Signing you in…",
     "linkFailed": "That sign-in link didn't work",
     "linkFailedBody": "Links work once, for 1 hour, on the phone that asked for them. Send a new one from Account."
+  },
+  "profile": {
+    "open": "Your profile",
+    "signIn": "Sign in",
+    "signInBody": "Keep your places on every phone.",
+    "synced": "Your places sync on every phone.",
+    "close": "Close",
+    "places": "Places",
+    "trips": "Trips",
+    "recent": "Recent trips",
+    "seeAll": "See all",
+    "noTrips": "Trips you start from a route show up here.",
+    "to": "To {{place}}",
+    "again": "Again",
+    "againTo": "Plan the trip to {{place}} again",
+    "yesterday": "Yesterday",
+    "phoneOnly": "Your trips stay on this phone. They are not synced to your account.",
+    "clear": "Clear trip history",
+    "clearConfirm": "Clear all trips?",
+    "clearBody": "They are only on this phone, so they cannot be brought back."
   }
 }

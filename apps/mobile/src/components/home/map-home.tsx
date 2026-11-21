@@ -21,6 +21,7 @@ import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
 import { StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
 import { nearbyPlaces } from "@/components/nearby";
+import { ProfileButton } from "@/components/profile";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { MapGlyphs } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
@@ -128,7 +129,7 @@ export function MapHome() {
 
       <View style={[styles.corner, { top: insets.top + 8 }]} pointerEvents="box-none">
         <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
-        <CornerButton icon="tune" label={t("settings.title")} onPress={() => router.push("/settings")} />
+        <ProfileButton />
       </View>
 
       <BottomSheet

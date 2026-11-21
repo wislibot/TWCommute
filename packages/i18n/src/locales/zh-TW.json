@@ -544,8 +544,6 @@
   },
   "account": {
     "title": "帳號",
-    "settingsRowOut": "登入後，在每支手機都保留你的地點",
-    "settingsRowIn": "已登入：{{email}}",
     "intro": "登入後，你的已存地點、名稱與設定會保留在每支手機上。不登入也能使用 TWCommute 的所有功能。",
     "orEmail": "或用電子郵件驗證碼",
     "email": "電子郵件地址",
@@ -572,5 +570,25 @@
     "signingIn": "正在登入…",
     "linkFailed": "這個登入連結無法使用",
     "linkFailedBody": "連結只能在提出要求的手機上使用一次，1 小時內有效。請到「帳號」重新寄送。"
+  },
+  "profile": {
+    "open": "個人檔案",
+    "signIn": "登入",
+    "signInBody": "在每支手機上保留你的地點。",
+    "synced": "你的地點會在每支手機上同步。",
+    "close": "關閉",
+    "places": "地點",
+    "trips": "行程",
+    "recent": "最近的行程",
+    "seeAll": "全部",
+    "noTrips": "從路線開始的行程會出現在這裡。",
+    "to": "往 {{place}}",
+    "again": "再搭一次",
+    "againTo": "再次規劃往 {{place}} 的行程",
+    "yesterday": "昨天",
+    "phoneOnly": "行程只存在這支手機上，不會同步到帳號。",
+    "clear": "清除行程紀錄",
+    "clearConfirm": "要清除所有行程嗎？",
+    "clearBody": "行程只存在這支手機上，清除後無法復原。"
   }
 }
