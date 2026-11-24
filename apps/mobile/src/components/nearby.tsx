@@ -1,56 +1,82 @@
-import type { BikeStation, StopSummary } from "@twc/contracts";
+import type { BikeStation, Departure, StopSummary } from "@twc/contracts";
 import { displayName } from "@twc/i18n";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { LiveDot } from "@/components/badges";
-import { DepartureRow } from "@/components/departure-row";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
+import { RouteCard } from "@/components/route-card";
 import { ThemedText } from "@/components/themed-text";
 import { GroupHeader, IconTile, pressed } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
-import { groupStopsByName, nextByRoute, type StopGroup } from "@/lib/departures";
+import { departureTime, groupStopsByName, nextByRoute, pickPlaces, routeKey, type StopGroup } from "@/lib/departures";
 import { formatDistance } from "@/lib/format";
 import { bikeLevel, distanceMeters } from "@/lib/geo";
-import { useBoards, useLocale } from "@/lib/hooks";
+import { useBoards, useLocale, useNow } from "@/lib/hooks";
 import { legColor } from "@/lib/modes";
 
-/** Stop boards fetched for the home screen; stops sharing a name count once each. */
-const MAX_BOARDS = 6;
+/** Stop boards fetched per place on the home screen (a station's platforms, both lines both ways). */
+const BOARDS_PER_PLACE = 4;
 const MAX_PLACES = 4;
 const ROUTES_PER_PLACE = 4;
 
-/** The places shown on the home screen (and pinned on its map), nearest first. */
+/** The places shown on the home screen (and pinned on its map), nearest first, one of each kind first. */
 export function nearbyPlaces(stops: readonly StopSummary[]): StopGroup[] {
-  return groupStopsByName(stops, MAX_BOARDS).slice(0, MAX_PLACES);
+  return pickPlaces(groupStopsByName(stops, stops.length, BOARDS_PER_PLACE), MAX_PLACES);
 }
 
-/** Each nearby place, then the next departure of its routes. Drawn straight on the sheet. */
+/**
+ * The place a tapped map dot opens: the one its badge shows, so a station badge opens the station,
+ * not one of the bus poles merged into the same dot.
+ */
+export function dotPlace(stops: readonly StopSummary[]): StopGroup | undefined {
+  const places = nearbyPlaces(stops);
+  return places.find((p) => p.modes.some((m) => m !== "BUS" && m !== "COACH" && m !== "WALK")) ?? places[0];
+}
+
+/**
+ * Each nearby place, then a card for each of its next routes with the vehicles coming toward you,
+ * as on Home. Drawn straight on the sheet.
+ */
 export function NearbyDepartures({ places }: { places: StopGroup[] }) {
   const { t } = useTranslation();
   const ids = places.flatMap((g) => g.ids);
   const boards = useBoards(ids);
-  const now = Date.now();
+  const now = useNow(15_000);
 
   return (
     <>
       {places.map((g) => {
         const results = g.ids.map((id) => boards[ids.indexOf(id)]);
-        const departures = nextByRoute(
-          results.flatMap((r) => r?.data?.departures ?? []),
-          now,
-          ROUTES_PER_PLACE,
+        // Each departure with the stop it leaves from, so its route opens with you at that platform.
+        const all = g.ids.flatMap((id, i) => (results[i]?.data?.departures ?? []).map((d) => ({ d, id })));
+        const deps = all.map((x) => x.d);
+        const routes = nextByRoute(deps, now, ROUTES_PER_PLACE).map((first) =>
+          deps
+            .filter((d) => routeKey(d) === routeKey(first) && departureTime(d) >= now - 60_000)
+            .sort((a, b) => departureTime(a) - departureTime(b)),
         );
         const loading = results.some((r) => r?.isLoading);
         return (
-          <View key={g.name}>
+          <View key={g.name} style={styles.cards}>
             <PlaceHeader place={g} />
-            {departures.map((d, i) => (
-              <DepartureRow key={`${d.routeId}-${d.headsign}-${d.scheduled}`} dep={d} now={now} first={i === 0} />
-            ))}
-            {departures.length === 0 && (
+            {routes.map((same) => {
+              const first = same[0] as Departure;
+              const stop = all.find((x) => x.d === first)?.id;
+              return (
+                <RouteCard
+                  key={routeKey(first)}
+                  deps={same}
+                  now={now}
+                  onPress={() =>
+                    router.push({ pathname: "/route/[id]", params: { id: first.routeId, ...(stop ? { stop } : {}) } })
+                  }
+                />
+              );
+            })}
+            {routes.length === 0 && (
               <ThemedText type="small" themeColor="textSecondary" style={styles.empty}>
                 {loading ? t("common.loading") : t("stop.noDepartures")}
               </ThemedText>
@@ -75,7 +101,7 @@ function PlaceHeader({ place }: { place: StopGroup }) {
       onPress={() => stopId && router.push({ pathname: "/stop/[id]", params: { id: stopId } })}
       style={({ pressed }) => [styles.placeHeader, pressed && { opacity: 0.6 }]}
     >
-      {mode && <IconTile name={MODE_ICONS[mode]} size={26} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />}
+      {mode && <IconTile name={modeIcon(mode, stopId)} size={26} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />}
       <View style={styles.flexShrink}>
         <ThemedText type="headline" lang="zh" style={styles.placeName} numberOfLines={2}>
           {place.name}
@@ -342,6 +368,7 @@ const styles = StyleSheet.create({
   flexShrink: { flexShrink: 1 },
   bold: { fontWeight: 700 },
   inline: { flexDirection: "row", alignItems: "center", gap: 6 },
+  cards: { gap: 10 },
   placeHeader: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 12, paddingBottom: 6 },
   placeName: { fontSize: 18, lineHeight: 23 },
   empty: { paddingVertical: 14 },

@@ -1,25 +1,25 @@
-import { type CameraRef, GeoJSONSource, Layer, type ViewStateChangeEvent } from "@maplibre/maplibre-react-native";
+import type { CameraRef, ViewStateChangeEvent } from "@maplibre/maplibre-react-native";
 import type { BBox, Vehicle } from "@twc/contracts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type NativeSyntheticEvent, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { BikesLayer } from "@/components/bike-layer";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
 import { BackButton } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { Closable, StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
-import { BikeCard, nearbyPlaces, openBike } from "@/components/nearby";
+import { BikeCard, dotPlace, openBike } from "@/components/nearby";
 import { MapGlyphs } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
 import { TransitMap } from "@/components/transit-map";
 import { MapButton, pressed, Segmented } from "@/components/ui";
 import { VehicleLayer } from "@/components/vehicle-layer";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
 import type { StopGroup } from "@/lib/departures";
-import { bikesGeoJson, bikesOutOfService, distanceMeters, stopDots } from "@/lib/geo";
+import { bikesOutOfService, distanceMeters, stopDots } from "@/lib/geo";
 import { useBikes, useCurrentPosition, useNearbyStops, useVehicles } from "@/lib/hooks";
 import { useSettings } from "@/lib/store";
 
@@ -45,7 +45,6 @@ export default function MapScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const dark = useColorScheme() === "dark";
   const camera = useRef<CameraRef>(null);
   const { pos, locate } = useCurrentPosition();
   const [bbox, setBbox] = useState<BBox | null>(null);
@@ -71,8 +70,6 @@ export default function MapScreen() {
   const shown = area.data?.stops ?? stops;
   const dots = useMemo(() => stopDots(shown, zoom), [shown, zoom]);
   const outage = bikes.data !== undefined && bikesOutOfService(bikes.data.stations);
-  // Built once per answer: handing MapLibre new data on every pan redraws (and blinks) the layer.
-  const bikeData = useMemo(() => bikes.data && bikesGeoJson(bikes.data.stations), [bikes.data]);
   const pickedBike = picked?.kind === "bike" ? bikes.data?.stations.find((b) => b.id === picked.id) : undefined;
 
   // A position that arrives before the map has loaded would be dropped, leaving the map on Taipei.
@@ -116,15 +113,13 @@ export default function MapScreen() {
   };
   const pickStop = (id: string) => {
     const dot = dots.find((d) => d.ids.includes(id));
-    const place = dot && nearbyPlaces(dot.stops)[0];
+    const place = dot && dotPlace(dot.stops);
     if (place) pick({ kind: "stop", place });
   };
   const switchTab = (next: Tab) => {
     setTab(next);
     pick(null);
   };
-  // Empty stations amber-ringed, out-of-service ones grey; the number is bikes to rent.
-  const quiet = dark ? "#22262D" : "#FFFFFF";
   const float = { backgroundColor: theme.sheet, shadowColor: theme.shadow, borderColor: theme.cardEdge };
 
   return (
@@ -138,68 +133,8 @@ export default function MapScreen() {
         onPress={() => pick(null)}
       >
         <MapGlyphs />
-        {tab === "bikes" && bikeData && (
-          <GeoJSONSource
-            id="bikes"
-            data={bikeData}
-            onPress={(e) => {
-              e.stopPropagation();
-              const id = e.nativeEvent.features[0]?.id;
-              if (id !== undefined) pick({ kind: "bike", id: String(id) });
-            }}
-          >
-            <Layer
-              id="bike-pins"
-              type="circle"
-              paint={{
-                "circle-radius": 13,
-                "circle-color": ["match", ["get", "level"], "ok", "#FFB400", "few", "#FFB400", quiet],
-                "circle-stroke-width": 2.5,
-                "circle-stroke-color": [
-                  "match",
-                  ["get", "level"],
-                  "none",
-                  "#F59E0B",
-                  "unknown",
-                  dark ? "#3A404A" : "#C3C9D2",
-                  "#FFFFFF",
-                ],
-              }}
-            />
-            <Layer
-              id="bike-glyphs"
-              type="symbol"
-              layout={{
-                "icon-image": "glyph-bike",
-                "icon-size": 17 / 96,
-                "icon-allow-overlap": true,
-                "icon-ignore-placement": true,
-              }}
-              paint={{
-                // Dark on yellow; grey or amber when there is nothing to rent.
-                "icon-color": ["match", ["get", "level"], "none", "#F59E0B", "unknown", theme.icon, "#1A1300"],
-              }}
-            />
-            {/* Bikes to rent, beside the badge like a stop's name. */}
-            <Layer
-              id="bike-counts"
-              type="symbol"
-              layout={{
-                "text-field": ["case", [">=", ["get", "bikes"], 0], ["to-string", ["get", "bikes"]], "–"],
-                "text-font": ["Noto Sans Bold"],
-                "text-size": 14,
-                "text-anchor": "left",
-                "text-offset": [1.15, 0],
-                "text-allow-overlap": true,
-                "text-ignore-placement": true,
-              }}
-              paint={{
-                "text-color": ["match", ["get", "level"], "none", theme.cautionBody, "unknown", theme.icon, theme.text],
-                "text-halo-color": theme.map,
-                "text-halo-width": 1.8,
-              }}
-            />
-          </GeoJSONSource>
+        {tab === "bikes" && bikes.data && (
+          <BikesLayer stations={bikes.data.stations} onPress={(id) => pick({ kind: "bike", id })} />
         )}
         {tab === "departures" && <StopsLayer dots={dots} onPress={pickStop} />}
         {tab === "departures" && showVehicles && (

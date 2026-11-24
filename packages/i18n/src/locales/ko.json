@@ -234,7 +234,9 @@
     "go": "출발",
     "nextDepartures": "곧 출발",
     "add": "추가",
-    "addPlace": "장소 추가"
+    "addPlace": "장소 추가",
+    "tra": "대만철도",
+    "hsr": "고속철도"
   },
   "pick": {
     "hint": "핀이 장소에 오도록 지도를 움직이세요.",

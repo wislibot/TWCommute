@@ -140,6 +140,7 @@ function Stretch({ leg, segment }: { leg: Leg; segment: Segment }) {
           <View style={styles.inline}>
             <ModeChip
               mode={leg.mode}
+              id={leg.route?.id}
               label={routeName(leg.route?.shortName, leg.route?.shortNameEn, locale)}
               color={leg.route?.color}
               size={36}

@@ -234,7 +234,9 @@
     "go": "出發",
     "nextDepartures": "即將發車",
     "add": "新增",
-    "addPlace": "新增地點"
+    "addPlace": "新增地點",
+    "tra": "臺鐵",
+    "hsr": "高鐵"
   },
   "pick": {
     "hint": "移動地圖，讓圖釘對準地點。",

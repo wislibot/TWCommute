@@ -1,8 +1,19 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/components/home/live";
+import {
+  CornerButton,
+  LiveList,
+  PlaceHeader,
+  SearchBar,
+  shownFor,
+  useHere,
+  useHomeFilter,
+} from "@/components/home/live";
+import { MapPill, PILL_H, useReading, useRise } from "@/components/home/rise";
 import { NextTrips, PlaceButtons } from "@/components/home/saved";
 import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
@@ -24,7 +35,9 @@ const PULL_FOR_MAP = 80;
 /**
  * Home, my commute first (chosen at first launch): a small live map, the next trip big ("Leave in
  * 4 min"), the rider's places, and what is leaving near them; search and the mic sit at the bottom,
- * where the thumb is. Tap the map or pull the list down to open the full map.
+ * where the thumb is. Tap the map or pull the list down to open the full map. Once the small map has
+ * scrolled away, a Map pill rises over the search bar; both drop out while the rider reads on down
+ * and bounce back when they scroll up, as Map-first's pill does (components/home/rise).
  */
 export function CommuteHome() {
   const { t } = useTranslation();
@@ -34,13 +47,28 @@ export function CommuteHome() {
   const setPinyin = useSettings((s) => s.setPinyin);
   const here = useHere();
   const { target } = here;
-  const vehicles = useVehicles(target ? bboxAround(target, 0.01) : null);
+  const filter = useHomeFilter((s) => s.filter);
+  const vehicles = useVehicles(target && filter !== "bike" ? bboxAround(target, 0.01) : null);
   const openMap = () => router.push("/map");
+
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+  const { reading } = useReading(scrollY);
+  // Where the small map ends in the list; until measured, it counts as on screen.
+  const mapEnd = useSharedValue(Number.POSITIVE_INFINITY);
+  const mapGone = useDerivedValue(() => reading.value && scrollY.value > mapEnd.value - insets.top);
+  const [dockH, setDockH] = useState(84);
+  const dock = useRise(reading, dockH + 20, true);
+  const pill = useRise(mapGone, PILL_H + dockH + 40, false);
 
   return (
     <ThemedView style={styles.flex}>
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 100 }]}
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: dockH + PILL_H + 32 }]}
         onScrollEndDrag={(e) => e.nativeEvent.contentOffset.y < -PULL_FOR_MAP && openMap()}
       >
         <View style={styles.topRow}>
@@ -53,7 +81,12 @@ export function CommuteHome() {
         <JourneyBanner />
 
         {/* Key on the place: the small map has no camera to move, so it starts again where you are. */}
-        <View style={[styles.mini, { borderColor: theme.cardEdge }]}>
+        <View
+          style={[styles.mini, { borderColor: theme.cardEdge }]}
+          onLayout={(e) => {
+            mapEnd.value = e.nativeEvent.layout.y + e.nativeEvent.layout.height;
+          }}
+        >
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <TransitMap
               key={target ? `${target.lat},${target.lon}` : "default"}
@@ -61,7 +94,7 @@ export function CommuteHome() {
               zoom={14.5}
               showUser
             >
-              <VehicleLayer vehicles={vehicles.vehicles} />
+              <VehicleLayer vehicles={vehicles.vehicles.filter((v) => shownFor(filter, v.mode, v.routeId))} />
             </TransitMap>
           </View>
           <Pressable
@@ -91,21 +124,27 @@ export function CommuteHome() {
           {t("home.nextDepartures")}
         </ThemedText>
         <LiveList here={here} />
-      </ScrollView>
+      </Animated.ScrollView>
 
       {/* Cards scroll under the status bar otherwise. */}
       <View
         pointerEvents="none"
         style={[styles.statusCover, { height: insets.top, backgroundColor: theme.background }]}
       />
-      <View
+      <MapPill rise={pill} bottom={dockH + 12} onPress={openMap} />
+      <Animated.View
+        onLayout={(e) => setDockH(e.nativeEvent.layout.height)}
+        pointerEvents={dock.shown ? "auto" : "none"}
+        accessibilityElementsHidden={!dock.shown}
+        importantForAccessibility={dock.shown ? "auto" : "no-hide-descendants"}
         style={[
           styles.dock,
           { paddingBottom: insets.bottom + 8, backgroundColor: theme.background, shadowColor: theme.shadow },
+          dock.style,
         ]}
       >
         <SearchBar />
-      </View>
+      </Animated.View>
     </ThemedView>
   );
 }

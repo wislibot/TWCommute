@@ -1,5 +1,5 @@
 import type { Vehicle } from "@twc/contracts";
-import { legColor } from "@/lib/modes";
+import { HSR_TINT, legColor, vehicleKind } from "@/lib/modes";
 
 type Knot = Vehicle["track"][number];
 
@@ -56,17 +56,19 @@ export function vehiclesGeoJson(
     type: "FeatureCollection",
     features: vehicles.map((v) => {
       const p = positionAt(v, t);
+      const kind = vehicleKind(v.mode, v.routeId);
       return {
         type: "Feature",
         id: v.id,
         properties: {
-          color: legColor(v.mode, v.color, dark),
+          // HSR trains are white with THSR's orange line, whatever colour the route has.
+          color: kind === "hsr" ? HSR_TINT : legColor(v.mode, v.color, dark),
           bearing: p.bearing,
           name: vehicleName(v, english),
           live: v.live,
           atStop: atStopAt(v, t),
-          // Which sprite: buses and coaches look like a bus, everything on rails like a train.
-          kind: v.mode === "BUS" || v.mode === "COACH" ? "bus" : "train",
+          // Which sprite: a bus, a metro train, a TRA train or the HSR.
+          kind,
         },
         geometry: { type: "Point", coordinates: [p.lon, p.lat] },
       };

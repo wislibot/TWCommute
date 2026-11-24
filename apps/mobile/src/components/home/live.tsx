@@ -1,11 +1,12 @@
-import type { Departure, LegMode } from "@twc/contracts";
+import type { Departure } from "@twc/contracts";
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { create } from "zustand";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { BikeCard, nearbyPlaces, openBike } from "@/components/nearby";
 import { RouteCard } from "@/components/route-card";
 import { ThemedText } from "@/components/themed-text";
@@ -17,13 +18,24 @@ import { departureTime, nextByRoute, routeKey, type StopGroup } from "@/lib/depa
 import { formatDistance } from "@/lib/format";
 import { bboxAround, bikesOutOfService, distanceMeters } from "@/lib/geo";
 import { useBikes, useBoards, useCurrentPosition, useLocale, useNearbyStops, useNow, usePinyin } from "@/lib/hooks";
+import { type RideKind, rideKind } from "@/lib/modes";
 import { useDraft, useSettings } from "@/lib/store";
 
-type Filter = "all" | "bus" | "train" | "bike";
+/** What Home shows, in its list and on its map: everything, one kind of ride, or YouBike. */
+export type Filter = "all" | RideKind | "bike";
+
+/** The chip picked on Home, shared by the list and the map above it. */
+export const useHomeFilter = create<{ filter: Filter; setFilter: (filter: Filter) => void }>()((set) => ({
+  filter: "all",
+  setFilter: (filter) => set({ filter }),
+}));
+
+/** Whether something of this mode and id (a route's or a stop's) shows under the filter. */
+export const shownFor = (filter: Filter, mode: Parameters<typeof rideKind>[0], id?: string) =>
+  filter === "all" || rideKind(mode, id) === filter;
 
 /** Route cards on Home, nearest stop's routes first among equals, soonest first. */
 const MAX_CARDS = 8;
-const BUS_MODES: readonly LegMode[] = ["BUS", "COACH"];
 
 /** A route at one nearby place, with every departure of it there, for one card. */
 interface RouteGroup {
@@ -110,7 +122,7 @@ export function PlaceHeader({ here }: { here: ReturnType<typeof useHere> }) {
                 down && { opacity: 0.6 },
               ]}
             >
-              <Icon name={MODE_ICONS[p.modes[0] ?? "OTHER"]} size={18} color={theme.textSecondary} />
+              <Icon name={modeIcon(p.modes[0] ?? "OTHER", p.ids[0])} size={18} color={theme.textSecondary} />
               <ThemedText lang="zh" style={styles.flex} numberOfLines={1}>
                 {placeName(p)}
               </ThemedText>
@@ -136,7 +148,7 @@ export function LiveList({ here }: { here: ReturnType<typeof useHere> }) {
   const { t } = useTranslation();
   const now = useNow(15_000);
   const placeName = usePlaceName();
-  const [filter, setFilter] = useState<Filter>("all");
+  const { filter, setFilter } = useHomeFilter();
   const { places, nearby, target } = here;
   const ids = places.flatMap((p) => p.ids);
   const boards = useBoards(ids);
@@ -157,12 +169,7 @@ export function LiveList({ here }: { here: ReturnType<typeof useHere> }) {
     }
   }
   const shown = routes
-    .filter((r) => {
-      const mode = r.deps[0]?.mode ?? "OTHER";
-      if (filter === "bus") return BUS_MODES.includes(mode);
-      if (filter === "train") return !BUS_MODES.includes(mode);
-      return filter === "all";
-    })
+    .filter((r) => shownFor(filter, r.deps[0]?.mode ?? "OTHER", r.deps[0]?.routeId))
     .sort((a, b) => departureTime(a.deps[0] as Departure) - departureTime(b.deps[0] as Departure))
     .slice(0, MAX_CARDS);
   const loading = nearby.isLoading || boards.some((b) => b.isLoading);
@@ -173,7 +180,7 @@ export function LiveList({ here }: { here: ReturnType<typeof useHere> }) {
       bikes.data.stations
         .map((s) => ({ s, d: distanceMeters(target, s) }))
         .sort((a, b) => a.d - b.d)
-        // All shows the nearest station under the departures; Bus and Train show none.
+        // All shows the nearest station under the departures; the ride kinds show none.
         .slice(0, filter === "bike" ? 8 : filter === "all" ? 1 : 0)
     );
   }, [bikes.data, target, filter]);
@@ -185,7 +192,9 @@ export function LiveList({ here }: { here: ReturnType<typeof useHere> }) {
           [
             ["all", t("home.all")],
             ["bus", t("leg.BUS")],
-            ["train", t("leg.RAIL")],
+            ["mrt", t("leg.SUBWAY")],
+            ["tra", t("home.tra")],
+            ["hsr", t("home.hsr")],
             ["bike", t("leg.BICYCLE")],
           ] as const
         ).map(([value, label]) => (
@@ -294,13 +303,15 @@ export function CornerButton({
       style={({ pressed: down }) => [
         styles.corner,
         {
-          backgroundColor: on ? theme.brandTint : theme.surface,
+          backgroundColor: theme.surface,
           borderColor: on ? theme.brandTint : theme.cardEdge,
           shadowColor: theme.shadow,
         },
         down && pressed,
       ]}
     >
+      {/* The tint is see-through in dark mode: laid over the surface, so the map never shows through. */}
+      {on && <View pointerEvents="none" style={[styles.cornerTint, { backgroundColor: theme.brandTint }]} />}
       <ThemedText lang="zh" plain style={[styles.glyph, { color: on ? theme.brandOnTint : theme.text }]}>
         {glyph}
       </ThemedText>
@@ -344,5 +355,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
+  cornerTint: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderRadius: 22 },
   glyph: { fontSize: 18, lineHeight: 22, fontWeight: 700 },
 });

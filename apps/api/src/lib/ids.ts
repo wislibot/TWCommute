@@ -1,4 +1,5 @@
 import type { TrainClass } from "@twc/contracts";
+import metroStations from "./metro-stations.json";
 import traStations from "./tra-stations.json";
 
 /** OTP ids are `FeedId:LocalId`; TDX ids are the local part. */
@@ -69,10 +70,15 @@ export function routeLabel(
   route?: RouteNames | null,
 ): { shortName?: string; shortNameEn?: string; trainClass?: TrainClass; headsign?: string; headsignEn?: string } {
   const train = traTrain(otpRouteId);
-  const nameEn = train ? undefined : routeNameEn({ shortName, ...route });
+  const nameEn = train ? undefined : (metroLineEn(otpRouteId) ?? routeNameEn({ shortName, ...route }));
   const end = train && !headsign ? shortName?.split("-").at(-1)?.trim() : undefined;
   const head = headsign || end;
-  const headEn = train ? traStationEnByName(head) : undefined;
+  // Taipei Metro heads for a station ("動物園站") its GTFS names in Chinese only.
+  const headEn = train
+    ? traStationEnByName(head)
+    : feedId(otpRouteId) === "trtc"
+      ? TRTC_BY_ZH.get(sameTai(head?.replace(/站$/, "") ?? ""))
+      : undefined;
   return {
     ...(train ? { shortName: train.trainNo } : shortName ? { shortName } : {}),
     ...(nameEn ? { shortNameEn: nameEn } : {}),
@@ -151,9 +157,22 @@ const THSR_STATIONS: Record<string, string> = {
   "1070": "Zuoying HSR",
 };
 
-/** A rail station's English name from its stop id (`TRA_1210` → Hsinchu, `THSR_1030` → Hsinchu HSR). */
+/** Taipei Metro's own GTFS names its stops in Chinese only (metro-stations.json says where the English is from). */
+const TRTC_STOPS: Record<string, string> = metroStations.stops;
+const TRTC_LINES: Record<string, string> = metroStations.lines;
+const TRTC_BY_ZH = new Map(Object.entries(metroStations.stations).map(([zh, en]) => [sameTai(zh), en]));
+
+/** A Taipei Metro line's English name from its route id (`trtc:Brown` → Wenhu Line). */
+export const metroLineEn = (otpRouteId: string | null | undefined): string | undefined =>
+  feedId(otpRouteId) === "trtc" ? TRTC_LINES[localId(otpRouteId) ?? ""] : undefined;
+
+/**
+ * A rail station's English name from its stop id (`TRA_1210` → Hsinchu, `THSR_1030` → Hsinchu HSR,
+ * `trtc:BR13_DN` → Songshan Airport).
+ */
 export function stationEn(otpStopId: string | null | undefined): string | undefined {
   const id = localId(otpStopId) ?? "";
+  if (feedId(otpStopId) === "trtc") return TRTC_STOPS[id];
   const tra = /^TRA[_-](\d{3,5})$/.exec(id);
   if (tra?.[1]) return TRA_STATIONS[tra[1]]?.[1];
   const hsr = /^THSR[_-](\d{4})$/.exec(id);
@@ -163,4 +182,30 @@ export function stationEn(otpStopId: string | null | undefined): string | undefi
 /** A TRA station's English name from its Chinese one (彰化 → Changhua; 台 and 臺 alike). */
 export function traStationEnByName(zh: string | null | undefined): string | undefined {
   return zh ? TRA_EN_BY_ZH.get(sameTai(zh)) : undefined;
+}
+
+/**
+ * Line colours riders know from station signs, for metro and light-rail lines whose GTFS gives none
+ * (Taipei Metro's own feed has no route_color). Light rail: Danhai is vermilion, Ankeng khaki.
+ */
+const LINE_COLORS: Array<[RegExp, string, string]> = [
+  [/^trtc:Blue$/, "#0070BD", "BL"],
+  [/^trtc:Red$/, "#E3002C", "R"],
+  [/^trtc:Green$/, "#008659", "G"],
+  [/^trtc:Orange$/, "#F8B61C", "O"],
+  [/^trtc:Brown$/, "#C48C31", "BR"],
+  [/^trtc:(Yellow|Circular)$|:NTMC_Y_/, "#FFDB00", "Y"],
+  [/:TYMC_/, "#8246AF", "A"],
+  [/:NTDLRT_/, "#E34234", "V"],
+  [/:NTALRT_/, "#C3B091", "K"],
+];
+
+/** A metro line's code on station signs ("R", "BL"), short enough to label every train on a map. */
+export const lineCode = (routeId: string) => LINE_COLORS.find(([re]) => re.test(routeId))?.[2];
+
+/** A route's colour as `#RRGGBB`: its own (GTFS, without the #), else the line's known colour. */
+export function lineColor(routeId: string, gtfsColor?: string | null, name?: string | null): string | undefined {
+  if (gtfsColor && /^[0-9a-f]{6}$/i.test(gtfsColor)) return `#${gtfsColor}`;
+  if (name?.includes("環狀")) return "#FFDB00";
+  return LINE_COLORS.find(([re]) => re.test(routeId))?.[1];
 }

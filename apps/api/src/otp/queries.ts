@@ -107,7 +107,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
       patterns {
         directionId
         headsign
-        route { gtfsId shortName longName longNameEn: longName(language: "en") mode }
+        route { gtfsId shortName longName longNameEn: longName(language: "en") mode color }
         stops { gtfsId name nameEn: name(language: "en") }
       }
       stoptimesWithoutPatterns(startTime: $startTime, timeRange: $timeRange, numberOfDepartures: $n, omitNonPickups: true) {
@@ -120,7 +120,7 @@ export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
         trip {
           gtfsId
           directionId
-          route { gtfsId shortName longName longNameEn: longName(language: "en") mode }
+          route { gtfsId shortName longName longNameEn: longName(language: "en") mode color }
           stoptimes { scheduledDeparture stop { gtfsId name nameEn: name(language: "en") } }
         }
       }

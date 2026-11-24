@@ -208,4 +208,22 @@ describe("train positions", () => {
     // 2 min late: 30% of the way to stop 1 at 250 s (timetable 130 s), there at 320 s.
     expect(meters(point(v?.track[0]), at(300))).toBeLessThan(5);
   });
+
+  it("runs a metro train on its timetable, as the metro, labelled with its line's code and colour", () => {
+    const metro: RailTrip = { ...trip, routeId: "trtc:Red", mode: "SUBWAY", shortName: "淡水信義線", color: "#E3002C" };
+    const shape: Shape = {
+      routeId: metro.routeId,
+      mode: "SUBWAY",
+      line,
+      stops: metro.stopIds.map((stopId, i) => ({
+        stopId,
+        name: must(["淡水", "士林", "象山"][i]),
+        lat: 0,
+        lon: 0,
+        along: i * 1000,
+      })),
+    };
+    const v = railVehicle(metro, shape, 250, { ageS: Number.POSITIVE_INFINITY }, "zh-TW");
+    expect(v).toMatchObject({ mode: "SUBWAY", name: "R", color: "#E3002C", live: false });
+  });
 });

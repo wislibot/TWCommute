@@ -37,3 +37,24 @@ export function textOn(hex: string): "#000000" | "#FFFFFF" {
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return luminance > 0.4 ? "#000000" : "#FFFFFF";
 }
+
+/** The kinds riders pick on Home and see on its map. HSR and TRA both run as RAIL: the id tells them apart. */
+export type RideKind = "bus" | "mrt" | "tra" | "hsr";
+
+/** A ride's kind from its mode and its route (or stop) id; walking, ferries and the like have none. */
+export function rideKind(mode: LegMode, id?: string): RideKind | null {
+  if (mode === "BUS" || mode === "COACH") return "bus";
+  if (mode === "SUBWAY" || mode === "TRAM") return "mrt";
+  if (mode === "RAIL") return id?.includes("THSR") ? "hsr" : "tra";
+  return null;
+}
+
+/**
+ * Which picture a ride wears (scripts/gen-vehicle-sprites.mjs): a bus, a metro train in its tunnel,
+ * a TRA train, or the long-nosed HSR. Ferries and the like have no picture of their own: a train's.
+ */
+export type VehicleKind = "bus" | "metro" | "train" | "hsr";
+/** THSR's signature orange: the rim and speed lines of its white trains (as in the sprite script). */
+export const HSR_TINT = "#E8731A";
+const KIND_OF: Record<RideKind, VehicleKind> = { bus: "bus", mrt: "metro", tra: "train", hsr: "hsr" };
+export const vehicleKind = (mode: LegMode, id?: string): VehicleKind => KIND_OF[rideKind(mode, id) ?? "tra"];

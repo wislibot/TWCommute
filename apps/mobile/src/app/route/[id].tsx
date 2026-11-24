@@ -8,7 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { LiveDot } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
 import { BackButton, ErrorState } from "@/components/form";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { RoutePlate } from "@/components/route-card";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
@@ -295,7 +295,7 @@ function StopList({ view, color, now }: { view: RouteView; color: string; now: n
             { top: v.progress * ROW + ROW / 2 - 11, backgroundColor: color, borderColor: theme.sheet },
           ]}
         >
-          <Icon name={MODE_ICONS[v.mode]} size={12} color="#FFFFFF" />
+          <Icon name={modeIcon(v.mode, view.route.id)} size={12} color="#FFFFFF" />
         </View>
       ))}
     </View>

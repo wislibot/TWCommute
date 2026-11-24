@@ -1,5 +1,5 @@
 import type { Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
-import { localId, routeLabel, routeNameEn, stationEn, tdxRouteKey } from "../lib/ids";
+import { lineColor, localId, routeLabel, routeNameEn, stationEn, tdxRouteKey } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
 import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
@@ -19,30 +19,55 @@ function english(id: string, zh: string, en: string | null): { nameEn?: string }
   return name ? { nameEn: name } : {};
 }
 
+/** Stops asked of OTP, nearest first; those returned; and at most this many sharing one name. */
+const OTP_FIRST = 200;
+const MAX_NEARBY = 30;
+const IDS_PER_NAME = 6;
+
+/** Taipei Metro names each platform ("士林-上行月臺(淡水信義線)"); riders know the station, and its platforms then group as one. */
+export const stationName = (name: string) => name.replace(/-[上下]行月臺(\(.*\))?$/, "");
+
 export async function nearbyStops(
   lat: number,
   lon: number,
   radius: number,
   deps: Pick<StopDeps, "otp">,
 ): Promise<StopSummary[]> {
-  const data = await deps.otp.query<OtpStopsNearbyData>(STOPS_NEARBY_QUERY, { lat, lon, radius, first: 30 });
-  return (data.stopsByRadius?.edges ?? [])
-    .map((e) => e?.node)
-    .filter((n): n is NonNullable<typeof n> => !!n?.stop)
-    .map((n) => {
-      // biome-ignore lint/style/noNonNullAssertion: filtered above
-      const s = n.stop!;
-      return {
-        id: s.gtfsId,
-        name: s.name,
-        ...english(s.gtfsId, s.name, s.nameEn),
-        ...(s.code ? { code: s.code } : {}),
-        lat: s.lat,
-        lon: s.lon,
-        ...(n.distance !== null ? { distanceMeters: n.distance } : {}),
-        modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
-      };
-    });
+  const data = await deps.otp.query<OtpStopsNearbyData>(STOPS_NEARBY_QUERY, { lat, lon, radius, first: OTP_FIRST });
+  // Taipei's buses have one stop per route at the same pole (26 "臺北車站(忠孝)" at Taipei Main), so
+  // the nearest 30 stops could all be one pole and hide the metro 190 m away: a few per name instead.
+  const perName = new Map<string, number>();
+  return (
+    (data.stopsByRadius?.edges ?? [])
+      .map((e) => e?.node)
+      .filter((n): n is NonNullable<typeof n> => !!n?.stop)
+      // No route stops there (e.g. the national feed's metro platforms, whose trips we leave out).
+      .filter((n) => !!n.stop?.vehicleMode)
+      // OTP does not return them nearest first; the per-name cap and the app both need that order.
+      .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
+      .filter((n) => {
+        // biome-ignore lint/style/noNonNullAssertion: filtered above
+        const name = stationName(n.stop!.name);
+        const seen = perName.get(name) ?? 0;
+        perName.set(name, seen + 1);
+        return seen < IDS_PER_NAME;
+      })
+      .slice(0, MAX_NEARBY)
+      .map((n) => {
+        // biome-ignore lint/style/noNonNullAssertion: filtered above
+        const s = n.stop!;
+        return {
+          id: s.gtfsId,
+          name: stationName(s.name),
+          ...english(s.gtfsId, s.name, s.nameEn),
+          ...(s.code ? { code: s.code } : {}),
+          lat: s.lat,
+          lon: s.lon,
+          ...(n.distance !== null ? { distanceMeters: n.distance } : {}),
+          modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
+        };
+      })
+  );
 }
 
 /**
@@ -70,7 +95,7 @@ export function lineAround(
   const from = Math.max(0, board - LINE_BEFORE);
   const after = Math.max(1, LINE_STOPS - 1 - (board - from));
   const stops: LineStop[] = times.slice(from, board + after + 1).map((t) => ({
-    name: t.stop.name,
+    name: stationName(t.stop.name),
     ...english(t.stop.gtfsId, t.stop.name, t.stop.nameEn),
     offsetSeconds: t.scheduledDeparture - departure,
   }));
@@ -128,6 +153,9 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
         ...(label.shortNameEn ? { routeShortNameEn: label.shortNameEn } : {}),
         ...(label.trainClass ? { trainClass: label.trainClass } : {}),
         mode: mapMode(trip.route.mode),
+        ...(lineColor(trip.route.gtfsId, trip.route.color, trip.route.shortName)
+          ? { routeColor: lineColor(trip.route.gtfsId, trip.route.color, trip.route.shortName) }
+          : {}),
         ...(label.headsign ? { headsign: label.headsign } : {}),
         ...(label.headsignEn ? { headsignEn: label.headsignEn } : {}),
         scheduled: new Date(base + (st.scheduledDeparture ?? 0) * 1000).toISOString(),
@@ -255,7 +283,7 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
   return {
     stop: {
       id: stop.gtfsId,
-      name: stop.name,
+      name: stationName(stop.name),
       ...english(stop.gtfsId, stop.name, stop.nameEn),
       ...(stop.code ? { code: stop.code } : {}),
       lat: stop.lat,

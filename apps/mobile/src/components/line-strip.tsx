@@ -24,6 +24,21 @@ const SPRITES = {
     body: require("../../assets/images/train-body.png"),
     details: require("../../assets/images/train-details.png"),
   },
+  metro: {
+    body: require("../../assets/images/metro-body.png"),
+    details: require("../../assets/images/metro-details.png"),
+  },
+  hsr: {
+    body: require("../../assets/images/hsr-body.png"),
+    details: require("../../assets/images/hsr-details.png"),
+  },
+};
+const SPRITE_OF: Partial<Record<IconName, keyof typeof SPRITES>> = {
+  bus: "bus",
+  coach: "bus",
+  subway: "metro",
+  tram: "metro",
+  hsr: "hsr",
 };
 
 /**
@@ -49,12 +64,16 @@ export function LineStrip({
   accessibilityLabel?: string;
 }) {
   const theme = useTheme();
-  const sprite = SPRITES[icon === "bus" || icon === "coach" ? "bus" : "train"];
+  const sprite = SPRITES[SPRITE_OF[icon] ?? "train"];
+  const hsr = sprite === SPRITES.hsr;
   const [width, setWidth] = useState(0);
   const n = stops.length;
   const gap = n > 1 ? (width - PAD * 2) / (n - 1) : 0;
   const x = (i: number) => (n > 1 ? PAD + i * gap : width / 2);
   const labelWidth = Math.min(110, Math.max(44, gap - 6));
+  // A vehicle's centre (one not yet on the strip waits at its left end), and its minutes bubble.
+  const vehicleX = (at: number) => Math.max(PAD - 4, x(Math.max(at, -0.45)));
+  const bubbleX = (at: number) => Math.min(width - BUBBLE, Math.max(0, vehicleX(at) - BUBBLE / 2));
   // A label centred under its stop, pulled back inside the strip at either end.
   const labelAt = (i: number) => {
     const left = Math.min(width - labelWidth, Math.max(0, x(i) - labelWidth / 2));
@@ -106,9 +125,11 @@ export function LineStrip({
               </View>
             );
           })}
-          {vehicles.map((v) => {
-            const left = Math.max(PAD - 4, x(Math.max(v.at, -0.45)));
-            const bubbleLeft = Math.min(width - BUBBLE, Math.max(0, left - BUBBLE / 2));
+          {vehicles.map((v, i) => {
+            const left = vehicleX(v.at);
+            const bubbleLeft = bubbleX(v.at);
+            // Two vehicles close together would stack their minutes: the next one keeps its label.
+            const crowded = i > 0 && Math.abs(bubbleX(vehicles[0]?.at ?? v.at) - bubbleLeft) < BUBBLE + 4;
             const bubble = v.urgent
               ? { bg: theme.urgent, fg: "#FFFFFF" }
               : v.later
@@ -116,15 +137,18 @@ export function LineStrip({
                 : { bg: theme.text, fg: theme.background };
             return (
               <View key={`${v.at}-${v.label}`} pointerEvents="none">
-                <View style={[styles.bubble, { left: bubbleLeft, backgroundColor: bubble.bg }]}>
-                  <Text style={[styles.bubbleText, { color: bubble.fg }]} numberOfLines={1}>
-                    {v.label}
-                  </Text>
-                </View>
+                {!crowded && (
+                  <View style={[styles.bubble, { left: bubbleLeft, backgroundColor: bubble.bg }]}>
+                    <Text style={[styles.bubbleText, { color: bubble.fg }]} numberOfLines={1}>
+                      {v.label}
+                    </Text>
+                  </View>
+                )}
                 {/* The map's own bus or train, seen from above, heading along the line toward you. */}
                 <View style={[styles.vehicle, { left: left - SPRITE / 2 }]}>
                   <Image source={sprite.body} style={[styles.sprite, styles.outline, { tintColor: theme.surface }]} />
-                  <Image source={sprite.body} style={[styles.sprite, { tintColor: color }]} />
+                  {/* The HSR's livery is all in its details, over a white body. */}
+                  <Image source={sprite.body} style={[styles.sprite, { tintColor: hsr ? "#FFFFFF" : color }]} />
                   <Image source={sprite.details} style={styles.sprite} />
                 </View>
               </View>

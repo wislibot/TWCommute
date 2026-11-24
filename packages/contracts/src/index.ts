@@ -252,6 +252,8 @@ export type LineStop = z.infer<typeof LineStop>;
 
 export const Departure = z.object({
   routeId: z.string(),
+  /** The line's colour (`#RRGGBB`), e.g. an MRT line's; the app falls back to the mode's colour. */
+  routeColor: z.string().optional(),
   /** For a TRA train, its train number. */
   routeShortName: z.string().optional(),
   /** The route's name in English when it has Chinese in it (see `RouteInfo.shortNameEn`). */

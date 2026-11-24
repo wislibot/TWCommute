@@ -14,15 +14,17 @@ export interface StopGroup {
 
 /**
  * Group nearby stops by name, nearest first, keeping at most `maxIds` stop ids in all so the home
- * screen asks for a bounded number of departure boards.
+ * screen asks for a bounded number of departure boards, and at most `perPlace` per place: a bus pole
+ * with a stop per route must not use up the boards of the metro station beside it.
  */
-export function groupStopsByName(stops: readonly StopSummary[], maxIds: number): StopGroup[] {
+export function groupStopsByName(stops: readonly StopSummary[], maxIds: number, perPlace = maxIds): StopGroup[] {
   const groups: StopGroup[] = [];
   let ids = 0;
   for (const s of stops) {
     if (ids >= maxIds) break;
     const group = groups.find((g) => g.name === s.name);
     if (group) {
+      if (group.ids.length >= perPlace) continue;
       group.ids.push(s.id);
       for (const m of s.modes) if (!group.modes.includes(m)) group.modes.push(m);
     } else {
@@ -39,6 +41,16 @@ export function groupStopsByName(stops: readonly StopSummary[], maxIds: number):
     ids++;
   }
   return groups;
+}
+
+/**
+ * The places Home shows: the nearest of each kind first (a metro station behind two bus poles still
+ * makes it), then the nearest of the rest, up to `max`, in distance order.
+ */
+export function pickPlaces(groups: readonly StopGroup[], max: number): StopGroup[] {
+  const firstOfKind = groups.filter((g, i) => groups.findIndex((o) => o.modes[0] === g.modes[0]) === i);
+  const picked = [...firstOfKind, ...groups.filter((g) => !firstOfKind.includes(g))].slice(0, max);
+  return groups.filter((g) => picked.includes(g));
 }
 
 /** When a departure leaves: the live prediction when there is one, else the (estimated) timetable. */

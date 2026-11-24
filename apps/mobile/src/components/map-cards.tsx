@@ -41,7 +41,7 @@ function stopsGeoJson(dots: Dots, dark: boolean, english: boolean): GeoJSON.Feat
         id: d.ids[0],
         properties: {
           color: legColor(rail ?? modes[0] ?? "OTHER", undefined, dark),
-          kind: badgeKind(modes),
+          kind: badgeKind(modes, d.ids),
           name: label,
           rank: rail ? 0 : 1,
         },

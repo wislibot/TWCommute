@@ -14,7 +14,7 @@ import { useLocale, useNow } from "@/lib/hooks";
 import { seenAgo, vehicleName, vehiclesGeoJson } from "@/lib/vehicles";
 
 /**
- * A bus and a train seen from above, front up (scripts/gen-vehicle-sprites.mjs): the body as a signed
+ * A bus, a TRA train, a metro train and the HSR seen from above, front up (scripts/gen-vehicle-sprites.mjs): the body as a signed
  * distance field so each line tints it its own colour, and its windows and roof drawn over it.
  */
 const SPRITES = {
@@ -22,6 +22,10 @@ const SPRITES = {
   "bus-details": require("../../assets/images/bus-details.png"),
   "train-body": { source: require("../../assets/images/train-sdf.png"), sdf: true },
   "train-details": require("../../assets/images/train-details.png"),
+  "metro-body": { source: require("../../assets/images/metro-sdf.png"), sdf: true },
+  "metro-details": require("../../assets/images/metro-details.png"),
+  "hsr-body": { source: require("../../assets/images/hsr-sdf.png"), sdf: true },
+  "hsr-details": require("../../assets/images/hsr-details.png"),
 };
 /** A vehicle standing at a stop: the YouBike yellow, bright on both maps. */
 const AT_STOP = "#F5B400";
@@ -86,7 +90,15 @@ export function VehicleLayer({
           layout={{ ...sprite, "icon-image": ["concat", ["get", "kind"], "-body"] }}
           paint={{
             // Yellow while it stands at a stop, so you can see it is there to board.
-            "icon-color": ["case", ["get", "atStop"], AT_STOP, ["get", "color"]],
+            // The HSR's white livery is all in its details: a white body keeps it white when drawn faded.
+            "icon-color": [
+              "case",
+              ["get", "atStop"],
+              AT_STOP,
+              ["==", ["get", "kind"], "hsr"],
+              "#FFFFFF",
+              ["get", "color"],
+            ],
             // A white ring on both maps, as the walk bubble has. MapLibre reads an icon's distance field
             // at 8 px per unit at full size, so a wide halo on a small icon fills the whole square.
             "icon-halo-color": "#FFFFFF",
@@ -163,7 +175,7 @@ export function VehicleCard({
   return (
     <View style={[styles.card, { backgroundColor: theme.sheet, shadowColor: theme.shadow }]}>
       <View style={styles.row}>
-        <ModeChip mode={v.mode} label={vehicleName(v, english) || undefined} color={v.color} size={36} />
+        <ModeChip mode={v.mode} id={v.routeId} label={vehicleName(v, english) || undefined} color={v.color} size={36} />
         <View style={styles.flex}>
           {(towards || v.trainClass) && (
             <ThemedText type="headline" lang="zh" numberOfLines={1}>

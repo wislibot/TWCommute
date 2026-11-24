@@ -1,5 +1,6 @@
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { parseCsv } from "./csv";
+import { expandRailFrequencies } from "./frequencies";
 import { type BBox, trimToRegion } from "./region";
 import { dropStops, REPAIR_INPUT_FILES, type Repair, type RepairOptions, repairFeed, repairStopTimes } from "./repair";
 import { basename } from "./zip";
@@ -164,6 +165,13 @@ export function cleanFeed(
     dirty.add(file);
   }
   repairs.push(...repaired.repairs);
+
+  if (stopTimes) {
+    const expanded = expandRailFrequencies(texts, stopTimes);
+    stopTimes = expanded.stopTimes;
+    for (const file of expanded.changed) dirty.add(file);
+    repairs.push(...expanded.repairs);
+  }
 
   if (stopTimesPath && stopTimes) {
     const st = repairStopTimes(stopTimes, repaired.removedTrips);

@@ -1,3 +1,4 @@
+import { lineColor } from "../lib/ids";
 import type { OtpClient } from "../otp/client";
 import type { LngLat } from "./line";
 
@@ -5,6 +6,8 @@ import type { LngLat } from "./line";
 export interface RailTrip {
   tripId: string;
   routeId: string;
+  /** OTP's mode: RAIL (TRA, HSR), SUBWAY (metro), TRAM (light rail). */
+  mode?: string;
   pattern: string;
   shortName?: string;
   longName?: string;
@@ -86,8 +89,8 @@ export function roughPosition(trip: RailTrip, s: number): LngLat {
 }
 
 const DAY_QUERY = `query($d: String!) {
-  routes(transportModes: [RAIL]) {
-    gtfsId shortName longName color textColor
+  routes(transportModes: [RAIL, SUBWAY, TRAM]) {
+    gtfsId shortName longName color textColor mode
     patterns { code headsign stops { gtfsId lat lon }
       tripsForDate(serviceDate: $d) { gtfsId tripHeadsign stoptimes { scheduledArrival scheduledDeparture } } }
   }
@@ -100,6 +103,7 @@ interface DayData {
     longName: string | null;
     color: string | null;
     textColor: string | null;
+    mode?: string | null;
     patterns: Array<{
       code: string;
       headsign: string | null;
@@ -128,10 +132,11 @@ export function parseDay(data: DayData, date: string): RailTrip[] {
         out.push({
           tripId: t.gtfsId,
           routeId: r.gtfsId,
+          ...(r.mode ? { mode: r.mode } : {}),
           pattern: p.code,
           ...(r.shortName ? { shortName: r.shortName } : {}),
           ...(r.longName ? { longName: r.longName } : {}),
-          ...(r.color ? { color: `#${r.color}` } : {}),
+          ...(lineColor(r.gtfsId, r.color, r.shortName) ? { color: lineColor(r.gtfsId, r.color, r.shortName) } : {}),
           ...(r.textColor ? { textColor: `#${r.textColor}` } : {}),
           ...(head ? { headsign: head } : {}),
           serviceDay,

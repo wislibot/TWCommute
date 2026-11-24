@@ -1,3 +1,4 @@
+import { lineColor } from "../lib/ids";
 import type { OtpClient } from "../otp/client";
 import { Line, type LngLat } from "./line";
 
@@ -68,7 +69,9 @@ export function toShape(route: OtpRoute, pattern: OtpPattern): Shape | null {
     mode: route.mode ?? "BUS",
     ...(route.shortName ? { shortName: route.shortName } : {}),
     ...(route.longName ? { longName: route.longName } : {}),
-    ...(route.color ? { color: `#${route.color}` } : {}),
+    ...(lineColor(route.gtfsId, route.color, route.shortName)
+      ? { color: lineColor(route.gtfsId, route.color, route.shortName) }
+      : {}),
     ...(route.textColor ? { textColor: `#${route.textColor}` } : {}),
     ...(pattern.headsign ? { headsign: pattern.headsign } : {}),
     line,

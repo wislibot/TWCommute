@@ -15,7 +15,7 @@ import { LiveDot } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
 import { DepartureRow } from "@/components/departure-row";
 import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { RouteCard } from "@/components/route-card";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { badgeKind, MapGlyphs, StopBadgeLayers } from "@/components/stop-badges";
@@ -33,7 +33,7 @@ import { departureTime, nextByRoute, routeKey } from "@/lib/departures";
 import { formatDistance, formatTime } from "@/lib/format";
 import { distanceMeters } from "@/lib/geo";
 import { useBoards, useDepartures, useLocale, useNearbyStops, useNow, useVehicles } from "@/lib/hooks";
-import { legColor } from "@/lib/modes";
+import { legColor, rideKind } from "@/lib/modes";
 import { useDraft } from "@/lib/store";
 
 /** The sheet's resting heights, as parts of the screen; it opens at the middle one, and at the top leaves the back button showing. */
@@ -144,7 +144,10 @@ export default function StopScreen() {
               features: others.map((s) => ({
                 type: "Feature",
                 id: s.id,
-                properties: { color: legColor(s.modes[0] ?? "OTHER", undefined, dark), kind: badgeKind(s.modes) },
+                properties: {
+                  color: legColor(s.modes[0] ?? "OTHER", undefined, dark),
+                  kind: badgeKind(s.modes, [s.id]),
+                },
                 geometry: { type: "Point", coordinates: [s.lon, s.lat] },
               })),
             }}
@@ -163,7 +166,7 @@ export default function StopScreen() {
                 { backgroundColor: legColor(mode ?? "OTHER", undefined, dark), shadowColor: theme.shadow },
               ]}
             >
-              <Icon name={MODE_ICONS[mode ?? "OTHER"]} size={14} color="#FFFFFF" />
+              <Icon name={modeIcon(mode ?? "OTHER", id)} size={14} color="#FFFFFF" />
             </View>
           </Marker>
         )}
@@ -213,13 +216,18 @@ export default function StopScreen() {
             <View style={styles.tags}>
               {mode && (mode === "BUS" || mode === "COACH") && (
                 <View style={[styles.modeTag, { backgroundColor: theme.liveTint }]}>
-                  <Icon name={MODE_ICONS[mode]} size={13} color={theme.liveOnTint} />
+                  <Icon name={modeIcon(mode, id)} size={13} color={theme.liveOnTint} />
                   <ThemedText type="caption" style={[styles.bold, { color: theme.liveOnTint }]}>
                     {t(`leg.${mode}`)}
                   </ThemedText>
                 </View>
               )}
-              {mode && mode !== "BUS" && mode !== "COACH" && <Tag icon={MODE_ICONS[mode]} label={t(`leg.${mode}`)} />}
+              {mode && mode !== "BUS" && mode !== "COACH" && (
+                <Tag
+                  icon={modeIcon(mode, id)}
+                  label={mode === "RAIL" ? t(`home.${rideKind(mode, id)}`) : t(`leg.${mode}`)}
+                />
+              )}
               {stop?.code && <Tag label={t("stop.code", { code: stop.code })} />}
               {walkMeters !== undefined && (
                 <Tag

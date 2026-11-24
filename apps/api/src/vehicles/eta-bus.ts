@@ -17,12 +17,15 @@ export interface IngestBusTimes {
 const DEFAULT_PACE = 6;
 const MAX_PACE = 15;
 /**
- * A bus not yet past the first stop after its terminal, already this late for it when polled, is
- * waiting at the terminal: the operator keeps saying "due now" until it leaves. On 30 min of
- * Hsinchu (2026-11-15) this put buses waiting at their start a median 21 m off, against 1,239 m
- * when they were driven on from the times, and left moving buses as they were (150 m).
+ * How late a bus not yet past the first stop after its terminal can be for it when polled. The
+ * operator keeps saying "due now" until it leaves, so a bus far later than that is still at the
+ * terminal; one a little late is on its way; in between, it is standing at that first stop. Picked
+ * on a week of Hsinchu bus times against GPS (Nov 15–18, times-judge-cli.ts) and checked on the
+ * days after (Nov 19–22): waiting buses a median 226 m off at poll ages 0–240 s, mean 588 m,
+ * against 510 m and 906 m when every bus over 30 s late was put at the terminal.
  */
-const WAITING_LATE_S = 30;
+const ON_ITS_WAY_LATE_S = 90;
+const AT_TERMINAL_LATE_S = 240;
 /** How far ahead a track goes; the app asks again well before it runs out. */
 const AHEAD_S = 120;
 const STEP_S = 4;
@@ -56,7 +59,9 @@ export function placeFromTimes(bus: IngestBusTimes, shape: Shape, t: number): Ti
   if (!first) return null;
   const [t0, a0, k0] = first;
   const start = shape.stops[0]?.along ?? 0;
-  if (k0 <= 1 && bus.polledAt / 1000 - t0 > WAITING_LATE_S) return { along: start, waiting: true };
+  const late = bus.polledAt / 1000 - t0;
+  if (k0 <= 1 && late > AT_TERMINAL_LATE_S) return { along: start, waiting: true };
+  if (k0 <= 1 && late > ON_ITS_WAY_LATE_S) return { along: a0, waiting: true };
   for (let i = 0; i + 1 < pts.length; i++) {
     const [ta, aa] = pts[i] as [number, number, number];
     const [tb, ab] = pts[i + 1] as [number, number, number];

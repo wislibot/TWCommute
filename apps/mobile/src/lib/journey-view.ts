@@ -1,6 +1,6 @@
 import type { Leg, Locale } from "@twc/contracts";
 import type { TFunction } from "i18next";
-import { type IconName, MODE_ICONS } from "@/components/icon";
+import { type IconName, modeIcon } from "@/components/icon";
 import { formatDistance, formatTime, routeName } from "./format";
 import { isTransit, type JourneyState, legEnd, legStart, type PreparedLeg, rideLeft, tripDone } from "./journey";
 import { legColor } from "./modes";
@@ -103,7 +103,7 @@ export function journeyView(input: {
     return {
       ...base,
       arriveAt,
-      icon: leg.mode === "WALK" ? "walk" : MODE_ICONS[leg.mode],
+      icon: leg.mode === "WALK" ? "walk" : modeIcon(leg.mode, leg.route?.id),
       meters: left,
       title: t(leg.mode === "WALK" ? "journey.walkTo" : "journey.bikeTo", { place: leg.to.name }),
       detail: then,
@@ -129,7 +129,7 @@ export function journeyView(input: {
     }
     return {
       ...base,
-      icon: MODE_ICONS[leg.mode],
+      icon: modeIcon(leg.mode, leg.route?.id),
       title: towards
         ? `${t("journey.board", { line })} · ${t("leg.towards", { headsign: towards })}`
         : t("journey.board", { line }),
@@ -167,7 +167,7 @@ export function journeyView(input: {
   }
   return {
     ...base,
-    icon: MODE_ICONS[leg.mode],
+    icon: modeIcon(leg.mode, leg.route?.id),
     title: t("leg.getOffAt", { place }),
     detail: [
       line,

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FlatList, Linking, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { goBack, PrimaryButton } from "@/components/form";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Group, IconTile, Row } from "@/components/ui";
@@ -183,7 +183,7 @@ export default function SearchScreen() {
                 first={index === 0}
                 leading={
                   mode ? (
-                    <IconTile name={MODE_ICONS[mode]} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />
+                    <IconTile name={modeIcon(mode, item.id)} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />
                   ) : (
                     <IconTile name="pin" />
                   )

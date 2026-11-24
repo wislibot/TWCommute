@@ -1,6 +1,6 @@
 import type { Departure, StopSummary } from "@twc/contracts";
 import { describe, expect, it } from "vitest";
-import { groupStopsByName, minutesFromNow, nextByRoute, vehicleAt } from "./departures";
+import { groupStopsByName, minutesFromNow, nextByRoute, pickPlaces, vehicleAt } from "./departures";
 
 const stop = (id: string, name: string, distanceMeters: number, mode: StopSummary["modes"][number] = "BUS") => ({
   id,
@@ -36,6 +36,40 @@ describe("nearby departures", () => {
       ["新竹站", ["a", "c"]],
       ["新竹轉運站", ["b"]],
     ]);
+  });
+
+  it("caps each place's stops, so a pole with a stop per route leaves room for the station beside it", () => {
+    const pole = Array.from({ length: 8 }, (_, i) => stop(`bus${i}`, "臺北車站(忠孝)", 111));
+    const groups = groupStopsByName(
+      [
+        stop("tra", "臺北", 20, "RAIL"),
+        ...pole,
+        stop("r10", "台北車站", 190, "SUBWAY"),
+        stop("bl12", "台北車站", 190, "SUBWAY"),
+      ],
+      10,
+      4,
+    );
+    expect(groups.map((g) => [g.name, g.ids.length])).toEqual([
+      ["臺北", 1],
+      ["臺北車站(忠孝)", 4],
+      ["台北車站", 2],
+    ]);
+  });
+
+  it("shows the nearest place of each kind first, so the metro behind two bus poles makes it, in distance order", () => {
+    const groups = groupStopsByName(
+      [
+        stop("tra", "臺北", 3, "RAIL"),
+        stop("hsr", "台北", 14, "RAIL"),
+        stop("z1", "臺北車站(鄭州)", 171),
+        stop("x1", "臺北車站(忠孝)", 228),
+        stop("r10", "台北車站", 262, "SUBWAY"),
+      ],
+      10,
+      4,
+    );
+    expect(pickPlaces(groups, 4).map((g) => g.name)).toEqual(["臺北", "台北", "臺北車站(鄭州)", "台北車站"]);
   });
 
   it("keeps the next departure per route and direction, live times first", () => {

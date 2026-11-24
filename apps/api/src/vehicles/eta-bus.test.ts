@@ -42,14 +42,16 @@ describe("placing a bus from its predicted arrivals", () => {
     expect(along(bus(T, { 3: 0, 4: 60 }), 300)?.along).toBe(2000);
   });
 
-  it("keeps a bus that is late for the first stop after its terminal waiting at the terminal", () => {
-    // Polled 90 s after it was due at Stop 1: the operator still says "due now", it has not left.
-    const waiting = bus(T + 90_000, { 1: 0, 2: 100 });
-    expect(along(waiting, 90)).toEqual({ along: 0, waiting: true });
-    // On time when polled: on its way.
+  it("keeps a bus long overdue at the first stop after its terminal waiting at the terminal", () => {
+    // Polled 5 min after it was due at Stop 1: the operator still says "due now", it has not left.
+    expect(along(bus(T + 300_000, { 1: 0, 2: 100 }), 300)).toEqual({ along: 0, waiting: true });
+    // 2.5 min late: standing at Stop 1.
+    expect(along(bus(T + 150_000, { 1: 0, 2: 100 }), 150)).toEqual({ along: 500, waiting: true });
+    // A minute late, or on time: on its way.
+    expect(along(bus(T + 60_000, { 1: 0, 2: 100 }), 60)?.waiting).toBe(false);
     expect(along(bus(T, { 1: 10, 2: 110 }), 60)?.waiting).toBe(false);
     // Late for a stop further on: not at the terminal.
-    expect(along(bus(T + 90_000, { 3: 0, 4: 100 }), 90)?.waiting).toBe(false);
+    expect(along(bus(T + 300_000, { 3: 0, 4: 100 }), 300)?.waiting).toBe(false);
   });
 
   it("makes a vehicle that moves for the next two minutes, or stands still while waiting", () => {
@@ -57,7 +59,7 @@ describe("placing a bus from its predicted arrivals", () => {
     expect(v).toMatchObject({ id: "bus:FAD-358", fromTimes: true, live: true, name: "7", headsign: "Stop 4" });
     expect(v?.next).toEqual({ stopId: "tw:HSZ3", name: "Stop 3", at: T / 1000 + 100 });
     expect(v?.track.length).toBeGreaterThan(10);
-    const w = timesBusVehicle(bus(T + 90_000, { 1: 0, 2: 100 }), shape, T + 90_000, "en", undefined);
+    const w = timesBusVehicle(bus(T + 300_000, { 1: 0, 2: 100 }), shape, T + 300_000, "en", undefined);
     expect(w).toMatchObject({ waiting: true });
     expect(w?.track).toHaveLength(1);
     expect(w?.next).toEqual({ stopId: "tw:HSZ1", name: "Stop 1" });

@@ -1,6 +1,6 @@
 import type { DockInfo, Itinerary, Leg, LegMode, LegPlace, LegStop, Locale, Realtime } from "@twc/contracts";
 import { parseIsoDuration } from "../lib/duration";
-import { routeLabel, stationEn } from "../lib/ids";
+import { lineColor, routeLabel, stationEn } from "../lib/ids";
 import type { OtpItinerary, OtpLeg, OtpLegTime, OtpPlace, OtpRentalStation, OtpStopCall } from "../otp/types";
 
 const MODE_MAP: Record<string, LegMode> = {
@@ -99,7 +99,9 @@ export function mapLeg(leg: OtpLeg, locale?: Locale): Leg {
             ...(label.shortNameEn ? { shortNameEn: label.shortNameEn } : {}),
             ...(label.trainClass ? { trainClass: label.trainClass } : {}),
             ...(leg.route.longName ? { longName: leg.route.longName } : {}),
-            ...(leg.route.color ? { color: `#${leg.route.color}` } : {}),
+            ...(lineColor(leg.route.gtfsId, leg.route.color, leg.route.longName ?? leg.route.shortName)
+              ? { color: lineColor(leg.route.gtfsId, leg.route.color, leg.route.longName ?? leg.route.shortName) }
+              : {}),
             ...(leg.route.textColor ? { textColor: `#${leg.route.textColor}` } : {}),
             ...(leg.route.agency?.name ? { agencyName: leg.route.agency.name } : {}),
           },

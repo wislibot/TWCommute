@@ -9,7 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -28,12 +28,15 @@ const CHIP = {
  */
 export function ModeChip({
   mode,
+  id,
   label,
   color,
   size = 28,
   icon = size !== 40,
 }: {
   mode: LegMode;
+  /** The route's id, which tells HSR from TRA. */
+  id?: string;
   label?: string;
   color?: string;
   size?: 28 | 36 | 40;
@@ -51,7 +54,7 @@ export function ModeChip({
         { minHeight: size, borderRadius: spec.radius, minWidth: spec.minWidth, backgroundColor: bg },
       ]}
     >
-      {icon && <Icon name={MODE_ICONS[mode]} size={spec.icon} color={fg} />}
+      {icon && <Icon name={modeIcon(mode, id)} size={spec.icon} color={fg} />}
       <ThemedText
         lang={label ? "zh" : undefined}
         style={[styles.chipText, { fontSize: spec.font, color: fg }, size === 28 && styles.heavy]}

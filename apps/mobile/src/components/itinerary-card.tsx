@@ -2,7 +2,7 @@ import type { Itinerary, Leg } from "@twc/contracts";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed, Tag } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
@@ -57,6 +57,7 @@ export function LegSequence({ itinerary }: { itinerary: Itinerary }) {
           ) : (
             <ModeChip
               mode={leg.mode}
+              id={leg.route?.id}
               label={routeName(leg.route?.shortName, leg.route?.shortNameEn, locale)}
               color={leg.route?.color}
             />
@@ -147,6 +148,7 @@ export function HeroCard({ itinerary, now, onPress }: { itinerary: Itinerary; no
         <View style={styles.board}>
           <ModeChip
             mode={board.mode}
+            id={board.route?.id}
             label={routeName(board.route?.shortName, board.route?.shortNameEn, locale)}
             color={board.route?.color}
             size={40}
@@ -258,7 +260,7 @@ export function LegBar({ itinerary }: { itinerary: Itinerary }) {
               )}
             </View>
             <View style={styles.walk}>
-              <Icon name={MODE_ICONS[leg.mode]} size={13} color={theme.textSecondary} />
+              <Icon name={modeIcon(leg.mode, leg.route?.id)} size={13} color={theme.textSecondary} />
               <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
                 {minutes}
               </ThemedText>

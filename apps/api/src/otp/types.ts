@@ -112,6 +112,7 @@ export interface OtpStoptime {
       longName?: string | null;
       longNameEn?: string | null;
       mode: string | null;
+      color?: string | null;
     };
     /** The trip's stops in order (only on the departure board query). */
     stoptimes?:
@@ -142,6 +143,7 @@ export interface OtpStopDeparturesData {
             longName?: string | null;
             longNameEn?: string | null;
             mode: string | null;
+            color?: string | null;
           };
           /** The pattern's stops in order (for headway routes, which have no trip times on the board). */
           stops?: ({ gtfsId: string; name: string; nameEn: string | null } | null)[] | null;

@@ -1,6 +1,7 @@
 import type { BBox, Vehicle } from "@twc/contracts";
-import { routeLabel, routeNameEn, stationEn } from "../lib/ids";
+import { lineCode, routeLabel, routeNameEn, stationEn } from "../lib/ids";
 import type { IngestClient } from "../lib/ingest-client";
+import { mapMode } from "../plan/map";
 import { type BusFix, type BusProgress, busProgress, busTrack, DEFAULT_PACE, NOT_IN_SERVICE_M } from "./bus";
 import { busLabels, timesBusVehicle } from "./eta-bus";
 import type { Knot } from "./line";
@@ -147,9 +148,15 @@ export function railVehicle(
   const live = Boolean(board.row);
   return {
     id: `rail:${trip.tripId}`,
-    mode: "RAIL",
+    mode: mapMode(trip.mode ?? "RAIL"),
     routeId: trip.routeId,
-    ...(thsr ? { name: thsr } : label.shortName ? { name: label.shortName } : {}),
+    ...(thsr
+      ? { name: thsr }
+      : lineCode(trip.routeId)
+        ? { name: lineCode(trip.routeId) }
+        : label.shortName
+          ? { name: label.shortName }
+          : {}),
     ...(label.trainClass ? { trainClass: label.trainClass } : {}),
     ...(headsign ? { headsign } : {}),
     ...(headsignEn ? { headsignEn } : {}),

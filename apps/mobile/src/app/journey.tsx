@@ -8,7 +8,7 @@ import { Alert, StyleSheet, View } from "react-native";
 import Animated, { Easing, LinearTransition } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/form";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { useJourneySnapshot } from "@/components/journey-runner";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { ThemedText } from "@/components/themed-text";
@@ -282,7 +282,7 @@ function Step({ p, index, state }: { p: PreparedLeg; index: number; state: Journ
       accessibilityState={{ selected: now }}
     >
       <Icon
-        name={done ? "check" : MODE_ICONS[leg.mode]}
+        name={done ? "check" : modeIcon(leg.mode, leg.route?.id)}
         size={20}
         color={now ? theme.liveOnTint : theme.textSecondary}
       />

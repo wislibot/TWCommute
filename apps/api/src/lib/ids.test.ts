@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeLabel, routeNameEn, stationEn, traTrain } from "./ids";
+import { lineCode, lineColor, routeLabel, routeNameEn, stationEn, traTrain } from "./ids";
 
 describe("TRA trains", () => {
   it("reads the train number and class from TDX route ids", () => {
@@ -37,6 +37,16 @@ describe("TRA station names", () => {
     expect(stationEn("tw:TRA_9999")).toBeUndefined();
     expect(stationEn("tw:HSZ291311")).toBeUndefined();
     expect(stationEn(undefined)).toBeUndefined();
+    // Taipei Metro's GTFS has no English station names: its platforms and stations both get one.
+    expect(stationEn("trtc:BR13_DN")).toBe("Songshan Airport");
+    expect(stationEn("trtc:007")).toBe("Songshan Airport");
+    expect(stationEn("trtc:R10_UP")).toBe("Taipei Main Station");
+    expect(stationEn("trtc:BR01_UP")).toBe("Taipei Zoo");
+    expect(routeLabel("trtc:Brown", "文湖線", "動物園站")).toMatchObject({
+      shortNameEn: "Wenhu Line",
+      headsignEn: "Taipei Zoo",
+    });
+    expect(routeLabel("trtc:Red", "淡水信義線", "台北101/世貿站").headsignEn).toBe("Taipei 101/World Trade Center");
   });
 });
 
@@ -67,5 +77,19 @@ describe("route names in English", () => {
     );
     expect(routeNameEn({ shortName: "藍15區", longName: "藍15區", longNameEn: "藍15區" })).toBe("Blue 15S");
     expect(routeLabel("tw:TRA_2551_1_1131", "藍1", null).shortNameEn).toBeUndefined();
+  });
+});
+
+describe("lineColor", () => {
+  it("keeps a route's own colour and fills in the metro lines the GTFS leaves grey", () => {
+    expect(lineColor("tw:TPE1", "0F7B3F")).toBe("#0F7B3F");
+    expect(lineColor("trtc:Blue", null)).toBe("#0070BD");
+    expect(lineColor("trtc:Red", "")).toBe("#E3002C");
+    expect(lineColor("tw:TYMC_A_A-1_0", null)).toBe("#8246AF");
+    expect(lineColor("tw:NTMC_Y_Y-1_0", null)).toBe("#FFDB00");
+    expect(lineCode("tw:NTMC_Y_Y-1_0")).toBe("Y");
+    expect(lineColor("tw:NTDLRT_V_V-1_0", null)).toBe("#E34234");
+    expect(lineColor("tw:X", null, "環狀線")).toBe("#FFDB00");
+    expect(lineColor("tw:TPE2", null)).toBeUndefined();
   });
 });

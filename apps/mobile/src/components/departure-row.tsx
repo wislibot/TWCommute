@@ -59,7 +59,7 @@ export function DepartureRow({
         down && pressed,
       ]}
     >
-      <ModeChip mode={dep.mode} label={longName ? undefined : name} size={40} />
+      <ModeChip mode={dep.mode} id={dep.routeId} label={longName ? undefined : name} color={dep.routeColor} size={40} />
       <View style={styles.main}>
         {busName && (
           <ThemedText type="headline" lang="zh" numberOfLines={1}>

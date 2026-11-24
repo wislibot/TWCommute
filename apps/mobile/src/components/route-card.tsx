@@ -2,7 +2,7 @@ import type { Departure, LegMode, TrainClass } from "@twc/contracts";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { LiveDot } from "@/components/badges";
-import { Icon, MODE_ICONS } from "@/components/icon";
+import { Icon, modeIcon } from "@/components/icon";
 import { LineStrip, type StripVehicle } from "@/components/line-strip";
 import { ThemedText } from "@/components/themed-text";
 import { pressed } from "@/components/ui";
@@ -69,7 +69,7 @@ export function RouteCard({
   const minutes = minutesFromNow(dep, now);
   const english = locale !== "zh-TW" && dep.headsignEn ? dep.headsignEn : undefined;
   const headsign = english ?? dep.headsign;
-  const color = legColor(dep.mode, undefined, dark);
+  const color = legColor(dep.mode, dep.routeColor, dark);
   const urgent = live && minutes <= 2;
   const late =
     live && dep.mode !== "BUS" && dep.estimated
@@ -108,6 +108,7 @@ export function RouteCard({
           mode={dep.mode}
           shortName={routeName(dep.routeShortName, dep.routeShortNameEn, locale)}
           trainClass={dep.trainClass}
+          color={dep.routeColor}
         />
         <View style={styles.flex}>
           <ThemedText type="headline" lang="zh" numberOfLines={2}>
@@ -175,7 +176,7 @@ export function RouteCard({
           you={line.boardIndex}
           color={color}
           vehicles={vehicles}
-          icon={MODE_ICONS[dep.mode]}
+          icon={modeIcon(dep.mode, dep.routeId)}
           youLabel={t("line.you")}
           accessibilityLabel={vehicles.map((v) => v.label).join(", ")}
         />

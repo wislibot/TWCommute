@@ -234,7 +234,9 @@
     "go": "Go",
     "nextDepartures": "Next departures",
     "add": "Add",
-    "addPlace": "Add a place"
+    "addPlace": "Add a place",
+    "tra": "TRA",
+    "hsr": "HSR"
   },
   "pick": {
     "hint": "Move the map until the pin is on the place.",

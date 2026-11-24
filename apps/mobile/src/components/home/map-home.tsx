@@ -2,51 +2,40 @@ import type { CameraRef } from "@maplibre/maplibre-react-native";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, {
-  Easing,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useDerivedValue, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
-import { CornerButton, LiveList, PlaceHeader, SearchBar, useHere } from "@/components/home/live";
+import { BikesLayer } from "@/components/bike-layer";
+import {
+  CornerButton,
+  LiveList,
+  PlaceHeader,
+  SearchBar,
+  shownFor,
+  useHere,
+  useHomeFilter,
+} from "@/components/home/live";
+import { MapPill, PILL_H, useReading, useRise } from "@/components/home/rise";
 import { PlaceButtons } from "@/components/home/saved";
-import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
 import { StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
-import { nearbyPlaces } from "@/components/nearby";
+import { dotPlace, openBike } from "@/components/nearby";
 import { ProfileButton } from "@/components/profile";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
 import { MapGlyphs } from "@/components/stop-badges";
-import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
-import { MapButton, pressed } from "@/components/ui";
+import { MapButton } from "@/components/ui";
 import { VehicleLayer } from "@/components/vehicle-layer";
-import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
 import type { StopGroup } from "@/lib/departures";
 import { bboxAround, stopDots } from "@/lib/geo";
-import { usePinyin, useVehicles } from "@/lib/hooks";
+import { useBikes, usePinyin, useVehicles } from "@/lib/hooks";
 import { useSettings } from "@/lib/store";
 
 /** The sheet's resting heights: the map nearly whole, half and half, the list nearly whole. */
 const STOPS = [0.3, 0.56, 0.92];
 const FULL = STOPS.length - 1;
-/** The Map pill rides the list like a ball: a little hop, then it drops out; it springs back up with a bounce. */
-const PILL_H = 52;
-const HOP = { duration: 110, easing: Easing.out(Easing.quad) };
-const DROP = { duration: 230, easing: Easing.in(Easing.quad) };
-// Measured on the simulator: about 24% overshoot, a smaller rebound, settled in about half a second.
-const BOUNCE = { damping: 12, stiffness: 260, mass: 0.8 };
-/** Scrolled this far in one direction before the pill reacts, so a jittery thumb does not flicker it. */
-const SLACK = 12;
 
 /**
  * Home, map first (chosen at first launch): the live map with buses and trains moving on top, and a
@@ -55,7 +44,6 @@ const SLACK = 12;
  */
 export function MapHome() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const pinyin = usePinyin();
@@ -63,12 +51,37 @@ export function MapHome() {
   const here = useHere();
   const { target } = here;
   const [stop, setStop] = useState(1);
-  const pill = useMapPill(stop === FULL, insets.bottom + 20);
-  const vehicles = useVehicles(target ? bboxAround(target, 0.02) : null);
+  // The Map pill shows while the list is up, except while the rider reads on down it (components/home/rise).
+  const listY = useSharedValue(0);
+  const { reading, reset } = useReading(listY);
+  const listUp = useSharedValue(false);
+  useEffect(() => {
+    listUp.value = stop === FULL;
+    if (stop === FULL) reset();
+  }, [stop, listUp, reset]);
+  const showPill = useDerivedValue(() => listUp.value && reading.value);
+  const pill = useRise(showPill, PILL_H + insets.bottom + 44, false);
+  // The chip picked under the map shows only that kind on it: its stops and vehicles, or the docks.
+  const filter = useHomeFilter((s) => s.filter);
+  const vehicles = useVehicles(target && filter !== "bike" ? bboxAround(target, 0.02) : null);
+  const shownVehicles = useMemo(
+    () => vehicles.vehicles.filter((v) => shownFor(filter, v.mode, v.routeId)),
+    [vehicles.vehicles, filter],
+  );
+  const bikes = useBikes(target && filter === "bike" ? bboxAround(target, 0.01) : null);
   // The stops around you, tappable like on the full map: one thing picked at a time.
   const [zoom, setZoom] = useState(15);
   const stopsNearby = here.nearby.data?.stops;
-  const dots = useMemo(() => stopDots(stopsNearby ?? [], zoom), [stopsNearby, zoom]);
+  const dots = useMemo(
+    () =>
+      filter === "bike"
+        ? []
+        : stopDots(
+            (stopsNearby ?? []).filter((s) => shownFor(filter, s.modes[0] ?? "OTHER", s.id)),
+            zoom,
+          ),
+    [stopsNearby, zoom, filter],
+  );
   const [place, setPlace] = useState<StopGroup | null>(null);
   const [vehicleId, setVehicleId] = useState<string | null>(null);
   const vehicle = vehicles.vehicles.find((v) => v.id === vehicleId);
@@ -79,7 +92,7 @@ export function MapHome() {
   // Lower the sheet so the card and the map around what was tapped both show.
   const pickPlace = (id: string) => {
     const dot = dots.find((d) => d.ids.includes(id));
-    const group = dot && nearbyPlaces(dot.stops)[0];
+    const group = dot && dotPlace(dot.stops);
     if (!group) return;
     setVehicleId(null);
     setPlace(group);
@@ -116,8 +129,17 @@ export function MapHome() {
       >
         <MapGlyphs />
         <StopsLayer dots={dots} onPress={pickPlace} />
+        {filter === "bike" && bikes.data && (
+          <BikesLayer
+            stations={bikes.data.stations}
+            onPress={(id) => {
+              const s = bikes.data?.stations.find((b) => b.id === id);
+              if (s) openBike(s);
+            }}
+          />
+        )}
         <VehicleLayer
-          vehicles={vehicles.vehicles}
+          vehicles={shownVehicles}
           selected={vehicleId}
           onPress={(v) => {
             setPlace(null);
@@ -138,19 +160,18 @@ export function MapHome() {
         divider
         snap={stop}
         onSnap={setStop}
-        scrollY={pill.listY}
+        scrollY={listY}
         accessory={
-          <>
-            {place && (
-              <View style={styles.picked}>
-                <StopCard place={place} onClose={() => setPlace(null)} />
-              </View>
-            )}
-            {vehicle && (
-              <View style={styles.picked}>
-                <VehiclePickCard vehicle={vehicle} onClose={() => setVehicleId(null)} />
-              </View>
-            )}
+          // A picked stop or vehicle sits right on the sheet, in place of the map buttons.
+          place ? (
+            <View style={styles.picked}>
+              <StopCard place={place} onClose={() => setPlace(null)} />
+            </View>
+          ) : vehicle ? (
+            <View style={styles.picked}>
+              <VehiclePickCard vehicle={vehicle} onClose={() => setVehicleId(null)} />
+            </View>
+          ) : (
             <View style={styles.mapButtons}>
               <MapButton
                 icon="locate"
@@ -162,7 +183,7 @@ export function MapHome() {
               />
               <MapButton icon="expand" onPress={() => router.push("/map")} accessibilityLabel={t("home.map")} />
             </View>
-          </>
+          )
         }
         header={
           <>
@@ -179,98 +200,9 @@ export function MapHome() {
       </BottomSheet>
 
       {/* With the list up, the map is one tap away, as AllTrails does it; it steps aside while you read down. */}
-      {pill.mounted && (
-        <Animated.View
-          style={[styles.pillRow, { bottom: insets.bottom + 20 }, pill.style]}
-          pointerEvents={pill.shown ? "box-none" : "none"}
-          accessibilityElementsHidden={!pill.shown}
-          importantForAccessibility={pill.shown ? "auto" : "no-hide-descendants"}
-        >
-          <Pressable
-            onPress={() => setStop(1)}
-            accessibilityRole="button"
-            style={({ pressed: down }) => [
-              styles.pill,
-              { backgroundColor: theme.tint, shadowColor: theme.shadow },
-              down && pressed,
-            ]}
-          >
-            <Icon name="map" size={20} color="#FFFFFF" />
-            <ThemedText type="headline" style={styles.onInk}>
-              {t("home.map")}
-            </ThemedText>
-          </Pressable>
-        </Animated.View>
-      )}
+      <MapPill rise={pill} bottom={insets.bottom + 20} onPress={() => setStop(1)} />
     </ThemedView>
   );
-}
-
-/**
- * The Map pill's show and hide: shown while the list is up, except while the rider scrolls down it;
- * scrolling back up (or reaching the top) brings it back. With reduced motion it only fades.
- */
-function useMapPill(listUp: boolean, bottom: number) {
-  const reduced = useReducedMotion();
-  const listY = useSharedValue(0);
-  const away = PILL_H + bottom + 24;
-  const y = useSharedValue(away);
-  const fade = useSharedValue(0);
-  const up = useSharedValue(listUp);
-  // Where the last direction change happened, and which way the list is going since.
-  const anchor = useSharedValue(0);
-  const want = useSharedValue(false);
-  const [mounted, setMounted] = useState(listUp);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    up.value = listUp;
-    if (listUp) setMounted(true);
-  }, [listUp, up]);
-
-  useAnimatedReaction(
-    () => ({ at: listY.value, list: up.value }),
-    (now, before) => {
-      let next = want.value;
-      if (!now.list) next = false;
-      else if (!before?.list || now.at <= 0) {
-        next = true;
-        anchor.value = now.at;
-      } else {
-        // Scrolling down hides it, scrolling up shows it, each after SLACK points one way.
-        if ((want.value && now.at < anchor.value) || (!want.value && now.at > anchor.value)) anchor.value = now.at;
-        if (want.value && now.at - anchor.value > SLACK) next = false;
-        if (!want.value && anchor.value - now.at > SLACK) next = true;
-        if (next !== want.value) anchor.value = now.at;
-      }
-      if (next === want.value) return;
-      want.value = next;
-      scheduleOnRN(setShown, next);
-      if (reduced) {
-        y.value = 0;
-        fade.value = withTiming(next ? 1 : 0, { duration: 160 });
-        return;
-      }
-      if (next) {
-        fade.value = withTiming(1, { duration: 120 });
-        y.value = withSpring(0, BOUNCE);
-      } else {
-        y.value = withSequence(withTiming(-10, HOP), withTiming(away, DROP));
-        fade.value = withSequence(withTiming(1, HOP), withTiming(0, DROP));
-      }
-    },
-    [reduced, away],
-  );
-
-  // Unmount once it has left and the list is no longer up.
-  useEffect(() => {
-    if (listUp || shown) return;
-    const t = setTimeout(() => setMounted(false), 400);
-    return () => clearTimeout(t);
-  }, [listUp, shown]);
-
-  const style = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateY: y.value }] }));
-  return { listY, mounted, shown, style };
 }
 
 const styles = StyleSheet.create({
@@ -280,17 +212,4 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: 16, paddingTop: 14, gap: 10 },
   picked: { alignSelf: "stretch", marginBottom: 12 },
   mapButtons: { flexDirection: "row", gap: 10 },
-  pillRow: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  pill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: 52,
-    borderRadius: 26,
-    paddingHorizontal: 26,
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 8,
-  },
 });

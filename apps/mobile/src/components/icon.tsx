@@ -41,6 +41,7 @@ export const ICONS = {
   coach: ["bus.doubledecker.fill", "airport_shuttle"],
   rail: ["tram.fill", "train"],
   subway: ["tram.fill.tunnel", "subway"],
+  hsr: ["train.side.front.car", "train"],
   tram: ["cablecar.fill", "tram"],
   ferry: ["ferry.fill", "directions_boat"],
   plane: ["airplane", "flight"],
@@ -81,6 +82,10 @@ export const MODE_ICONS: Record<LegMode, IconName> = {
   OTHER: "transit",
 };
 
+/** A ride's icon by its route or stop id too: HSR runs as RAIL like TRA, and only the id tells them apart. */
+export const modeIcon = (mode: LegMode, id?: string): IconName =>
+  mode === "RAIL" && id?.includes("THSR") ? "hsr" : MODE_ICONS[mode];
+
 /**
  * Our own glyphs for the kinds of transport (scripts/gen-vehicle-sprites.mjs), so a bus, a train and
  * a YouBike look the same on every screen, on iOS and Android, and on the map's stop badges.
@@ -88,20 +93,25 @@ export const MODE_ICONS: Record<LegMode, IconName> = {
 export const GLYPHS = {
   bus: require("../../assets/images/glyph-bus.png"),
   train: require("../../assets/images/glyph-train.png"),
+  metro: require("../../assets/images/glyph-metro.png"),
+  hsr: require("../../assets/images/glyph-hsr.png"),
   bike: require("../../assets/images/glyph-bike.png"),
 };
 /** The same glyphs as distance fields, for map layers that tint them (`icon-color`). */
 export const MAP_GLYPHS = {
   "glyph-bus": { source: require("../../assets/images/glyph-bus-sdf.png"), sdf: true },
   "glyph-train": { source: require("../../assets/images/glyph-train-sdf.png"), sdf: true },
+  "glyph-metro": { source: require("../../assets/images/glyph-metro-sdf.png"), sdf: true },
+  "glyph-hsr": { source: require("../../assets/images/glyph-hsr-sdf.png"), sdf: true },
   "glyph-bike": { source: require("../../assets/images/glyph-bike-sdf.png"), sdf: true },
 };
 const GLYPH_OF: Partial<Record<IconName, keyof typeof GLYPHS>> = {
   bus: "bus",
   coach: "bus",
   rail: "train",
-  subway: "train",
-  tram: "train",
+  subway: "metro",
+  tram: "metro",
+  hsr: "hsr",
   bike: "bike",
 };
 

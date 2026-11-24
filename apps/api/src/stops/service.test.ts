@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EtaQuery, EtaResult } from "../lib/ingest-client";
 import type { OtpStopDeparturesData, OtpStoptime } from "../otp/types";
-import { lineAround, nearbyStops, stopDepartures } from "./service";
+import { lineAround, nearbyStops, stationName, stopDepartures } from "./service";
 
 // 2026-10-12 00:00 +08:00, the service day OTP reports for Taipei.
 const SERVICE_DAY = Date.parse("2026-10-12T00:00:00+08:00") / 1000;
@@ -242,6 +242,37 @@ describe("stop names", () => {
       deps([], async () => []),
     );
     expect(board?.stop.nameEn).toBe("Taipei Main Station (Zhongxiao)");
+  });
+});
+
+describe("nearbyStops at a hub", () => {
+  it("keeps a few stops per name and drops stops no route serves, so the metro behind a busy pole shows", async () => {
+    const node = (id: string, name: string, distance: number, vehicleMode: string | null) => ({
+      node: { distance, stop: { gtfsId: id, name, nameEn: null, code: null, lat: 25, lon: 121.5, vehicleMode } },
+    });
+    // Taipei Main Station from the TRA concourse: the national feed's empty metro platform, 26 bus
+    // stops (one per route) at the same pole, then Taipei Metro's own platforms.
+    // OTP's order is not by distance: the metro and the station come in out of order.
+    const edges = [
+      node("trtc:R10_UP", "台北車站-上行月臺(淡水信義線)", 190, "SUBWAY"),
+      node("tw:573992", "第三月台", 25, null),
+      ...Array.from({ length: 26 }, (_, i) => node(`tw:TPE${i}`, "臺北車站(忠孝)", 111, "BUS")),
+      node("trtc:BL12_UP", "台北車站-上行月臺(板南線)", 190, "SUBWAY"),
+      node("tw:TRA_1000", "臺北", 20, "RAIL"),
+    ];
+    const otp = { query: vi.fn().mockResolvedValue({ stopsByRadius: { edges } }) };
+    const out = await nearbyStops(25.0478, 121.517, 400, { otp });
+    expect(out.map((s) => s.id)).toEqual([
+      "tw:TRA_1000",
+      ...Array.from({ length: 6 }, (_, i) => `tw:TPE${i}`),
+      "trtc:R10_UP",
+      "trtc:BL12_UP",
+    ]);
+    expect(otp.query.mock.calls[0]?.[1]).toMatchObject({ first: 200 });
+    // Taipei Metro's platforms come out as their station, so they group as one place in the app.
+    expect(out.at(-1)?.name).toBe("台北車站");
+    expect(stationName("士林-下行月臺(淡水信義線)")).toBe("士林");
+    expect(stationName("臺北車站(忠孝)")).toBe("臺北車站(忠孝)");
   });
 });
 
