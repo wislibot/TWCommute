@@ -2,6 +2,7 @@ import type { PlaceInput } from "@twc/contracts";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { useCardSpot } from "@/components/home/spot";
 import { Icon, type IconName } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed } from "@/components/ui";
@@ -10,6 +11,7 @@ import { leaveSoon, nextPlaces, tripTo } from "@/lib/commute";
 import { formatTime, routeName } from "@/lib/format";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
 import { deviceLocale } from "@/lib/i18n";
+import { missionDone, type Win } from "@/lib/intro";
 import { draftToRequest, FREE_PLACES, type SavedPlace, useDraft, useSettings } from "@/lib/store";
 
 /** Taipei's hour of the day, for which trip is likely next. */
@@ -126,6 +128,12 @@ function PlaceButton({ place, from, before }: { place: SavedPlace; from: PlaceIn
       initial={initial(place.name)}
       label={place.name}
       onPress={() => {
+        // In the intro, the tap shows how far the place is and stays on Home.
+        const win: Win =
+          minutes === null
+            ? { key: "intro.win.placeSoon", values: { place: place.name } }
+            : { key: "intro.win.place", values: { minutes, place: place.name } };
+        if (missionDone("place", win)) return;
         before?.();
         goTo(place, t("common.currentLocation"), place.id);
       }}
@@ -208,12 +216,14 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
   const now = useNow(60_000);
   const places = nextPlaces(saved, trips, taipeiHour(now), here);
   const cardWidth = width - 32;
+  // The intro's target while it asks for a first place (lib/intro).
+  const addSpot = useCardSpot("savePlace", places.length === 0);
 
   // Nothing to show a trip to: offer to add a place while there is room.
   if (places.length === 0 && saved.length >= FREE_PLACES) return null;
   if (places.length === 0)
     return (
-      <View style={[styles.hero, { backgroundColor: theme.tint }]}>
+      <View ref={addSpot.card} collapsable={false} style={[styles.hero, { backgroundColor: theme.tint }]}>
         <ThemedText type="label" style={styles.heroKicker}>
           {t("home.nextTrip")}
         </ThemedText>
@@ -224,7 +234,9 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
           {t("home.addPlacesBody")}
         </ThemedText>
         <View style={styles.heroActions}>
-          <HeroButton label={t("home.addPlace")} icon="plus" onPress={() => choosePlace()} />
+          <View ref={addSpot.button} collapsable={false}>
+            <HeroButton label={t("home.addPlace")} icon="plus" onPress={() => choosePlace()} />
+          </View>
         </View>
       </View>
     );
@@ -272,8 +284,10 @@ function HeroCard({
       ? t("common.loading")
       : t("home.noTrip");
   const covered = soon?.itinerary.tpass?.coverage === "covered";
+  // The intro's Go target: the first card, the one on screen (lib/intro).
+  const goSpot = useCardSpot("go", page === 0);
   return (
-    <View style={[styles.hero, { width, backgroundColor: theme.tint }]}>
+    <View ref={goSpot.card} collapsable={false} style={[styles.hero, { width, backgroundColor: theme.tint }]}>
       <View style={styles.heroTop}>
         <ThemedText type="label" style={[styles.heroKicker, styles.flex]}>
           {t("home.nextTo", { place: place.name })}
@@ -309,7 +323,11 @@ function HeroCard({
           <View />
         )}
         <Pressable
-          onPress={() => goTo(place, t("common.currentLocation"), place.id)}
+          ref={goSpot.button}
+          onPress={() => {
+            missionDone("go");
+            goTo(place, t("common.currentLocation"), place.id);
+          }}
           accessibilityRole="button"
           accessibilityLabel={t("home.goTo", { place: place.name })}
           style={({ pressed: down }) => [styles.go, down && pressed]}

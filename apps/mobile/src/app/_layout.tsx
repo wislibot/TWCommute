@@ -56,7 +56,6 @@ export default function RootLayout() {
               titles stay set for the system's back menu and screen readers. */}
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
             <Stack.Screen name="index" options={{ title: t("app.name") }} />
-            <Stack.Screen name="welcome" options={{ title: t("welcome.title"), gestureEnabled: false }} />
             <Stack.Screen name="map" options={{ title: t("home.map") }} />
             <Stack.Screen name="ask" options={{ title: t("ask.title") }} />
             <Stack.Screen name="shared" options={{ title: t("shared.title") }} />

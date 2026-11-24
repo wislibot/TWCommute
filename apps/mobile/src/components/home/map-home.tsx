@@ -1,4 +1,4 @@
-import type { CameraRef } from "@maplibre/maplibre-react-native";
+import type { CameraRef, MapRef } from "@maplibre/maplibre-react-native";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ import {
 } from "@/components/home/live";
 import { MapPill, PILL_H, useReading, useRise } from "@/components/home/rise";
 import { PlaceButtons } from "@/components/home/saved";
+import { measureSpot, useIntroFinder } from "@/components/home/spot";
 import { JourneyBanner } from "@/components/journey-banner";
 import { StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
 import { dotPlace, openBike } from "@/components/nearby";
@@ -31,7 +32,9 @@ import { DEFAULT_CENTER } from "@/lib/config";
 import type { StopGroup } from "@/lib/departures";
 import { bboxAround, stopDots } from "@/lib/geo";
 import { useBikes, usePinyin, useVehicles } from "@/lib/hooks";
+import { missionDone, useIntro } from "@/lib/intro";
 import { useSettings } from "@/lib/store";
+import { positionAt } from "@/lib/vehicles";
 
 /** The sheet's resting heights: the map nearly whole, half and half, the list nearly whole. */
 const STOPS = [0.3, 0.56, 0.92];
@@ -45,7 +48,7 @@ const FULL = STOPS.length - 1;
 export function MapHome() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const pinyin = usePinyin();
   const setPinyin = useSettings((s) => s.setPinyin);
   const here = useHere();
@@ -97,6 +100,7 @@ export function MapHome() {
     setVehicleId(null);
     setPlace(group);
     setStop(0);
+    missionDone("vehicle", { key: "intro.win.stop" });
   };
 
   // Center on the rider once: a position that arrives before the map has loaded would be dropped.
@@ -110,6 +114,51 @@ export function MapHome() {
     const padding = { top: insets.top, bottom: height * (STOPS[at] as number), left: 0, right: 0 };
     camera.current?.flyTo({ center: [lon, lat], zoom: 15, padding });
   };
+  // The intro starts with the sheet halfway, so the map shows (Settings can start it with the list up).
+  const introOn = useIntro((s) => s.phase !== "off");
+  useEffect(() => {
+    if (introOn) setStop(1);
+  }, [introOn]);
+  // The intro's targets (lib/intro): a live bus in view (a stop, with none near), the places, the sheet's top.
+  const map = useRef<MapRef>(null);
+  const placesRef = useRef<View>(null);
+  const spotted = useRef<string | null>(null);
+  useIntroFinder("vehicle", async (waited) => {
+    const m = map.current;
+    if (!m || !target) return null;
+    const top = insets.top + 100;
+    const bottom = height * (1 - (STOPS[stop] as number)) - 40;
+    const inView = async (lon: number, lat: number) => {
+      const [x, y] = await m.project([lon, lat]);
+      return x > 40 && x < width - 40 && y > top && y < bottom ? { x, y } : null;
+    };
+    const near = (p: { lon: number; lat: number }) => (p.lon - target.lon) ** 2 + (p.lat - target.lat) ** 2;
+    // Stay on the bus picked first while it is in view; otherwise the nearest one that is.
+    const now = Date.now() / 1000;
+    const buses = shownVehicles
+      .map((v) => ({ id: v.id, ...positionAt(v, now) }))
+      .sort((a, b) => Number(b.id === spotted.current) - Number(a.id === spotted.current) || near(a) - near(b))
+      .slice(0, 8);
+    for (const b of buses) {
+      const at = await inView(b.lon, b.lat);
+      if (!at) continue;
+      spotted.current = b.id;
+      return { x: at.x - 34, y: at.y - 34, w: 68, h: 68, r: 34, variant: "vehicle" };
+    }
+    // The bus feed takes a few seconds after launch; once it has answered with none in view, a stop will do.
+    const answered = vehicles.isFetched && !vehicles.data?.pending;
+    if (!answered && waited < 4000) return null;
+    for (const d of [...dots].sort((a, b) => near(a) - near(b)).slice(0, 8)) {
+      const at = await inView(d.lon, d.lat);
+      if (at) return { x: at.x - 30, y: at.y - 30, w: 60, h: 60, r: 30, variant: "stop" };
+    }
+    return null;
+  });
+  useIntroFinder("place", () => measureSpot(placesRef.current, 4, 24));
+  useIntroFinder("sheetUp", () =>
+    stop === FULL ? null : { x: 16, y: height * (1 - (STOPS[stop] as number)) - 8, w: width - 32, h: 30, r: 15 },
+  );
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: recenter reads exactly these values.
   useEffect(() => {
     if (!ready || centered.current || lat === undefined || lon === undefined) return;
@@ -122,6 +171,7 @@ export function MapHome() {
       <TransitMap
         center={target ? [target.lon, target.lat] : DEFAULT_CENTER}
         cameraRef={camera}
+        mapRef={map}
         showUser
         onReady={() => setReady(true)}
         onRegionDidChange={(e) => setZoom(Math.round(e.nativeEvent.zoom * 2) / 2)}
@@ -145,6 +195,7 @@ export function MapHome() {
             setPlace(null);
             setVehicleId(v.id);
             setStop(0);
+            missionDone("vehicle", { key: "intro.win.vehicle" });
           }}
         />
       </TransitMap>
@@ -159,7 +210,10 @@ export function MapHome() {
         initial={1}
         divider
         snap={stop}
-        onSnap={setStop}
+        onSnap={(i) => {
+          setStop(i);
+          if (i === FULL) missionDone("sheetUp");
+        }}
         scrollY={listY}
         accessory={
           // A picked stop or vehicle sits right on the sheet, in place of the map buttons.
@@ -188,7 +242,9 @@ export function MapHome() {
         header={
           <>
             <SearchBar />
-            <PlaceButtons here={target} />
+            <View ref={placesRef} collapsable={false}>
+              <PlaceButtons here={target} />
+            </View>
           </>
         }
       >

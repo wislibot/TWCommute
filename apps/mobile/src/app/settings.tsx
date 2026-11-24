@@ -16,6 +16,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
 import { useLocale, usePinyin } from "@/lib/hooks";
+import { startIntro } from "@/lib/intro";
 import { type HomeLayout, useSettings } from "@/lib/store";
 
 const LAYOUTS: HomeLayout[] = ["map", "commute"];
@@ -31,8 +32,8 @@ function HomeSettings() {
         <Row
           key={l}
           first={i === 0}
-          title={t(`welcome.${l}.title`)}
-          subtitle={t(`welcome.${l}.body`)}
+          title={t(`intro.${l}.title`)}
+          subtitle={t(`intro.${l}.body`)}
           checked={homeLayout === l}
           onPress={() => setHomeLayout(l)}
         />
@@ -40,7 +41,10 @@ function HomeSettings() {
       <Row
         title={t("settings.replay")}
         chevron
-        onPress={() => router.push({ pathname: "/welcome", params: { layout: shown } })}
+        onPress={() => {
+          startIntro(shown);
+          router.dismissTo("/");
+        }}
       />
     </Group>
   );

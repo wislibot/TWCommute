@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedScrollHandler, useDerivedValue, useSharedValue } from "react-native-reanimated";
@@ -15,6 +15,7 @@ import {
 } from "@/components/home/live";
 import { MapPill, PILL_H, useReading, useRise } from "@/components/home/rise";
 import { NextTrips, PlaceButtons } from "@/components/home/saved";
+import { measureSpot, useIntroFinder } from "@/components/home/spot";
 import { Icon } from "@/components/icon";
 import { JourneyBanner } from "@/components/journey-banner";
 import { ProfileButton } from "@/components/profile";
@@ -62,6 +63,10 @@ export function CommuteHome() {
   const [dockH, setDockH] = useState(84);
   const dock = useRise(reading, dockH + 20, true);
   const pill = useRise(mapGone, PILL_H + dockH + 40, false);
+
+  // The intro's target for the places (lib/intro); the next-trip card marks its own (home/saved).
+  const placesRef = useRef<View>(null);
+  useIntroFinder("place", () => measureSpot(placesRef.current, 4, 24));
 
   return (
     <ThemedView style={styles.flex}>
@@ -118,7 +123,9 @@ export function CommuteHome() {
         </View>
 
         <NextTrips here={target} />
-        <PlaceButtons here={target} />
+        <View ref={placesRef} collapsable={false}>
+          <PlaceButtons here={target} />
+        </View>
 
         <ThemedText type="title3" style={styles.section}>
           {t("home.nextDepartures")}

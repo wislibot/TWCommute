@@ -46,7 +46,7 @@ interface SettingsState {
   dayView: "map" | "list" | null;
   /** The last questions asked in Ask, newest first, with a one-line answer, to ask again in one tap. */
   recentAsks: Array<{ q: string; a: string }>;
-  /** Which Home the rider chose at first launch; null until they have chosen (Home then shows the welcome). */
+  /** Which Home the rider chose at first launch; null until they have chosen (Home then runs the intro, lib/intro). */
   homeLayout: HomeLayout | null;
   /** The rider's own places, in their order, kept on the phone (no account). */
   savedPlaces: SavedPlace[];

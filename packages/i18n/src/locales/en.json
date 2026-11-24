@@ -178,7 +178,7 @@
     "open": "Open Settings",
     "homeLayout": "Home",
     "homeLayoutHint": "How Home opens.",
-    "replay": "Show the walkthrough again",
+    "replay": "Try the intro again",
     "places": "Your places",
     "placesHint": "Up to {{count}} places, named your way. Stored only on this phone.",
     "placesHintSynced": "Up to {{count}} places, named your way. Kept in sync with your account.",
@@ -450,45 +450,57 @@
     "transit": "Transit",
     "allDepartures": "All departures"
   },
-  "welcome": {
-    "title": "Which is more you?",
-    "subtitle": "This sets how Home opens. You can switch any time in Settings.",
-    "showMe": "Show me how it works",
+  "intro": {
     "skip": "Skip",
-    "next": "Next",
-    "start": "Start",
-    "stepOf": "Step {{step}} of {{total}}",
+    "looks": "How Home looks",
     "map": {
       "title": "Map first",
-      "body": "I explore, and catch whatever's coming",
-      "s1": {
-        "title": "Live, right on the map",
-        "body": "Buses and trains move as they really do. Yellow means one is at a stop."
-      },
-      "s2": {
-        "title": "Your places, one tap",
-        "body": "Save up to 3 places and name them as you like. Each shows how long the trip takes right now."
-      },
-      "s3": {
-        "title": "Swipe up for the list",
-        "body": "Pull the card up to see everything leaving near you. Tap Map to bring the map back."
-      }
+      "body": "I explore, and catch whatever's coming"
     },
     "commute": {
       "title": "My commute first",
-      "body": "I ride the same trips most days",
-      "s1": {
-        "title": "Your next trip comes first",
-        "body": "When to leave, which bus, and when you arrive. Tap Go to start, or swipe for your other places."
-      },
-      "s2": {
-        "title": "Search, or just say it",
-        "body": "Where to? and the mic sit at the bottom, right under your thumb."
-      },
-      "s3": {
-        "title": "The full map, one tap away",
-        "body": "Tap the small map, or pull the page down, to watch buses live."
-      }
+      "body": "I ride the same trips most days"
+    },
+    "try": {
+      "commute": "Swipe left to try My commute first",
+      "map": "Swipe right to try Map first",
+      "body": "Same live buses, laid out another way"
+    },
+    "keepTitle": "Keep this look?",
+    "keepBody": "You can switch any time in Settings.",
+    "keep": "Keep {{look}}",
+    "progress": "Step {{step}} of {{total}}",
+    "vehicle": {
+      "title": "Tap the bus coming your way",
+      "body": "It's live: real buses near you"
+    },
+    "stop": {
+      "title": "Tap a stop near you",
+      "body": "See everything leaving from it"
+    },
+    "place": {
+      "title": "Tap one of your places",
+      "body": "Minutes from here, right now"
+    },
+    "savePlace": {
+      "title": "Where do you go most?",
+      "body": "Add it, and Home tells you when to leave"
+    },
+    "sheetUp": {
+      "title": "Swipe up for everything nearby",
+      "body": "Tap Map to bring the map back"
+    },
+    "go": {
+      "title": "Tap Go when you're ready",
+      "body": "We'll guide you there"
+    },
+    "win": {
+      "vehicle": "Live: that's where it is now",
+      "stop": "Everything leaving from that stop",
+      "place": "{{minutes}} min to {{place}}, leaving now",
+      "placeSoon": "{{place}} is one tap away",
+      "savePlace": "{{place}} saved",
+      "done": "You're all set"
     }
   },
   "pro": {
