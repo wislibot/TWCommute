@@ -156,13 +156,30 @@ function useIdle(key: unknown) {
 const GLASS = Platform.OS === "ios" && !!requireOptionalNativeModule("ExpoGlassEffect") && isGlassEffectAPIAvailable();
 /** Dark glass alone is thin over a lit map; the sheet colour tints it so labels keep 4.5:1. */
 const DARK_GLASS_TINT = "#151B2999";
+/**
+ * Without glass (Android), a shadow cannot show on a dark Home, so in dark the surface steps up in
+ * tone instead, as Material's dark elevation does. The switch stops where its chosen tab keeps 3:1;
+ * the Keep card goes higher, where its grey line still reads 5.25:1 and the second button stands out
+ * as much as in light.
+ */
+const LIFT_DARK = { track: "#232B3C", card: "#2C3549" };
 
 /**
  * What the picker's controls float on: no outline, as Google Maps, Uber and Apple float theirs.
  * iOS gets Liquid Glass ("regular": compared on the simulator, "clear" let the text behind show
  * through the labels); Android gets white on a soft shadow, as Google Maps there.
  */
-function Surface({ radius, style, children }: { radius: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+function Surface({
+  radius,
+  card,
+  style,
+  children,
+}: {
+  radius: number;
+  card?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
   const theme = useTheme();
   const dark = useColorScheme() === "dark";
   if (GLASS)
@@ -177,7 +194,17 @@ function Surface({ radius, style, children }: { radius: number; style?: StylePro
       </GlassView>
     );
   return (
-    <View style={[styles.lift, { borderRadius: radius, backgroundColor: theme.sheet, shadowColor: "#000000" }, style]}>
+    <View
+      style={[
+        styles.lift,
+        {
+          borderRadius: radius,
+          backgroundColor: dark ? LIFT_DARK[card ? "card" : "track"] : theme.sheet,
+          shadowColor: "#000000",
+        },
+        style,
+      ]}
+    >
       {children}
     </View>
   );
@@ -270,7 +297,7 @@ function LookPicker({ look, onChromeTouch }: { look: HomeLayout; onChromeTouch: 
           onLayout={(e) => setKeepH(e.nativeEvent.layout.height)}
           {...a11yHidden(!bottom.shown)}
         >
-          <Surface radius={28}>
+          <Surface radius={28} card>
             <KeepCard look={look} />
           </Surface>
         </Animated.View>
