@@ -154,6 +154,8 @@ function useIdle(key: unknown) {
  * (MapLibre draws into a SurfaceView, which view-based blur cannot read), so there it is solid.
  */
 const GLASS = Platform.OS === "ios" && !!requireOptionalNativeModule("ExpoGlassEffect") && isGlassEffectAPIAvailable();
+/** Dark glass alone is thin over a lit map; the sheet colour tints it so labels keep 4.5:1. */
+const DARK_GLASS_TINT = "#151B2999";
 
 /**
  * What the picker's controls float on: no outline, as Google Maps, Uber and Apple float theirs.
@@ -168,6 +170,7 @@ function Surface({ radius, style, children }: { radius: number; style?: StylePro
       <GlassView
         glassEffectStyle="regular"
         colorScheme={dark ? "dark" : "light"}
+        tintColor={dark ? DARK_GLASS_TINT : undefined}
         style={[{ borderRadius: radius }, style]}
       >
         {children}
