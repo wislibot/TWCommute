@@ -60,8 +60,9 @@ export function useReading(scrollY: SharedValue<number>) {
 }
 
 /**
- * A control that leaves downward and comes back with a bounce whenever `show` changes; `away` is how
- * far down it goes to be out of sight, `initial` whether it starts shown. With reduced motion it only fades.
+ * A control that leaves and comes back with a bounce whenever `show` changes; `away` is how far it
+ * goes to be out of sight (down, or up when negative), `initial` whether it starts shown. With
+ * reduced motion it only fades.
  */
 export function useRise(show: SharedValue<boolean>, away: number, initial: boolean) {
   const reduced = useReducedMotion();
@@ -80,7 +81,8 @@ export function useRise(show: SharedValue<boolean>, away: number, initial: boole
         fade.value = withTiming(1, { duration: 120 });
         y.value = withSpring(0, BOUNCE);
       } else {
-        y.value = withSequence(withTiming(-10, HOP), withTiming(away, DROP));
+        // The hop goes the other way first: up before dropping out below, down before rising out above.
+        y.value = withSequence(withTiming(away < 0 ? 10 : -10, HOP), withTiming(away, DROP));
         fade.value = withSequence(withTiming(1, HOP), withTiming(0, DROP));
       }
     },

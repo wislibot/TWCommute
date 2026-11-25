@@ -5,8 +5,19 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.spyOn(console, "log").mockImplementation(() => {});
 
-const { finderFor, keepLook, missionDone, missionsFor, registerFinder, showLook, skipIntro, startIntro, useIntro } =
-  await import("./intro");
+const {
+  QUIET_MS,
+  finderFor,
+  keepLook,
+  missionDone,
+  missionsFor,
+  registerFinder,
+  showLook,
+  skipIntro,
+  startIntro,
+  stir,
+  useIntro,
+} = await import("./intro");
 const { useSettings } = await import("./store");
 
 const place = { lat: 25.04, lon: 121.5, label: "Taipei 101" };
@@ -80,6 +91,31 @@ describe("missions", () => {
     keepLook();
     useSettings.getState().savePlace("new", place);
     expect(useIntro.getState().step).toBe(0);
+  });
+});
+
+describe("stir", () => {
+  it("hides the controls while anything moves, and brings them back after a quiet second", () => {
+    vi.useFakeTimers();
+    stir("touch", true);
+    stir("map", true);
+    expect(useIntro.getState().calm).toBe(false);
+    // The map took the drag over: the finger's touch ended while the pan goes on.
+    stir("touch", false);
+    vi.advanceTimersByTime(QUIET_MS * 3);
+    expect(useIntro.getState().calm).toBe(false);
+    stir("map", false);
+    vi.advanceTimersByTime(QUIET_MS - 1);
+    expect(useIntro.getState().calm).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(useIntro.getState().calm).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("does nothing once the look is kept", () => {
+    keepLook();
+    stir("touch", true);
+    expect(useIntro.getState().calm).toBe(true);
   });
 });
 

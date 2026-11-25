@@ -461,11 +461,6 @@
       "title": "My commute first",
       "body": "I ride the same trips most days"
     },
-    "try": {
-      "commute": "Swipe left to try My commute first",
-      "map": "Swipe right to try Map first",
-      "body": "Same live buses, laid out another way"
-    },
     "keepTitle": "Keep this look?",
     "keepBody": "You can switch any time in Settings.",
     "keep": "Keep {{look}}",

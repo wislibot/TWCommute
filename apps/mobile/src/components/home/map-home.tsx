@@ -32,7 +32,7 @@ import { DEFAULT_CENTER } from "@/lib/config";
 import type { StopGroup } from "@/lib/departures";
 import { bboxAround, stopDots } from "@/lib/geo";
 import { useBikes, usePinyin, useVehicles } from "@/lib/hooks";
-import { missionDone, useIntro } from "@/lib/intro";
+import { missionDone, stir, stirOnScroll, useIntro } from "@/lib/intro";
 import { useSettings } from "@/lib/store";
 import { positionAt } from "@/lib/vehicles";
 
@@ -116,6 +116,7 @@ export function MapHome() {
   };
   // The intro starts with the sheet halfway, so the map shows (Settings can start it with the list up).
   const introOn = useIntro((s) => s.phase !== "off");
+  const picking = useIntro((s) => s.phase === "pick");
   useEffect(() => {
     if (introOn) setStop(1);
   }, [introOn]);
@@ -174,7 +175,11 @@ export function MapHome() {
         mapRef={map}
         showUser
         onReady={() => setReady(true)}
-        onRegionDidChange={(e) => setZoom(Math.round(e.nativeEvent.zoom * 2) / 2)}
+        onRegionWillChange={(e) => e.nativeEvent.userInteraction && stir("map", true)}
+        onRegionDidChange={(e) => {
+          setZoom(Math.round(e.nativeEvent.zoom * 2) / 2);
+          stir("map", false);
+        }}
         onPress={clear}
       >
         <MapGlyphs />
@@ -200,10 +205,13 @@ export function MapHome() {
         />
       </TransitMap>
 
-      <View style={[styles.corner, { top: insets.top + 8 }]} pointerEvents="box-none">
-        <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
-        <ProfileButton />
-      </View>
+      {/* While the intro asks which look to keep, its switch and Skip take this corner. */}
+      {!picking && (
+        <View style={[styles.corner, { top: insets.top + 8 }]} pointerEvents="box-none">
+          <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
+          <ProfileButton />
+        </View>
+      )}
 
       <BottomSheet
         stops={STOPS}
@@ -215,6 +223,7 @@ export function MapHome() {
           if (i === FULL) missionDone("sheetUp");
         }}
         scrollY={listY}
+        onDrag={(dragging) => stir("sheet", dragging)}
         accessory={
           // A picked stop or vehicle sits right on the sheet, in place of the map buttons.
           place ? (
@@ -248,7 +257,7 @@ export function MapHome() {
           </>
         }
       >
-        <SheetScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 96 }]}>
+        <SheetScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 96 }]} {...stirOnScroll}>
           <JourneyBanner />
           <PlaceHeader here={here} />
           <LiveList here={here} />

@@ -30,6 +30,7 @@ interface Props {
   /** Keep the camera on the rider (a guided walk); the map drops it when the rider pans. */
   follow?: TrackUserLocation | null;
   onFollowChange?: (follow: TrackUserLocation | null) => void;
+  onRegionWillChange?: (e: NativeSyntheticEvent<ViewStateChangeEvent>) => void;
   onRegionDidChange?: (e: NativeSyntheticEvent<ViewStateChangeEvent>) => void;
   /** A tap on the map; a source that handles its own taps stops them reaching here. */
   onPress?: () => void;
@@ -48,6 +49,7 @@ export function TransitMap({
   showUser,
   follow,
   onFollowChange,
+  onRegionWillChange,
   onRegionDidChange,
   onPress,
   onReady,
@@ -61,6 +63,7 @@ export function TransitMap({
       mapStyle={MAP_STYLES[scheme]}
       attribution
       logo={false}
+      onRegionWillChange={onRegionWillChange}
       onRegionDidChange={onRegionDidChange}
       onPress={onPress}
       onDidFinishLoadingMap={onReady}

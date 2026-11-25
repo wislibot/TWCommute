@@ -38,6 +38,7 @@ export function BottomSheet({
   snap,
   onSnap,
   scrollY: sharedScrollY,
+  onDrag,
 }: {
   header: ReactNode;
   children: ReactNode;
@@ -52,6 +53,8 @@ export function BottomSheet({
   onSnap?: (index: number) => void;
   /** Receives how far the sheet's list is scrolled, for things outside the sheet that react to it. */
   scrollY?: SharedValue<number>;
+  /** A drag of the sheet started (true) or let go (false). */
+  onDrag?: (dragging: boolean) => void;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -83,6 +86,12 @@ export function BottomSheet({
     .simultaneousWithExternalGesture(native)
     .onBegin(() => {
       moved.value = false;
+    })
+    .onStart(() => {
+      if (onDrag) scheduleOnRN(onDrag, true);
+    })
+    .onFinalize(() => {
+      if (onDrag) scheduleOnRN(onDrag, false);
     })
     .onChange((e) => {
       // At the top the list goes first: it scrolls up, and scrolls back to its start before the sheet comes down.

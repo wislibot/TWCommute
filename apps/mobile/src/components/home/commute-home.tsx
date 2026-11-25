@@ -28,6 +28,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
 import { bboxAround } from "@/lib/geo";
 import { usePinyin, useVehicles } from "@/lib/hooks";
+import { stirOnScroll, useIntro } from "@/lib/intro";
 import { useSettings } from "@/lib/store";
 
 /** Pulled down this far past the top (iOS bounce), the list opens the full map. */
@@ -51,6 +52,7 @@ export function CommuteHome() {
   const filter = useHomeFilter((s) => s.filter);
   const vehicles = useVehicles(target && filter !== "bike" ? bboxAround(target, 0.01) : null);
   const openMap = () => router.push("/map");
+  const picking = useIntro((s) => s.phase === "pick");
 
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -74,14 +76,23 @@ export function CommuteHome() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 12, paddingBottom: dockH + PILL_H + 32 }]}
-        onScrollEndDrag={(e) => e.nativeEvent.contentOffset.y < -PULL_FOR_MAP && openMap()}
+        {...stirOnScroll}
+        onScrollEndDrag={(e) => {
+          stirOnScroll.onScrollEndDrag();
+          if (e.nativeEvent.contentOffset.y < -PULL_FOR_MAP) openMap();
+        }}
       >
         <View style={styles.topRow}>
           <View style={styles.flex}>
             <PlaceHeader here={here} />
           </View>
-          <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
-          <ProfileButton />
+          {/* While the intro asks which look to keep, its switch and Skip take this corner. */}
+          {!picking && (
+            <>
+              <CornerButton glyph="拼" on={pinyin} label={t("home.pinyin")} onPress={() => setPinyin(!pinyin)} />
+              <ProfileButton />
+            </>
+          )}
         </View>
         <JourneyBanner />
 

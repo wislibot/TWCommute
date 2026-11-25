@@ -1,7 +1,17 @@
-import { useEffect, useState } from "react";
+import { requireOptionalNativeModule } from "expo";
+import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  type StyleProp,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -20,15 +30,27 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { scheduleOnRN } from "react-native-worklets";
 import { PrimaryButton } from "@/components/form";
 import { CommuteHome } from "@/components/home/commute-home";
 import { MapHome } from "@/components/home/map-home";
+import { useRise } from "@/components/home/rise";
+import { measureSpot } from "@/components/home/spot";
 import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed } from "@/components/ui";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
-import { finderFor, keepLook, type Mission, missionDone, type Spot, showLook, skipIntro, useIntro } from "@/lib/intro";
+import {
+  finderFor,
+  keepLook,
+  type Mission,
+  missionDone,
+  type Spot,
+  showLook,
+  skipIntro,
+  stir,
+  useIntro,
+} from "@/lib/intro";
 import type { HomeLayout } from "@/lib/store";
 
 const SCRIM = "rgba(11,18,32,0.6)";
@@ -66,9 +88,25 @@ export function IntroHome({ layout }: { layout: HomeLayout }) {
   }, [shown, reduced, p]);
   const mapStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -p.value * width }] }));
   const commuteStyle = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - p.value) * width }] }));
+  // A finger on Home stirs the picker; one on the picker's own controls does not (they mark their
+  // touches first: touch events bubble from the view touched up to here).
+  const owner = useRef<"chrome" | "home" | null>(null);
+  const lift = () => {
+    if (owner.current === "home") stir("touch", false);
+    owner.current = null;
+  };
 
   return (
-    <View style={styles.flex}>
+    <View
+      style={styles.flex}
+      onTouchStart={() => {
+        if (owner.current === "chrome") return;
+        owner.current = "home";
+        stir("touch", true);
+      }}
+      onTouchEnd={(e) => e.nativeEvent.touches.length === 0 && lift()}
+      onTouchCancel={lift}
+    >
       {(picking || layout === "map") && (
         <Animated.View style={[StyleSheet.absoluteFill, mapStyle]} {...offScreen(shown !== "map")}>
           <MapHome />
@@ -79,7 +117,14 @@ export function IntroHome({ layout }: { layout: HomeLayout }) {
           <CommuteHome />
         </Animated.View>
       )}
-      {picking && <LookPicker look={look} p={p} />}
+      {picking && (
+        <LookPicker
+          look={look}
+          onChromeTouch={() => {
+            owner.current = "chrome";
+          }}
+        />
+      )}
       {phase === "missions" && <Coach />}
       <WinChip />
     </View>
@@ -104,75 +149,129 @@ function useIdle(key: unknown) {
   return idle;
 }
 
-/** The switch between the looks, swipeable, with a hint until both were seen; then Keep. */
-function LookPicker({ look, p }: { look: HomeLayout; p: SharedValue<number> }) {
+/**
+ * Real glass where the platform can: iOS, when this build has it. Android cannot blur the map
+ * (MapLibre draws into a SurfaceView, which view-based blur cannot read), so there it is solid.
+ */
+const GLASS = Platform.OS === "ios" && !!requireOptionalNativeModule("ExpoGlassEffect") && isGlassEffectAPIAvailable();
+
+/**
+ * What the picker's controls float on: no outline, as Google Maps, Uber and Apple float theirs.
+ * iOS gets Liquid Glass ("regular": compared on the simulator, "clear" let the text behind show
+ * through the labels); Android gets white on a soft shadow, as Google Maps there.
+ */
+function Surface({ radius, style, children }: { radius: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const theme = useTheme();
+  const dark = useColorScheme() === "dark";
+  if (GLASS)
+    return (
+      <GlassView
+        glassEffectStyle="regular"
+        colorScheme={dark ? "dark" : "light"}
+        style={[{ borderRadius: radius }, style]}
+      >
+        {children}
+      </GlassView>
+    );
+  return (
+    <View style={[styles.lift, { borderRadius: radius, backgroundColor: theme.sheet, shadowColor: "#000000" }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** Hidden from screen readers while stepped aside. */
+const a11yHidden = (hidden: boolean) => ({
+  accessibilityElementsHidden: hidden,
+  importantForAccessibility: hidden ? ("no-hide-descendants" as const) : ("auto" as const),
+});
+
+/**
+ * The switch between the looks floating at the top, and Keep floating at the bottom once both were
+ * seen. Both step aside while anything on Home is touched or moving, and come back after a quiet
+ * moment (lib/intro: stir), as the Map pill does on scroll. A screen reader keeps them in place.
+ */
+function LookPicker({ look, onChromeTouch }: { look: HomeLayout; onChromeTouch: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const both = useIntro((s) => s.seen.length > 1);
+  const calm = useIntro((s) => s.calm);
   const other = look === "map" ? "commute" : "map";
-  const idle = useIdle(look);
+  const idle = useIdle(`${look}${calm}`);
+  const [reader, setReader] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then(setReader);
+    const sub = AccessibilityInfo.addEventListener("screenReaderChanged", setReader);
+    return () => sub.remove();
+  }, []);
+  const show = useSharedValue(true);
+  useEffect(() => {
+    show.value = calm || reader;
+  }, [calm, reader, show]);
+  const [topH, setTopH] = useState(60);
+  const [keepH, setKeepH] = useState(240);
+  const top = useRise(show, -(insets.top + topH + 16), true);
+  const bottom = useRise(show, keepH + insets.bottom + 24, true);
 
-  // The map takes sideways drags for itself, and Android keeps both screen edges for Back: the
-  // swipe starts on the switch and the hint under it.
-  const start = useSharedValue(0);
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-8, 8])
-    .onBegin(() => {
-      start.value = p.value;
-    })
-    .onChange((e) => {
-      p.value = Math.min(1, Math.max(0, start.value - e.translationX / width));
-    })
-    .onEnd((e) => {
-      const to = p.value - (e.velocityX / width) * 0.25 > 0.5 ? 1 : 0;
-      p.value = withSpring(to, { ...SLIDE, velocity: -e.velocityX / width });
-      scheduleOnRN(showLook, to === 1 ? "commute" : "map");
-    });
-  const [hintY, setHintY] = useState(insets.top + 160);
+  // Until the other look was tried, a finger taps it after a quiet while; no words needed.
+  const otherTab = useRef<View>(null);
+  const [hint, setHint] = useState<Spot | null>(null);
+  useEffect(() => {
+    if (both || !idle || !calm) {
+      setHint(null);
+      return;
+    }
+    measureSpot(otherTab.current, 0, 18).then(setHint);
+  }, [both, idle, calm]);
 
   return (
     <>
-      <View style={[styles.bar, { top: insets.top + 8 }]} pointerEvents="box-none">
-        <View style={styles.flex} />
-        <SkipButton />
-      </View>
-      <GestureDetector gesture={swipe}>
-        <View collapsable={false} style={[styles.swipeZone, { top: insets.top + 52 }]}>
-          <View
-            style={[styles.looks, { backgroundColor: theme.sheet, shadowColor: theme.shadow }]}
-            accessibilityRole="tablist"
-            accessibilityLabel={t("intro.looks")}
-          >
-            {(["map", "commute"] as const).map((l) => (
-              <Pressable
-                key={l}
-                onPress={() => showLook(l)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: look === l }}
-                style={[styles.lookTab, look === l && { backgroundColor: theme.tint }]}
-              >
-                <ThemedText type="smallBold" numberOfLines={1} style={{ color: look === l ? "#FFFFFF" : theme.text }}>
-                  {t(`intro.${l}.title`)}
-                </ThemedText>
-              </Pressable>
-            ))}
-          </View>
-          {!both && (
-            <Animated.View
-              entering={FadeIn.duration(250)}
-              onLayout={(e) => setHintY(insets.top + 52 + e.nativeEvent.layout.y + e.nativeEvent.layout.height / 2)}
-            >
-              <Bubble title={t(`intro.try.${other}`)} body={t("intro.try.body")} />
-            </Animated.View>
-          )}
+      <Animated.View
+        style={[styles.topChrome, { top: insets.top + 8 }, top.style]}
+        pointerEvents={top.shown ? "box-none" : "none"}
+        onTouchStart={onChromeTouch}
+        onLayout={(e) => setTopH(e.nativeEvent.layout.height)}
+        {...a11yHidden(!top.shown)}
+      >
+        <View style={styles.topRow}>
+          <Surface radius={24} style={styles.looks}>
+            <View style={styles.lookTabs} accessibilityRole="tablist" accessibilityLabel={t("intro.looks")}>
+              {(["map", "commute"] as const).map((l) => (
+                <Pressable
+                  key={l}
+                  ref={l === other ? otherTab : undefined}
+                  onPress={() => showLook(l)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: look === l }}
+                  style={[styles.lookTab, look === l && { backgroundColor: theme.tint }]}
+                >
+                  <ThemedText type="smallBold" numberOfLines={1} style={{ color: look === l ? "#FFFFFF" : theme.text }}>
+                    {t(`intro.${l}.title`)}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </View>
+          </Surface>
+          <Surface radius={24}>
+            <SkipButton floating />
+          </Surface>
         </View>
-      </GestureDetector>
-      {!both && idle && (
-        <SwipeFinger from={look === "map" ? width - 70 : 70} to={look === "map" ? 110 : width - 110} y={hintY} />
+      </Animated.View>
+      {hint && <Finger spot={hint} drag={false} />}
+      {both && (
+        <Animated.View
+          style={[styles.keepWrap, { bottom: insets.bottom + 10 }, bottom.style]}
+          pointerEvents={bottom.shown ? "box-none" : "none"}
+          onTouchStart={onChromeTouch}
+          onLayout={(e) => setKeepH(e.nativeEvent.layout.height)}
+          {...a11yHidden(!bottom.shown)}
+        >
+          <Surface radius={28}>
+            <KeepCard look={look} />
+          </Surface>
+        </Animated.View>
       )}
-      {both && <KeepCard look={look} />}
     </>
   );
 }
@@ -180,21 +279,13 @@ function LookPicker({ look, p }: { look: HomeLayout; p: SharedValue<number> }) {
 /** Keep the look on screen, or (both tried) the other one, in one tap either way. */
 function KeepCard({ look }: { look: HomeLayout }) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const other = look === "map" ? "commute" : "map";
   const keep = (l: HomeLayout) => {
     showLook(l);
     AccessibilityInfo.isScreenReaderEnabled().then(keepLook);
   };
   return (
-    <Animated.View
-      entering={FadeInDown.duration(260)}
-      style={[
-        styles.keep,
-        { backgroundColor: theme.sheet, shadowColor: theme.shadow, paddingBottom: insets.bottom + 16 },
-      ]}
-    >
+    <Animated.View entering={FadeInDown.duration(260)} style={styles.keep}>
       <ThemedText type="title3" accessibilityRole="header">
         {t("intro.keepTitle")}
       </ThemedText>
@@ -213,16 +304,18 @@ function KeepCard({ look }: { look: HomeLayout }) {
   );
 }
 
-function SkipButton() {
+/** Skip: on the picker it sits on a Surface; over the missions' dim, a plain white pill. */
+function SkipButton({ floating }: { floating?: boolean }) {
   const { t } = useTranslation();
+  const theme = useTheme();
   return (
     <Pressable
       onPress={skipIntro}
       accessibilityRole="button"
       hitSlop={6}
-      style={({ pressed: down }) => [styles.skip, down && pressed]}
+      style={({ pressed: down }) => [floating ? styles.skipOnSurface : styles.skip, down && pressed]}
     >
-      <ThemedText type="smallBold" style={{ color: INK }}>
+      <ThemedText type="smallBold" style={{ color: floating ? theme.text : INK }}>
         {t("intro.skip")}
       </ThemedText>
     </Pressable>
@@ -447,38 +540,6 @@ function Finger({ spot, drag }: { spot: Spot; drag: boolean }) {
   );
 }
 
-/** The finger showing the swipe to the other look: in from the edge, across, and gone. */
-function SwipeFinger({ from, to, y }: { from: number; to: number; y: number }) {
-  const reduced = useReducedMotion();
-  const x = useSharedValue(from);
-  const o = useSharedValue(reduced ? 1 : 0);
-  useEffect(() => {
-    if (reduced) return;
-    x.value = withRepeat(
-      withSequence(
-        withTiming(from, { duration: 250 }),
-        withTiming(to, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
-        withTiming(to, { duration: 950 }),
-      ),
-      -1,
-    );
-    o.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 250 }),
-        withDelay(800, withTiming(0, { duration: 250 })),
-        withTiming(0, { duration: 700 }),
-      ),
-      -1,
-    );
-    return () => {
-      cancelAnimation(x);
-      cancelAnimation(o);
-    };
-  }, [from, to, reduced, x, o]);
-  const style = useAnimatedStyle(() => ({ opacity: o.value, transform: [{ translateX: x.value - FINGER / 2 }] }));
-  return <Animated.View pointerEvents="none" style={[styles.finger, { left: 0, top: y - FINGER / 2 }, style]} />;
-}
-
 /** A green "done" for a moment after each mission, also read out by screen readers. */
 function WinChip() {
   const { t } = useTranslation();
@@ -527,37 +588,19 @@ const styles = StyleSheet.create({
   },
   track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: "rgba(255,255,255,0.3)", overflow: "hidden" },
   fill: { height: 8, borderRadius: 4, backgroundColor: RING },
-  // Clear of both screen edges, where Android's Back gesture starts.
-  swipeZone: { position: "absolute", left: 32, right: 32, alignItems: "center", gap: 14, paddingBottom: 12 },
-  looks: {
-    flexDirection: "row",
-    borderRadius: 22,
-    padding: 4,
-    gap: 4,
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
-  },
-  lookTab: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, justifyContent: "center" },
+  topChrome: { position: "absolute", left: 0, right: 0, alignItems: "center" },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  looks: { flexShrink: 1, padding: 4 },
+  lookTabs: { flexDirection: "row", gap: 4 },
+  // A soft, two-depth shadow instead of an outline, as Google Maps lifts its floating buttons.
+  lift: { shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 8 },
+  skipOnSurface: { minHeight: 48, minWidth: 64, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  lookTab: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, justifyContent: "center", flexShrink: 1 },
   captionWrap: { position: "absolute", left: 24, right: 24, alignItems: "center" },
   bubble: { backgroundColor: INK, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 12, gap: 2, maxWidth: 360 },
   bubbleBody: { color: "#FFFFFF", opacity: 0.8 },
-  keep: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 20,
-    paddingTop: 22,
-    gap: 6,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    shadowOpacity: 0.16,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: -6 },
-    elevation: 20,
-  },
+  keepWrap: { position: "absolute", left: 10, right: 10 },
+  keep: { paddingHorizontal: 18, paddingTop: 18, paddingBottom: 14, gap: 4 },
   keepButtons: { marginTop: 10, gap: 8 },
   scrim: { position: "absolute", borderColor: SCRIM },
   ring: { position: "absolute", borderWidth: 3, borderColor: RING },

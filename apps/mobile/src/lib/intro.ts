@@ -48,6 +48,8 @@ interface IntroState {
   look: HomeLayout;
   /** The looks the rider has seen while picking: after both, Home asks which to keep. */
   seen: HomeLayout[];
+  /** Nothing on Home has been touched or moving for QUIET_MS: the picker's switch and Keep show. */
+  calm: boolean;
   missions: Mission[];
   step: number;
   /** The last win, with when it came (ms), so the same text twice still shows twice. */
@@ -61,6 +63,7 @@ const OFF: Omit<IntroState, "finders"> = {
   phase: "off",
   look: "map",
   seen: [],
+  calm: true,
   missions: [],
   step: 0,
   win: null,
@@ -77,8 +80,53 @@ function note(event: string) {
   if (__DEV__) console.log(`[intro] ${event} +${((Date.now() - get().startedAt) / 1000).toFixed(1)}s`);
 }
 
+/** How long Home must be still before the picker's controls come back. */
+export const QUIET_MS = 500;
+/** What is being touched or moving on Home now: a finger, the map, the sheet, a list. */
+const busy = new Set<string>();
+let quiet: ReturnType<typeof setTimeout> | undefined;
+
+function settle() {
+  busy.clear();
+  clearTimeout(quiet);
+}
+
+/**
+ * While picking, the switch and Keep step aside as soon as anything on Home is touched or starts
+ * moving (`on`), and come back once all of it has been still for QUIET_MS. Each mover reports its
+ * own start and end: the map and the sheet take a drag over from the app's touch events, so a
+ * finger's end alone would bring the controls back under a pan still going.
+ */
+export function stir(source: string, on: boolean) {
+  if (get().phase !== "pick") return;
+  if (on) busy.add(source);
+  else busy.delete(source);
+  clearTimeout(quiet);
+  if (busy.size > 0) {
+    if (get().calm) {
+      set({ calm: false });
+      note(`hide (${source})`);
+    }
+    return;
+  }
+  quiet = setTimeout(() => {
+    if (get().calm) return;
+    set({ calm: true });
+    note("show");
+  }, QUIET_MS);
+}
+
+/** A list's scroll events, as one mover: a drag, then the glide it may carry on with. */
+export const stirOnScroll = {
+  onScrollBeginDrag: () => stir("scroll", true),
+  onScrollEndDrag: () => stir("scroll", false),
+  onMomentumScrollBegin: () => stir("scroll", true),
+  onMomentumScrollEnd: () => stir("scroll", false),
+};
+
 /** Open the intro on `look`: at first launch, or again from Settings. */
 export function startIntro(look: HomeLayout) {
+  settle();
   set({ ...OFF, phase: "pick", look, seen: [look], startedAt: Date.now() });
   note(`start ${look}`);
 }
@@ -98,6 +146,7 @@ export function keepLook(screenReader = false) {
   const { look } = get();
   useSettings.getState().setHomeLayout(look);
   const missions = screenReader ? [] : missionsFor(look, useSettings.getState().savedPlaces.length);
+  settle();
   set(missions.length ? { phase: "missions", missions, step: 0 } : { phase: "off" });
   note(`keep ${look}`);
 }
@@ -106,6 +155,7 @@ export function keepLook(screenReader = false) {
 export function skipIntro() {
   const { phase, look } = get();
   if (phase === "pick") useSettings.getState().setHomeLayout(look);
+  settle();
   set({ phase: "off" });
   note("skip");
 }
