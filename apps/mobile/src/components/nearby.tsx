@@ -169,7 +169,7 @@ export function NearbyBikes({
         title={t("bike.nearby")}
         trailing={
           <View style={styles.inline}>
-            <LiveDot size={6} />
+            <LiveDot size={6} beat={stations} />
             <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
               {t("realtime.live")}
             </ThemedText>
@@ -305,7 +305,7 @@ export function BikeCard({
               </View>
             ) : (
               <View style={styles.inline}>
-                <LiveDot size={6} />
+                <LiveDot size={6} beat={bikes} />
                 <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
                   {t("realtime.live")}
                 </ThemedText>

@@ -66,14 +66,21 @@ export function ModeChip({
   );
 }
 
-/** The live dot: it pulses while data is live (motion.ambient); solid when motion is reduced. */
-export function LiveDot({ size = 7 }: { size?: number }) {
+/**
+ * The live dot: it pulses twice when it appears and each time `beat` changes (pass the live value
+ * or its fetch time), then rests; solid when motion is reduced. A forever pulse kept a 120 Hz phone
+ * redrawing the whole screen: 67–87% of a core on an idle Home (Xiaomi 14, 2026-11-27).
+ */
+export function LiveDot({ size = 7, beat }: { size?: number; beat?: unknown }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
   const t = useSharedValue(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new beat restarts the pulse.
   useEffect(() => {
-    if (!reduced) t.value = withRepeat(withTiming(1, { duration: 1800 }), -1, false);
-  }, [reduced, t]);
+    if (reduced) return;
+    t.value = 0;
+    t.value = withRepeat(withTiming(1, { duration: 1800 }), 2, false);
+  }, [reduced, t, beat]);
   const halo = useAnimatedStyle(() => ({
     opacity: 0.55 * (1 - t.value),
     transform: [{ scale: 1 + t.value * 1.7 }],
@@ -98,7 +105,7 @@ function Pill({
 }) {
   return (
     <View style={[styles.pill, { backgroundColor: bg }]}>
-      {live && <LiveDot />}
+      {live && <LiveDot beat={text} />}
       {icon && <Icon name={icon} size={13} color={fg} />}
       <ThemedText type="caption" style={[styles.pillText, { color: fg }]} numberOfLines={1}>
         {text}

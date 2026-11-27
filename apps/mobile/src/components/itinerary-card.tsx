@@ -162,7 +162,7 @@ export function HeroCard({ itinerary, now, onPress }: { itinerary: Itinerary; no
       <View style={styles.heroMiddle}>
         <View style={styles.flexShrink}>
           <View style={styles.inline}>
-            {live && <LiveDot size={8} />}
+            {live && <LiveDot size={8} beat={transit?.start.estimated ?? bikesNow} />}
             <ThemedText type="footnote" style={[styles.bold, { color: live ? theme.success : theme.textSecondary }]}>
               {live ? t("realtime.live") : t("realtime.scheduled")}
             </ThemedText>

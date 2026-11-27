@@ -316,7 +316,7 @@ function When({ when, live }: { when: ReturnType<typeof stopWhen>; live: boolean
     case "minutes":
       return (
         <View style={styles.when}>
-          {live && <LiveDot size={6} />}
+          {live && <LiveDot size={6} beat={when.minutes} />}
           <ThemedText type="headline" style={{ color: when.minutes <= 2 ? theme.urgent : theme.text }}>
             {when.minutes}
           </ThemedText>
@@ -328,7 +328,7 @@ function When({ when, live }: { when: ReturnType<typeof stopWhen>; live: boolean
     case "time":
       return (
         <View style={styles.when}>
-          {live && !when.passed && <LiveDot size={6} />}
+          {live && !when.passed && <LiveDot size={6} beat={when.at} />}
           <ThemedText type="headline" themeColor={when.passed ? "textTertiary" : undefined}>
             {formatTime(new Date(when.at * 1000).toISOString(), locale)}
           </ThemedText>

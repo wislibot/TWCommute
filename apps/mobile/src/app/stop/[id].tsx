@@ -268,7 +268,7 @@ export default function StopScreen() {
                     trailing={
                       board.dataUpdatedAt > 0 ? (
                         <View style={styles.inline}>
-                          <LiveDot size={6} />
+                          <LiveDot size={6} beat={board.dataUpdatedAt} />
                           <ThemedText type="caption" themeColor="textSecondary" style={styles.semibold}>
                             {t("stop.updated", {
                               time: formatTime(new Date(board.dataUpdatedAt).toISOString(), locale),

@@ -158,7 +158,7 @@ export function RouteCard({
           )}
           {live ? (
             <View style={styles.inline}>
-              <LiveDot size={6} />
+              <LiveDot size={6} beat={minutes} />
               <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
                 {t("realtime.live")}
               </ThemedText>

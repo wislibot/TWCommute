@@ -108,7 +108,7 @@ export function DepartureRow({
         )}
         {live ? (
           <View style={styles.inline}>
-            <LiveDot />
+            <LiveDot beat={minutes} />
             <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
               {t("realtime.live")}
             </ThemedText>
