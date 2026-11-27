@@ -27,3 +27,6 @@ data-taipei/
 
 # Cloudflare API token for managing twcommute.com (never commit)
 cloudflare.env
+
+# Paired iOS/Android screenshots from apps/mobile/scripts/both.sh
+apps/mobile/.parity/
