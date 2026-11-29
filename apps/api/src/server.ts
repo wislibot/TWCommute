@@ -13,7 +13,7 @@ import { OtpError } from "./otp/client";
 import { plan } from "./plan/service";
 import { routeView } from "./routes/service";
 import { type PlaceRow, StopIndex, searchStops } from "./stops/search";
-import { nearbyStops, stopDepartures } from "./stops/service";
+import { nearbyStops, stopDepartures, stopsInBox } from "./stops/service";
 import { RailTimetable } from "./vehicles/rail";
 import { vehiclesIn } from "./vehicles/service";
 import { ShapeCache } from "./vehicles/shapes";
@@ -63,7 +63,14 @@ const NearbyQuery = z.object({
   lat: z.coerce.number().min(21).max(27),
   lon: z.coerce.number().min(118).max(123),
   radius: z.coerce.number().int().min(50).max(1500).default(500),
+  /** A map's view: with all four, every stop in the box instead of the nearest few. */
+  minLat: z.coerce.number().min(21).max(27).optional(),
+  minLon: z.coerce.number().min(118).max(123).optional(),
+  maxLat: z.coerce.number().min(21).max(27).optional(),
+  maxLon: z.coerce.number().min(118).max(123).optional(),
 });
+/** The widest box of stops answered, in degrees a side: a tablet's map at the zoom stops show from. */
+const MAX_STOP_BOX = 0.1;
 
 /** Straight-line meters (haversine). */
 function meters(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
@@ -125,11 +132,18 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
     return { results: await searchStops(q, locale, { index: stopIndex }, near) };
   });
 
-  app.get("/v1/stops/nearby", async (req, reply) => {
+  // A map asks again as it is panned; a full box costs OTP about a hundred nearest-stops asks.
+  app.get("/v1/stops/nearby", { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } }, async (req, reply) => {
     const parsed = NearbyQuery.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: "invalid_query" });
-    const { lat, lon, radius } = parsed.data;
-    return { stops: await nearbyStops(lat, lon, radius, deps) };
+    const { lat, lon, radius, minLat, minLon, maxLat, maxLon } = parsed.data;
+    if (minLat === undefined || minLon === undefined || maxLat === undefined || maxLon === undefined)
+      return { stops: await nearbyStops(lat, lon, radius, deps) };
+    if (maxLat <= minLat || maxLon <= minLon) return reply.code(400).send({ error: "invalid_bbox" });
+    // A hair over, so a box of exactly the limit is not refused for its rounding (25.1 - 25 > 0.1).
+    if (maxLat - minLat > MAX_STOP_BOX + 1e-9 || maxLon - minLon > MAX_STOP_BOX + 1e-9)
+      return reply.code(400).send({ error: "bbox_too_large" });
+    return { stops: await stopsInBox({ minLat, minLon, maxLat, maxLon }, { lat, lon }, deps) };
   });
 
   app.get<{ Params: { id: string } }>("/v1/stops/:id/departures", async (req, reply) => {

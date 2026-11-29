@@ -1,10 +1,12 @@
+import type { ViewStateChangeEvent } from "@maplibre/maplibre-react-native";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import type { BBox, Locale, PlanRequestInput } from "@twc/contracts";
 import * as Location from "expo-location";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppState } from "react-native";
+import { AppState, type NativeSyntheticEvent } from "react-native";
 import { api } from "./api";
+import { stopArea, viewCells } from "./geo";
 import { useSettings } from "./store";
 
 export function useLocale(): Locale {
@@ -42,17 +44,53 @@ export function useSearch(q: string, locale: Locale, near?: { lat: number; lon: 
   });
 }
 
-export function useNearbyStops(pos: { lat: number; lon: number } | null, radius?: number) {
+export function useNearbyStops(pos: { lat: number; lon: number } | null, radius?: number, box?: BBox) {
   // Round to ~100 m so small GPS jitter does not refetch.
   const key = pos ? [Math.round(pos.lat * 1000) / 1000, Math.round(pos.lon * 1000) / 1000] : null;
   return useQuery({
-    queryKey: ["nearby", key, radius],
-    queryFn: () => api.nearbyStops(pos?.lat ?? 0, pos?.lon ?? 0, radius),
+    queryKey: ["nearby", key, radius, box],
+    queryFn: () => api.nearbyStops(pos?.lat ?? 0, pos?.lon ?? 0, radius, box),
     enabled: pos !== null,
     staleTime: 60_000,
     // A panned map keeps its stops until the new area's arrive.
     placeholderData: keepPreviousData,
   });
+}
+
+/** Trains from this far out; the server adds buses once the map is a city's streets. */
+export const MIN_VEHICLE_ZOOM = 11;
+/** Bike stations once zoomed in far enough for their pins to be useful. */
+export const MIN_BIKE_ZOOM = 14;
+
+/**
+ * What a map's screen shows, from its onRegionDidChange: the zoom (to half steps, and as it is), the
+ * bounds in whole cells, and every stop of that area from MIN_STOP_ZOOM in (undefined until they
+ * arrive, and when the map is farther out), so
+ * panning shows that area's stops, not only those around the rider. `covered` is the share of the
+ * map under a sheet, from the bottom. The full map and Home's map share it.
+ */
+export function useMapArea(covered = 0) {
+  const [area, setArea] = useState<{ zoom: number; box: BBox } | null>(null);
+  const ask = area && stopArea(area.box, area.zoom, covered);
+  const asked = useNearbyStops(ask, ask?.radius, ask?.box).data?.stops;
+  // The server lists them nearest the middle first, which changes with every pan: in a steady
+  // order, the same poles make the same dots with the same names.
+  const stops = useMemo(() => asked && [...asked].sort((a, b) => (a.id < b.id ? -1 : 1)), [asked]);
+  const onRegionDidChange = useCallback((e: NativeSyntheticEvent<ViewStateChangeEvent>) => {
+    const { zoom, bounds } = e.nativeEvent;
+    const [minLon, minLat, maxLon, maxLat] = bounds;
+    setArea({ zoom, box: { minLon, minLat, maxLon, maxLat } });
+  }, []);
+  const rawZoom = area?.zoom ?? 15;
+  return {
+    zoom: Math.round(rawZoom * 2) / 2,
+    rawZoom,
+    // In whole cells, so the buses and docks asked for it are asked again only after a real move.
+    box: area ? viewCells(area.box, area.zoom) : null,
+    // None while the map is too far out: the last area's stops would be hundreds of dots to merge.
+    stops: ask ? stops : undefined,
+    onRegionDidChange,
+  };
 }
 
 /** A stop's departure board, refreshed every 30 s; nothing while `stopId` is undefined. */
@@ -87,10 +125,6 @@ export function useBikes(bbox: BBox | null) {
   });
 }
 
-/**
- * Buses and trains on a map of `bbox`, asked for every 10 s while shown (the server polls TDX only
- * while someone asks); sooner when the server has only just started polling the area.
- */
 /** The app is in front: live data is not asked for from the background (a trip keeps the app running). */
 function useAppActive() {
   const [active, setActive] = useState(AppState.currentState === "active");
@@ -103,6 +137,10 @@ function useAppActive() {
 
 const NO_VEHICLES: [] = [];
 
+/**
+ * Buses and trains on a map of `bbox`, asked for every 10 s while shown (the server polls TDX only
+ * while someone asks); sooner when the server has only just started polling the area.
+ */
 export function useVehicles(bbox: BBox | null) {
   const locale = useLocale();
   // Each ask keeps TDX polling the area.

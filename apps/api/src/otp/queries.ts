@@ -94,6 +94,14 @@ export const STOPS_NEARBY_QUERY = /* GraphQL */ `
   }
 `;
 
+export const STOPS_IN_BOX_QUERY = /* GraphQL */ `
+  query StopsInBox($minLat: Float!, $minLon: Float!, $maxLat: Float!, $maxLon: Float!) {
+    stopsByBbox(minLat: $minLat, minLon: $minLon, maxLat: $maxLat, maxLon: $maxLon) {
+      gtfsId name nameEn: name(language: "en") code lat lon vehicleMode
+    }
+  }
+`;
+
 export const STOP_DEPARTURES_QUERY = /* GraphQL */ `
   query StopDepartures($id: String!, $startTime: Long, $timeRange: Int, $n: Int) {
     stop(id: $id) {

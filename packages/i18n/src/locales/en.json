@@ -129,7 +129,8 @@
     "none": "No stations here",
     "zoomIn": "Zoom in on the map to see YouBike stations.",
     "empty": "No bikes",
-    "toRent": "bikes to rent",
+    "toRent_one": "bike to rent",
+    "toRent_other": "bikes to rent",
     "fewDocks": "Few free docks",
     "fine": "Docks fine",
     "counts": "{{bikes}} bikes · {{ebikes}} e-bikes · {{docks}} free docks",
@@ -147,6 +148,7 @@
   "stop": {
     "departures": "Departures",
     "noDepartures": "No departures in the next hour",
+    "notFound": "This stop isn't in the timetable.",
     "nextHour": "Next hour",
     "updated": "Updated {{time}}",
     "code": "Stop {{code}}",
@@ -260,7 +262,9 @@
     "to": "To {{headsign}}",
     "hideMap": "Hide map",
     "boardAt": "Board at",
-    "getOffAt": "Get off at {{place}} · {{time}}"
+    "getOffAt": "Get off at {{place}} · {{time}}",
+    "pickUpAt": "Pick up a bike at",
+    "returnAt": "Return it at {{place}} · {{time}}"
   },
   "ask": {
     "title": "Ask",

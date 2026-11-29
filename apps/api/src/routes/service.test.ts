@@ -97,6 +97,9 @@ describe("route view", () => {
     // At the end of the line: the last stop to board at, not the end itself.
     expect(riderStop(s, { near: { lat: 24.801, lon: 121 + 1.9 * km } })).toBe(1);
     expect(riderStop(s, {})).toBeUndefined();
+    // Reading the route from another city: no stop of it is theirs.
+    expect(riderStop(s, { near: { lat: 25.0478, lon: 121.517 } })).toBeUndefined();
+    expect(riderStop(s, { near: { lat: 24.815, lon: 121 + 0.9 * km } })).toBe(1);
   });
 
   it("writes headways as clock times", () => {
@@ -120,6 +123,24 @@ describe("route view", () => {
     expect(view?.vehicles[0]?.progress).toBeCloseTo(1.6, 1);
     expect(view?.times).toEqual(["2026-11-14T23:00:00.000Z", "2026-11-15T01:00:00.000Z"]);
     expect(view?.headways).toBeUndefined();
+  });
+
+  it("gives a rider who is not near the route no stop of their own, and the times it sets off", async () => {
+    const asked: unknown[] = [];
+    const watched = {
+      ...deps,
+      otp: {
+        query: <T>(q: string, v: Record<string, unknown>) => {
+          if (q.includes("stoptimesForServiceDate")) asked.push(v.id);
+          return otp.query<T>(q, v);
+        },
+      },
+    };
+    watched.shapes = new ShapeCache(watched.otp);
+    const view = await routeView("tw:HSZ016_0", { near: { lat: 25.0478, lon: 121.517 } }, "en", watched);
+    expect(view?.you).toBeUndefined();
+    expect(asked).toEqual(["tw:HSZ000"]);
+    expect(view?.times).toEqual(["2026-11-14T23:00:00.000Z", "2026-11-15T01:00:00.000Z"]);
   });
 
   it("finds the way back of an intercity route under its own sub-route", async () => {

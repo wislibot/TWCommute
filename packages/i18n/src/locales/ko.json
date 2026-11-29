@@ -129,7 +129,8 @@
     "none": "여기에는 대여소가 없어요",
     "zoomIn": "지도를 확대하면 YouBike 대여소가 보여요.",
     "empty": "자전거 없음",
-    "toRent": "대 대여 가능",
+    "toRent_one": "대 대여 가능",
+    "toRent_other": "대 대여 가능",
     "fewDocks": "빈 거치대 적음",
     "fine": "거치대 여유",
     "counts": "자전거 {{bikes}}대 · 전기 {{ebikes}}대 · 빈 거치대 {{docks}}",
@@ -147,6 +148,7 @@
   "stop": {
     "departures": "출발 안내",
     "noDepartures": "1시간 내 출발 편이 없어요",
+    "notFound": "시간표에 없는 정류장입니다.",
     "nextHour": "앞으로 1시간",
     "updated": "{{time}} 업데이트",
     "code": "정류장 번호 {{code}}",
@@ -260,7 +262,9 @@
     "to": "{{headsign}} 방면",
     "hideMap": "지도 닫기",
     "boardAt": "승차",
-    "getOffAt": "{{place}}에서 하차 · {{time}}"
+    "getOffAt": "{{place}}에서 하차 · {{time}}",
+    "pickUpAt": "자전거 대여 장소",
+    "returnAt": "{{place}}에 반납 · {{time}}"
   },
   "ask": {
     "title": "물어보기",

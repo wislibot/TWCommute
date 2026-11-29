@@ -15,7 +15,6 @@ import { RoutePlate } from "@/components/route-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
-import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
@@ -201,7 +200,7 @@ function TripHeader({ itinerary, onMap }: { itinerary: Itinerary; onMap: () => v
       <View style={styles.inkMiddle}>
         <View style={styles.flexShrink}>
           <ThemedText type="footnote" style={[styles.bold, { color: INK_TEXT }]}>
-            {first ? t("line.boardAt") : t("results.details")}
+            {first ? t(first.mode === "BICYCLE" ? "line.pickUpAt" : "line.boardAt") : t("results.details")}
           </ThemedText>
           <ThemedText lang="zh" style={styles.next} numberOfLines={2}>
             {nodes[0]?.name ?? ""}
@@ -253,8 +252,8 @@ function TripHeader({ itinerary, onMap }: { itinerary: Itinerary; onMap: () => v
       )}
       {last && (
         <ThemedText type="small" lang="zh" style={[styles.bold, styles.onInk]}>
-          {t("line.getOffAt", {
-            place: last.to.name,
+          {t(last.mode === "BICYCLE" ? "line.returnAt" : "line.getOffAt", {
+            place: last.to.bikeStation?.name ?? last.to.name,
             time: formatTime(last.end.estimated ?? last.end.scheduled, locale),
           })}
         </ThemedText>
@@ -322,18 +321,6 @@ const styles = StyleSheet.create({
   },
   tripName: { color: "#FFFFFF", fontSize: 11, lineHeight: 14, fontWeight: 700, width: 76 },
   tripTime: { color: INK_TEXT, fontSize: 11, lineHeight: 14, width: 76 },
-  sheet: {
-    flex: 1,
-    marginTop: -Radii.sheet,
-    borderTopLeftRadius: Radii.sheet,
-    borderTopRightRadius: Radii.sheet,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    shadowOpacity: 0.1,
-    shadowRadius: 32,
-    shadowOffset: { width: 0, height: -10 },
-    elevation: 16,
-  },
-  grabber: { alignSelf: "center", width: 36, height: 5, borderRadius: 3, marginTop: 8, opacity: 0.35 },
   sheetContent: { paddingHorizontal: 16, paddingTop: 10, gap: 10 },
   summary: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   times: { fontVariant: ["tabular-nums"] },

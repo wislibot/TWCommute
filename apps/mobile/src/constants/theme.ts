@@ -12,7 +12,8 @@ import { Platform } from "react-native";
  *   the raised segment, `border` hairlines and card outlines (`cardEdge`).
  * - `tint` ink navy: primary buttons, the "You" stop, chosen chips; `brandTint`/`brandOnTint` the
  *   soft chip and the text on it; `inkSoft` a button inside an ink bar.
- * - `lineAhead` the part of a route still to come (after your stop); `urgent` a ride leaving in 2 min.
+ * - `lineAhead` the part of a route still to come (after your stop); `stopNode` a stop's dot on it;
+ *   `urgent` a ride leaving in 2 min.
  * - `success` live times; `warning` lateness; `danger` not running; `notice` caution glyphs, with
  *   `cautionBg`/`cautionText` for caution notices.
  */
@@ -38,6 +39,8 @@ export const Colors = {
     brandTint: "#E6ECF5",
     brandOnTint: "#13294B",
     lineAhead: "#D1D5DB",
+    /** A stop's dot on a route line: white in both modes, as stations are on a line diagram. */
+    stopNode: "#FFFFFF",
     urgent: "#C8102E",
     success: "#0A7A3D",
     liveDot: "#16A34A",
@@ -73,6 +76,7 @@ export const Colors = {
     brandTint: "#4A72C433",
     brandOnTint: "#BFD2F5",
     lineAhead: "#3A4458",
+    stopNode: "#FFFFFF",
     urgent: "#FF7A85",
     success: "#4ADE80",
     liveDot: "#22C55E",

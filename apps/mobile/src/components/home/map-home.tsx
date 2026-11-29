@@ -29,9 +29,9 @@ import { TransitMap } from "@/components/transit-map";
 import { MapButton } from "@/components/ui";
 import { VehicleLayer } from "@/components/vehicle-layer";
 import { DEFAULT_CENTER } from "@/lib/config";
-import type { StopGroup } from "@/lib/departures";
+import { placeFrom, type StopGroup } from "@/lib/departures";
 import { bboxAround, stopDots } from "@/lib/geo";
-import { useBikes, usePinyin, useVehicles } from "@/lib/hooks";
+import { MIN_BIKE_ZOOM, MIN_VEHICLE_ZOOM, useBikes, useMapArea, usePinyin, useVehicles } from "@/lib/hooks";
 import { missionDone, stir, stirOnScroll, useIntro } from "@/lib/intro";
 import { useSettings } from "@/lib/store";
 import { positionAt } from "@/lib/vehicles";
@@ -66,15 +66,18 @@ export function MapHome() {
   const pill = useRise(showPill, PILL_H + insets.bottom + 44, false);
   // The chip picked under the map shows only that kind on it: its stops and vehicles, or the docks.
   const filter = useHomeFilter((s) => s.filter);
-  const vehicles = useVehicles(target && filter !== "bike" ? bboxAround(target, 0.02) : null);
+  // What is on screen, as on the full map: panning shows that area's stops, vehicles and docks.
+  const { zoom, rawZoom, box, stops: areaStops, onRegionDidChange } = useMapArea(STOPS[stop]);
+  const vehicleBox = box ? (rawZoom >= MIN_VEHICLE_ZOOM ? box : null) : target && bboxAround(target, 0.02);
+  const vehicles = useVehicles(filter !== "bike" ? vehicleBox : null);
   const shownVehicles = useMemo(
     () => vehicles.vehicles.filter((v) => shownFor(filter, v.mode, v.routeId)),
     [vehicles.vehicles, filter],
   );
-  const bikes = useBikes(target && filter === "bike" ? bboxAround(target, 0.01) : null);
-  // The stops around you, tappable like on the full map: one thing picked at a time.
-  const [zoom, setZoom] = useState(15);
-  const stopsNearby = here.nearby.data?.stops;
+  const bikeBox = box ? (rawZoom >= MIN_BIKE_ZOOM ? box : null) : target && bboxAround(target, 0.01);
+  const bikes = useBikes(filter === "bike" ? bikeBox : null);
+  // The stops on screen (those around you until the map reports its area), tappable like on the full map.
+  const stopsNearby = areaStops ?? here.nearby.data?.stops;
   const dots = useMemo(
     () =>
       filter === "bike"
@@ -98,7 +101,7 @@ export function MapHome() {
     const group = dot && dotPlace(dot.stops);
     if (!group) return;
     setVehicleId(null);
-    setPlace(group);
+    setPlace(placeFrom(group, target, here.nearby.data?.stops ?? []));
     setStop(0);
     missionDone("vehicle", { key: "intro.win.stop" });
   };
@@ -177,7 +180,7 @@ export function MapHome() {
         onReady={() => setReady(true)}
         onRegionWillChange={(e) => e.nativeEvent.userInteraction && stir("map", true)}
         onRegionDidChange={(e) => {
-          setZoom(Math.round(e.nativeEvent.zoom * 2) / 2);
+          onRegionDidChange(e);
           stir("map", false);
         }}
         onPress={clear}
@@ -272,7 +275,6 @@ export function MapHome() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  onInk: { color: "#FFFFFF" },
   corner: { position: "absolute", right: 16, flexDirection: "row", gap: 8 },
   body: { paddingHorizontal: 16, paddingTop: 14, gap: 10 },
   picked: { alignSelf: "stretch", marginBottom: 12 },

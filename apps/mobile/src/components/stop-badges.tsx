@@ -45,8 +45,11 @@ export function StopBadgeLayers({ id, radius = 10 }: { id: string; radius?: numb
           "icon-image": ["concat", "glyph-", ["get", "kind"]],
           // The glyphs are 96 px squares: about 1.3 radii across.
           "icon-size": (radius * 1.3) / 96,
+          // Every badge shows, and holds its place: a name (a layer below this one) or one of the
+          // map's own labels that would run into a badge is left out, not drawn half under it.
+          // No icon-padding here: MapLibre RN 11.5 on Android takes only a list for it and crashes
+          // on a number, which the types allow.
           "icon-allow-overlap": true,
-          "icon-ignore-placement": true,
         }}
         paint={{ "icon-color": "#FFFFFF" }}
       />

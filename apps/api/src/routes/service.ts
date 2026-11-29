@@ -66,7 +66,13 @@ export function stopProgress(stops: readonly Pick<ShapeStop, "along">[], along: 
   return stops.length - 1;
 }
 
-/** The rider's stop: the one they came from, or the nearest (to board at) to where they stand. */
+/** A rider farther than this from every stop of a route is not near it: about half an hour's walk. */
+const BOARD_WITHIN_M = 2000;
+
+/**
+ * The rider's stop: the one they came from, or the nearest (to board at) to where they stand. None
+ * for a rider who is not near the route: someone in Taipei reading a Hsinchu route has no stop on it.
+ */
 export function riderStop(stops: readonly Pick<ShapeStop, "stopId" | "lat" | "lon">[], rider: RouteRider) {
   if (rider.stopId) {
     const i = stops.findIndex((s) => s.stopId === rider.stopId);
@@ -75,7 +81,7 @@ export function riderStop(stops: readonly Pick<ShapeStop, "stopId" | "lat" | "lo
   const near = rider.near;
   if (!near) return undefined;
   let best: number | undefined;
-  let bestM = Number.POSITIVE_INFINITY;
+  let bestM = BOARD_WITHIN_M;
   // Not the last stop: nobody boards where the route ends.
   stops.slice(0, -1).forEach((s, i) => {
     const m = meters([near.lon, near.lat], [s.lon, s.lat]);
@@ -123,7 +129,8 @@ const stopOf = (s: ShapeStop): RouteStop => ({
 });
 
 /** Today's departures of `routeId` from a stop, as ISO times in order. */
-async function timesAt(stopId: string, routeId: string, now: number, deps: Pick<RouteDeps, "otp">) {
+async function timesAt(stopId: string | undefined, routeId: string, now: number, deps: Pick<RouteDeps, "otp">) {
+  if (!stopId) return [];
   const date = taipeiDate(now);
   const data = await deps.otp.query<TimesData>(TIMES_QUERY, { id: stopId, date: date.replaceAll("-", "") });
   // Like tripsForDate, times count from the service date's midnight in Taipei (no daylight saving).
@@ -139,7 +146,8 @@ async function timesAt(stopId: string, routeId: string, now: number, deps: Pick<
 
 /**
  * A route as the app's route screen shows it: its stops, when the next vehicle reaches each one,
- * the vehicles on it and between which stops, and the day's times at the rider's stop. Null when
+ * the vehicles on it and between which stops, and the day's times at the rider's stop (the first
+ * stop's, for a rider who is not near the route). Null when
  * OTP does not know the route. Only data already polled is used: no new TDX requests.
  */
 export async function routeView(
@@ -184,7 +192,8 @@ async function busRoute(
         )
       : [],
     deps.ingest.vehicles(boxAround(pts, youStop)).catch(() => NO_VEHICLES),
-    youStop ? timesAt(youStop.stopId, routeId, now, deps).catch(() => []) : [],
+    // With no stop of the rider's, the times the route sets off.
+    timesAt((youStop ?? shape.stops[0])?.stopId, routeId, now, deps).catch(() => []),
   ]);
   const headways =
     times.length === 0 ? headwayBands(await deps.ingest.headways(localId(routeId) ?? routeId).catch(() => [])) : [];

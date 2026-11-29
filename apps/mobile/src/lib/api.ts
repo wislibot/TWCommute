@@ -57,8 +57,9 @@ export const api = {
   plan: (req: PlanRequestInput) => request<PlanResponse>("/v1/plan", { method: "POST", body: JSON.stringify(req) }),
   search: (q: string, locale: Locale, near?: { lat: number; lon: number } | null) =>
     request<SearchResponse>(`/v1/search?${qs({ q, locale, ...(near ? { lat: near.lat, lon: near.lon } : {}) })}`),
-  nearbyStops: (lat: number, lon: number, radius = 500) =>
-    request<{ stops: StopSummary[] }>(`/v1/stops/nearby?${qs({ lat, lon, radius })}`),
+  /** The stops nearest a point; with `box` (a map's view), every stop in it, nearest the point first. */
+  nearbyStops: (lat: number, lon: number, radius = 500, box?: BBox) =>
+    request<{ stops: StopSummary[] }>(`/v1/stops/nearby?${qs({ lat, lon, radius, ...box })}`),
   walk: (from: { lat: number; lon: number }, to: { lat: number; lon: number }, locale: Locale) =>
     request<WalkRoute>(
       `/v1/walk?${qs({ fromLat: from.lat, fromLon: from.lon, toLat: to.lat, toLon: to.lon, locale })}`,

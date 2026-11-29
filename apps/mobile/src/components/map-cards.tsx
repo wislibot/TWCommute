@@ -5,7 +5,7 @@ import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
-import { NearbyDepartures } from "@/components/nearby";
+import { dotPlace, NearbyDepartures } from "@/components/nearby";
 import { badgeKind, StopBadgeLayers } from "@/components/stop-badges";
 import { Chip, pressed } from "@/components/ui";
 import { VehicleCard } from "@/components/vehicle-layer";
@@ -30,10 +30,11 @@ function stopsGeoJson(dots: Dots, dark: boolean, english: boolean): GeoJSON.Feat
     features: dots.map((d) => {
       const modes = d.stops.flatMap((s) => s.modes);
       const rail = modes.find((m) => m !== "BUS");
-      const first = d.stops[0];
+      // The name of the place a tap opens, which is the one the badge shows.
+      const place = dotPlace(d.stops);
       // Once per Chinese name: TDX spells one place's English several ways ("Dong  Men", "Dongmen").
-      const zh = first?.name ?? "";
-      const name = ((english && first?.nameEn) || zh).replace(/\s+/g, " ");
+      const zh = place?.name ?? "";
+      const name = ((english && place?.nameEn) || zh).replace(/\s+/g, " ");
       const label = zh && !named.has(zh) ? name : "";
       named.add(zh);
       return {
@@ -71,6 +72,8 @@ export function StopsLayer({ dots, onPress }: { dots: Dots; onPress: (id: string
       <StopBadgeLayers id="stops" />
       <Layer
         id="stop-names"
+        // Under the badges, so the badges are placed first and no name runs into one.
+        beforeId="stops-badge"
         type="symbol"
         minzoom={15}
         layout={{
@@ -78,7 +81,8 @@ export function StopsLayer({ dots, onPress }: { dots: Dots; onPress: (id: string
           "text-font": ["Noto Sans Bold"],
           "text-size": 12.5,
           "text-anchor": "top",
-          "text-offset": [0, 1.1],
+          // Clear of its own badge's place (the glyph and 2 px around it), or it would leave itself out.
+          "text-offset": [0, 1.2],
           "text-max-width": 9,
           "text-padding": 6,
           // Rail stations claim their space first; a name that would overlap another is left out.

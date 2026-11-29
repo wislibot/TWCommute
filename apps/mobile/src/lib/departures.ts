@@ -1,4 +1,5 @@
 import type { Departure, Leg, StopSummary } from "@twc/contracts";
+import { distanceMeters } from "./geo";
 
 /** Nearby stops sharing a name (a bus stop's two directions, a station's platforms), as one place. */
 export interface StopGroup {
@@ -41,6 +42,21 @@ export function groupStopsByName(stops: readonly StopSummary[], maxIds: number, 
     ids++;
   }
   return groups;
+}
+
+/**
+ * A place tapped on a map, with how far it is from the rider: the walk, when it is one of the stops
+ * around them (`around`, as Home lists them), else the straight line; nothing without the rider's
+ * position. The map's own record of it is measured from the middle of the map, if at all.
+ */
+export function placeFrom(
+  place: StopGroup,
+  rider: { lat: number; lon: number } | null | undefined,
+  around: readonly StopSummary[],
+): StopGroup {
+  if (!rider) return { ...place, distanceMeters: undefined };
+  const same = around.find((s) => s.name === place.name && distanceMeters(s, place) < 30);
+  return { ...place, distanceMeters: same?.distanceMeters ?? distanceMeters(rider, place) };
 }
 
 /**

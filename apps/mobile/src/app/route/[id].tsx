@@ -83,8 +83,10 @@ export default function RouteScreen() {
   const scrolled = useRef<string | null>(null);
   useEffect(() => {
     const key = `${view?.route.id}|${tab}`;
-    if (!view || view.you === undefined || tab !== "stops" || scrolled.current === key) return;
+    if (!view || scrolled.current === key) return;
+    // Noted even with nowhere to scroll to, so coming back to this route or tab scrolls again.
     scrolled.current = key;
+    if (view.you === undefined || tab !== "stops") return;
     const y = Math.max(0, (view.you - 2) * ROW);
     requestAnimationFrame(() => list.current?.scrollTo({ y, animated: false }));
   }, [view, tab]);
@@ -101,7 +103,6 @@ export default function RouteScreen() {
   };
 
   const headsign = view && ((english && view.route.headsignEn) || view.route.headsign);
-  const quiet = dark ? "#22262D" : "#FFFFFF";
 
   return (
     <ThemedView type="map" style={styles.flex}>
@@ -148,7 +149,7 @@ export default function RouteScreen() {
               minzoom={11}
               paint={{
                 "circle-radius": ["case", ["get", "you"], 7, 4],
-                "circle-color": ["case", ["get", "you"], theme.tint, quiet],
+                "circle-color": ["case", ["get", "you"], theme.tint, theme.stopNode],
                 "circle-stroke-width": ["case", ["get", "you"], 3, 2],
                 "circle-stroke-color": ["case", ["get", "you"], "#FFFFFF", color],
               }}
@@ -263,7 +264,7 @@ function StopList({ view, color, now }: { view: RouteView; color: string; now: n
             <View
               style={[
                 mine ? styles.youNode : styles.node,
-                { borderColor: mine ? theme.surface : color, backgroundColor: mine ? theme.tint : theme.sheet },
+                { borderColor: mine ? theme.surface : color, backgroundColor: mine ? theme.tint : theme.stopNode },
               ]}
             />
             <View style={styles.flex}>
@@ -282,7 +283,10 @@ function StopList({ view, color, now }: { view: RouteView; color: string; now: n
               )}
             </View>
             {/* "No bus yet" holds for every stop at once: said at the rider's stop only. */}
-            {(when.kind !== "notYet" || mine) && <When when={when} live={s.live === true} />}
+            {/* "No bus yet" is said once: at the rider's stop, or at the first stop without one. */}
+            {(when.kind !== "notYet" || mine || (view.you === undefined && i === 0)) && (
+              <When when={when} live={s.live === true} />
+            )}
           </Pressable>
         );
       })}
@@ -346,12 +350,15 @@ function When({ when, live }: { when: ReturnType<typeof stopWhen>; live: boolean
   }
 }
 
-/** The day's times at the rider's stop: past ones grey, the next one marked; or how often it runs. */
+/**
+ * The day's times at the rider's stop (the first stop's, for a rider who is not near the route):
+ * past ones grey, the next one marked; or how often it runs.
+ */
 function Times({ view, now }: { view: RouteView; now: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useLocale();
-  const stop = view.you !== undefined ? view.stops[view.you] : undefined;
+  const stop = view.times.length > 0 || view.you !== undefined ? view.stops[view.you ?? 0] : undefined;
   const next = nextTime(view.times, now);
   const first = view.times[0];
   const last = view.times.at(-1);

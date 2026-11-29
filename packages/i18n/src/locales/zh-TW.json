@@ -129,7 +129,8 @@
     "none": "這裡沒有站點",
     "zoomIn": "放大地圖即可看到 YouBike 站點。",
     "empty": "無車",
-    "toRent": "輛可借",
+    "toRent_one": "輛可借",
+    "toRent_other": "輛可借",
     "fewDocks": "空位不多",
     "fine": "空位充足",
     "counts": "{{bikes}} 輛可借 · {{ebikes}} 輛電輔車 · {{docks}} 個空位",
@@ -147,6 +148,7 @@
   "stop": {
     "departures": "即將發車",
     "noDepartures": "未來一小時內沒有班次",
+    "notFound": "時刻表裡找不到這個站。",
     "nextHour": "未來一小時",
     "updated": "{{time}} 更新",
     "code": "站碼 {{code}}",
@@ -260,7 +262,9 @@
     "to": "往 {{headsign}}",
     "hideMap": "收起地圖",
     "boardAt": "上車站",
-    "getOffAt": "在 {{place}} 下車 · {{time}}"
+    "getOffAt": "在 {{place}} 下車 · {{time}}",
+    "pickUpAt": "借車站",
+    "returnAt": "在 {{place}} 還車 · {{time}}"
   },
   "ask": {
     "title": "問問看",

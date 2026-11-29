@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { EtaQuery, EtaResult } from "../lib/ingest-client";
 import type { OtpStopDeparturesData, OtpStoptime } from "../otp/types";
-import { lineAround, nearbyStops, stationName, stopDepartures } from "./service";
+import { lineAround, nearbyStops, stationName, stopDepartures, stopsInBox } from "./service";
 
 // 2026-10-12 00:00 +08:00, the service day OTP reports for Taipei.
 const SERVICE_DAY = Date.parse("2026-10-12T00:00:00+08:00") / 1000;
@@ -273,6 +273,95 @@ describe("nearbyStops at a hub", () => {
     expect(out.at(-1)?.name).toBe("台北車站");
     expect(stationName("士林-下行月臺(淡水信義線)")).toBe("士林");
     expect(stationName("臺北車站(忠孝)")).toBe("臺北車站(忠孝)");
+  });
+});
+
+describe("stopsInBox", () => {
+  const stop = (id: string, name: string, lat: number, lon: number, vehicleMode: string | null = "BUS") => ({
+    gtfsId: id,
+    name,
+    nameEn: null,
+    code: null,
+    lat,
+    lon,
+    vehicleMode,
+  });
+
+  it("answers every pole in the box, nearest the middle first, a few records each", async () => {
+    // Zhongxiao West Road by Taipei Main: one pole with a stop per route, the pole across the street
+    // (same name), a pole a block away, a metro platform, and a platform no route serves.
+    const otp = {
+      query: vi.fn().mockResolvedValue({
+        stopsByBbox: [
+          stop("tw:FAR", "中山堂", 25.0432, 121.5101),
+          ...Array.from({ length: 9 }, (_, i) => stop(`tw:N${i}`, "臺北車站(忠孝)", 25.04654, 121.51672)),
+          null,
+          stop("tw:573992", "第三月台", 25.0477, 121.517, null),
+          ...Array.from({ length: 2 }, (_, i) => stop(`tw:S${i}`, "臺北車站(忠孝)", 25.04621, 121.51688)),
+          stop("trtc:BL12_UP", "台北車站-上行月臺(板南線)", 25.04631, 121.517415, "SUBWAY"),
+        ],
+      }),
+    };
+    const box = { minLat: 25.04, minLon: 121.505, maxLat: 25.05, maxLon: 121.52 };
+    const out = await stopsInBox(box, { lat: 25.0465, lon: 121.5168 }, { otp });
+    expect(otp.query.mock.calls[0]?.[1]).toEqual(box);
+    expect(out.map((s) => s.id)).toEqual([
+      "tw:N0",
+      "tw:N1",
+      "tw:N2",
+      "tw:N3",
+      // The pole across the street has the same name; it keeps its own records.
+      "tw:S0",
+      "tw:S1",
+      "trtc:BL12_UP",
+      "tw:FAR",
+    ]);
+    expect(out.find((s) => s.id === "trtc:BL12_UP")).toMatchObject({ name: "台北車站", modes: ["SUBWAY"] });
+    // The middle of a map is not where the rider stands: no distance to show.
+    expect(out.every((s) => s.distanceMeters === undefined)).toBe(true);
+  });
+
+  it("gives a pole the same records whatever order OTP lists them in", async () => {
+    const pole = ["tw:C", "tw:A", "tw:E", "tw:B", "tw:D"].map((id) => stop(id, "博愛路", 25.0401, 121.5112));
+    const box = { minLat: 25.04, minLon: 121.505, maxLat: 25.05, maxLon: 121.52 };
+    for (const answer of [pole, pole.toReversed()]) {
+      const out = await stopsInBox(
+        box,
+        { lat: 25.045, lon: 121.51 },
+        { otp: { query: async () => ({ stopsByBbox: answer }) as never } },
+      );
+      expect(out.map((s) => s.id)).toEqual(["tw:A", "tw:B", "tw:C", "tw:D"]);
+    }
+  });
+
+  it("limits poles, not records: a busy pole near the middle never pushes out a pole at the edge", async () => {
+    // 1,001 poles of three records each, going north from the middle.
+    const many = Array.from({ length: 3003 }, (_, i) => {
+      const pole = Math.floor(i / 3);
+      return stop(`tw:${String(i).padStart(4, "0")}`, `站${pole}`, 25 + pole * 0.00002, 121.5);
+    });
+    const otp = { query: vi.fn().mockResolvedValue({ stopsByBbox: many.toReversed() }) };
+    const out = await stopsInBox(
+      { minLat: 25, minLon: 121.4, maxLat: 25.1, maxLon: 121.6 },
+      { lat: 25, lon: 121.5 },
+      { otp },
+    );
+    expect(new Set(out.map((s) => s.name)).size).toBe(1000);
+    expect(out).toHaveLength(3000);
+    expect(out.some((s) => s.name === "站1000")).toBe(false);
+  });
+
+  it("answers no more than a map can use, keeping the stops nearest the middle", async () => {
+    const many = Array.from({ length: 2000 }, (_, i) => stop(`tw:${i}`, `站${i}`, 25 + i * 0.00001, 121.5));
+    const otp = { query: vi.fn().mockResolvedValue({ stopsByBbox: many.toReversed() }) };
+    const out = await stopsInBox(
+      { minLat: 25, minLon: 121.4, maxLat: 25.1, maxLon: 121.6 },
+      { lat: 25, lon: 121.5 },
+      { otp },
+    );
+    expect(out).toHaveLength(1000);
+    expect(out[0]?.id).toBe("tw:0");
+    expect(out.at(-1)?.id).toBe("tw:999");
   });
 });
 

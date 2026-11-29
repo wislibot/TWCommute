@@ -129,7 +129,8 @@
     "none": "ここにはステーションがありません",
     "zoomIn": "地図を拡大すると YouBike ステーションが表示されます。",
     "empty": "空車なし",
-    "toRent": "台貸出可",
+    "toRent_one": "台貸出可",
+    "toRent_other": "台貸出可",
     "fewDocks": "空きドック少",
     "fine": "ドックに空きあり",
     "counts": "自転車 {{bikes}} 台 · 電動 {{ebikes}} 台 · 空き {{docks}}",
@@ -147,6 +148,7 @@
   "stop": {
     "departures": "発車案内",
     "noDepartures": "1時間以内に発車する便はありません",
+    "notFound": "この停留所は時刻表にありません。",
     "nextHour": "今後1時間",
     "updated": "{{time}} 更新",
     "code": "停留所番号 {{code}}",
@@ -260,7 +262,9 @@
     "to": "{{headsign}}行き",
     "hideMap": "地図を閉じる",
     "boardAt": "乗車駅",
-    "getOffAt": "{{place}}で降車 · {{time}}"
+    "getOffAt": "{{place}}で降車 · {{time}}",
+    "pickUpAt": "自転車を借りる場所",
+    "returnAt": "{{place}}で返却 · {{time}}"
   },
   "ask": {
     "title": "質問",

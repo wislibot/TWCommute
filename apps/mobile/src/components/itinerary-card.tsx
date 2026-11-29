@@ -173,7 +173,7 @@ export function HeroCard({ itinerary, now, onPress }: { itinerary: Itinerary; no
                 {bikesNow}
               </ThemedText>
               <ThemedText type="headline" style={[styles.heavy, { color }]}>
-                {t("bike.toRent")}
+                {t("bike.toRent", { count: bikesNow })}
               </ThemedText>
             </View>
           ) : minutes <= 99 ? (
@@ -254,7 +254,7 @@ export function LegBar({ itinerary }: { itinerary: Itinerary }) {
               ) : (
                 <View style={[styles.barRide, { backgroundColor: color }]} />
               )}
-              {!walk && <View style={[styles.barNode, { borderColor: color, backgroundColor: theme.surface }]} />}
+              {!walk && <View style={[styles.barNode, { borderColor: color, backgroundColor: theme.stopNode }]} />}
               {i === legs.length - 1 && (
                 <View style={[styles.barEnd, { backgroundColor: theme.tint, borderColor: theme.surface }]} />
               )}

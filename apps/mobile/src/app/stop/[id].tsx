@@ -28,6 +28,7 @@ import { useFrameWalk, useWalkPreview, WalkPreviewLayers } from "@/components/wa
 import { Radii } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
+import { ApiError } from "@/lib/api";
 import { DEFAULT_CENTER } from "@/lib/config";
 import { departureTime, nextByRoute, routeKey } from "@/lib/departures";
 import { formatDistance, formatTime } from "@/lib/format";
@@ -124,7 +125,6 @@ export default function StopScreen() {
     const other = e.nativeEvent.features[0]?.id;
     if (typeof other === "string") router.push({ pathname: "/stop/[id]", params: { id: other } });
   };
-  const _quiet = dark ? "#22262D" : "#FFFFFF";
 
   return (
     <ThemedView type="map" style={styles.flex}>
@@ -251,7 +251,12 @@ export default function StopScreen() {
         ) : (
           <SheetScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
             {board.isError && !stop ? (
-              <ErrorState error={board.error} onRetry={() => board.refetch()} />
+              // The server answered, and has no such stop: not a connection to retry.
+              board.error instanceof ApiError && board.error.status === 404 ? (
+                <ThemedText themeColor="textSecondary">{t("stop.notFound")}</ThemedText>
+              ) : (
+                <ErrorState error={board.error} onRetry={() => board.refetch()} />
+              )
             ) : (
               <>
                 {routes.map((deps) => (

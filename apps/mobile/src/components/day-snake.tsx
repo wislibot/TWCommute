@@ -205,7 +205,6 @@ export function DaySnake({ itinerary, viaNames }: { itinerary: Itinerary; viaNam
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   bold: { fontWeight: 700 },
   onInk: { color: "#FFFFFF" },
   wrap: { paddingHorizontal: SIDE, paddingTop: 2 },

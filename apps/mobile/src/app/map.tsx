@@ -1,8 +1,8 @@
-import type { CameraRef, ViewStateChangeEvent } from "@maplibre/maplibre-react-native";
-import type { BBox, Vehicle } from "@twc/contracts";
+import type { CameraRef } from "@maplibre/maplibre-react-native";
+import type { Vehicle } from "@twc/contracts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type NativeSyntheticEvent, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BikesLayer } from "@/components/bike-layer";
 import { BikeOutageNotice } from "@/components/bike-outage";
@@ -18,19 +18,18 @@ import { MapButton, pressed, Segmented } from "@/components/ui";
 import { VehicleLayer } from "@/components/vehicle-layer";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
-import type { StopGroup } from "@/lib/departures";
+import { placeFrom, type StopGroup } from "@/lib/departures";
 import { bikesOutOfService, distanceMeters, stopDots } from "@/lib/geo";
-import { useBikes, useCurrentPosition, useNearbyStops, useVehicles } from "@/lib/hooks";
+import {
+  MIN_BIKE_ZOOM,
+  MIN_VEHICLE_ZOOM,
+  useBikes,
+  useCurrentPosition,
+  useMapArea,
+  useNearbyStops,
+  useVehicles,
+} from "@/lib/hooks";
 import { useSettings } from "@/lib/store";
-
-/** Only load bike stations once zoomed in far enough for the pins to be useful. */
-const MIN_BIKE_ZOOM = 14;
-/** Stops of the area on screen from this zoom (a few streets across); nearer in, their names. */
-const MIN_STOP_ZOOM = 14;
-/** The server answers for at most this radius. */
-const MAX_STOP_RADIUS = 1500;
-/** Trains from this far out; the server adds buses once the map is a city's streets. */
-const MIN_VEHICLE_ZOOM = 11;
 
 type Tab = "departures" | "bikes";
 
@@ -47,17 +46,12 @@ export default function MapScreen() {
   const theme = useTheme();
   const camera = useRef<CameraRef>(null);
   const { pos, locate } = useCurrentPosition();
-  const [bbox, setBbox] = useState<BBox | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const [zoom, setZoom] = useState(15);
   const [tab, setTab] = useState<Tab>("departures");
-  const bikes = useBikes(bbox);
-  const [vehicleBox, setVehicleBox] = useState<BBox | null>(null);
-  // The stops of the area on screen, so panning shows that area's stops (not only those around you).
-  const [view, setView] = useState<{ lat: number; lon: number; radius: number } | null>(null);
-  const area = useNearbyStops(view, view?.radius);
+  const { zoom, rawZoom, box, stops: areaStops, onRegionDidChange } = useMapArea();
+  const bikes = useBikes(rawZoom >= MIN_BIKE_ZOOM ? box : null);
   const [showVehicles, setShowVehicles] = useState(true);
-  const vehicles = useVehicles(tab === "departures" && showVehicles ? vehicleBox : null);
+  const vehicles = useVehicles(tab === "departures" && showVehicles && rawZoom >= MIN_VEHICLE_ZOOM ? box : null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // The tapped vehicle as the latest answer has it, so its card stays current.
   const selected: Vehicle | undefined = vehicles.vehicles.find((v) => v.id === selectedId);
@@ -67,7 +61,7 @@ export default function MapScreen() {
   const target = pos ?? lastPosition;
   const nearby = useNearbyStops(target ?? { lat: DEFAULT_CENTER[1], lon: DEFAULT_CENTER[0] });
   const stops = nearby.data?.stops ?? [];
-  const shown = area.data?.stops ?? stops;
+  const shown = areaStops ?? stops;
   const dots = useMemo(() => stopDots(shown, zoom), [shown, zoom]);
   const outage = bikes.data !== undefined && bikesOutOfService(bikes.data.stations);
   const pickedBike = picked?.kind === "bike" ? bikes.data?.stations.find((b) => b.id === picked.id) : undefined;
@@ -89,23 +83,6 @@ export default function MapScreen() {
   // The home screen (always mounted under this one) remembers the position; writing it here too
   // made two GPS watchers overwrite each other in a loop and crash (React "Maximum update depth").
 
-  const onRegionDidChange = (e: NativeSyntheticEvent<ViewStateChangeEvent>) => {
-    const { zoom, bounds } = e.nativeEvent;
-    setZoom(Math.round(zoom * 2) / 2);
-    const [minLon, minLat, maxLon, maxLat] = bounds;
-    setVehicleBox(zoom >= MIN_VEHICLE_ZOOM ? { minLon, minLat, maxLon, maxLat } : null);
-    const lat = (minLat + maxLat) / 2;
-    const lon = (minLon + maxLon) / 2;
-    // Half the screen's diagonal, to 100 m, so a small pan reuses the answer it already has.
-    const half = distanceMeters({ lat, lon }, { lat: maxLat, lon: maxLon });
-    const radius = Math.min(MAX_STOP_RADIUS, Math.ceil(half / 100) * 100);
-    setView(
-      zoom >= MIN_STOP_ZOOM ? { lat: Math.round(lat * 1000) / 1000, lon: Math.round(lon * 1000) / 1000, radius } : null,
-    );
-    if (zoom < MIN_BIKE_ZOOM) return setBbox(null);
-    setBbox({ minLon, minLat, maxLon, maxLat });
-  };
-
   // One thing is picked at a time: a stop, a station or a vehicle.
   const pick = (p: Picked | null) => {
     setPicked(p);
@@ -114,7 +91,7 @@ export default function MapScreen() {
   const pickStop = (id: string) => {
     const dot = dots.find((d) => d.ids.includes(id));
     const place = dot && dotPlace(dot.stops);
-    if (place) pick({ kind: "stop", place });
+    if (place) pick({ kind: "stop", place: placeFrom(place, target, stops) });
   };
   const switchTab = (next: Tab) => {
     setTab(next);

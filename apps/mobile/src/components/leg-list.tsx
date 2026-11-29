@@ -90,7 +90,7 @@ function Node({
           <View
             style={[
               marker === "start" ? styles.startNode : styles.stopNode,
-              { borderColor: color, backgroundColor: theme.sheet },
+              { borderColor: color, backgroundColor: theme.stopNode },
             ]}
           />
         )}
@@ -273,7 +273,8 @@ export function LegList({ itinerary }: { itinerary: Itinerary }) {
                 color={color}
                 above={segmentOf(leg)}
                 below={stay > 0 ? { kind: "soft", color: theme.brandTint } : segmentOf(next)}
-                getOff={next.mode === "WALK"}
+                // A bike is returned, as its own step just above says, not got off.
+                getOff={next.mode === "WALK" && leg.mode !== "BICYCLE"}
               />
             )}
             {stay > 0 && <Stay place={leg.to.name} minutes={stay} segment={{ kind: "soft", color: theme.brandTint }} />}

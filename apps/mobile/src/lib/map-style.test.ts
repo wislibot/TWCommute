@@ -66,9 +66,8 @@ describe("dark map", () => {
 
 describe("walk bubble", () => {
   // The light map's land: Liberty's background.
-  const LIGHT_LAND = (light.layers.find((l) => l.id === "background")?.paint as { "background-color": string })[
-    "background-color"
-  ];
+  const land = light.layers.find((l) => l.id === "background")?.paint as { "background-color": string } | undefined;
+  const LIGHT_LAND = land?.["background-color"] ?? "";
 
   it("carries white words people can read (WCAG AA, 4.5:1)", () => {
     expect(contrast("#FFFFFF", WALK_BUBBLE)).toBeGreaterThanOrEqual(4.5);

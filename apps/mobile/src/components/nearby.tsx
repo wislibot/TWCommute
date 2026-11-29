@@ -28,12 +28,16 @@ export function nearbyPlaces(stops: readonly StopSummary[]): StopGroup[] {
 }
 
 /**
- * The place a tapped map dot opens: the one its badge shows, so a station badge opens the station,
- * not one of the bus poles merged into the same dot.
+ * The place a map dot stands for: the one its badge shows, its name says and a tap opens. A station
+ * (the high-speed one first, as on the badge), not one of the bus poles merged into the same dot.
  */
 export function dotPlace(stops: readonly StopSummary[]): StopGroup | undefined {
   const places = nearbyPlaces(stops);
-  return places.find((p) => p.modes.some((m) => m !== "BUS" && m !== "COACH" && m !== "WALK")) ?? places[0];
+  return (
+    places.find((p) => p.ids.some((id) => id.includes("THSR"))) ??
+    places.find((p) => p.modes.some((m) => m !== "BUS" && m !== "COACH" && m !== "WALK")) ??
+    places[0]
+  );
 }
 
 /**

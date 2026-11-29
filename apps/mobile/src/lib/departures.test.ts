@@ -1,6 +1,6 @@
 import type { Departure, StopSummary } from "@twc/contracts";
 import { describe, expect, it } from "vitest";
-import { groupStopsByName, minutesFromNow, nextByRoute, pickPlaces, vehicleAt } from "./departures";
+import { groupStopsByName, minutesFromNow, nextByRoute, pickPlaces, placeFrom, vehicleAt } from "./departures";
 
 const stop = (id: string, name: string, distanceMeters: number, mode: StopSummary["modes"][number] = "BUS") => ({
   id,
@@ -123,5 +123,24 @@ describe("vehicleAt", () => {
   it("waits at your stop when the trip starts there", () => {
     const d = dep(15);
     expect(vehicleAt({ ...d, line: { stops: d.line?.stops.slice(2) ?? [], boardIndex: 0 } }, now)).toBe(0);
+  });
+});
+
+describe("a place tapped on a map", () => {
+  const place = { name: "新竹站", lat: 24.8016, lon: 120.9716, ids: ["a"], modes: ["BUS" as const] };
+  const rider = { lat: 24.8, lon: 120.97 };
+
+  it("is as far as the walk Home shows for it, when it is one of the stops around the rider", () => {
+    const around = [{ ...stop("z", "新竹站", 310), lat: 24.80162, lon: 120.97161 }];
+    // The map measured it from its own middle: 40 m is not how far the rider is from it.
+    expect(placeFrom({ ...place, distanceMeters: 40 }, rider, around).distanceMeters).toBe(310);
+  });
+  it("is the straight line away when it is not around the rider, even with a namesake that is", () => {
+    const around = [stop("z", "新竹站", 310)];
+    const far = { ...place, lat: 24.83, lon: 121.0, distanceMeters: 40 };
+    expect(Math.round((placeFrom(far, rider, around).distanceMeters ?? 0) / 100)).toBe(45);
+  });
+  it("shows no distance without the rider's position", () => {
+    expect(placeFrom({ ...place, distanceMeters: 40 }, null, []).distanceMeters).toBeUndefined();
   });
 });

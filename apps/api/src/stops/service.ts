@@ -1,11 +1,18 @@
-import type { Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
+import type { BBox, Departure, DepartureBoard, LineStop, StopSummary } from "@twc/contracts";
 import { lineColor, localId, routeLabel, routeNameEn, stationEn, tdxRouteKey } from "../lib/ids";
 import type { EtaQuery, EtaResult, IngestClient } from "../lib/ingest-client";
 import type { OtpClient } from "../otp/client";
-import { STOP_DEPARTURES_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
-import type { OtpStopDeparturesData, OtpStopsNearbyData, OtpStoptime } from "../otp/types";
+import { STOP_DEPARTURES_QUERY, STOPS_IN_BOX_QUERY, STOPS_NEARBY_QUERY } from "../otp/queries";
+import type {
+  OtpNearbyStop,
+  OtpStopDeparturesData,
+  OtpStopsInBoxData,
+  OtpStopsNearbyData,
+  OtpStoptime,
+} from "../otp/types";
 import { mapMode } from "../plan/map";
 import { serviceAlert, silentFeeds } from "../plan/service-alert";
+import { meters } from "../vehicles/line";
 
 export interface StopDeps {
   otp: Pick<OtpClient, "query">;
@@ -26,6 +33,19 @@ const IDS_PER_NAME = 6;
 
 /** Taipei Metro names each platform ("士林-上行月臺(淡水信義線)"); riders know the station, and its platforms then group as one. */
 export const stationName = (name: string) => name.replace(/-[上下]行月臺(\(.*\))?$/, "");
+
+function summary(s: OtpNearbyStop, distance?: number | null): StopSummary {
+  return {
+    id: s.gtfsId,
+    name: stationName(s.name),
+    ...english(s.gtfsId, s.name, s.nameEn),
+    ...(s.code ? { code: s.code } : {}),
+    lat: s.lat,
+    lon: s.lon,
+    ...(distance !== null && distance !== undefined ? { distanceMeters: distance } : {}),
+    modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
+  };
+}
 
 export async function nearbyStops(
   lat: number,
@@ -53,20 +73,45 @@ export async function nearbyStops(
         return seen < IDS_PER_NAME;
       })
       .slice(0, MAX_NEARBY)
-      .map((n) => {
-        // biome-ignore lint/style/noNonNullAssertion: filtered above
-        const s = n.stop!;
-        return {
-          id: s.gtfsId,
-          name: stationName(s.name),
-          ...english(s.gtfsId, s.name, s.nameEn),
-          ...(s.code ? { code: s.code } : {}),
-          lat: s.lat,
-          lon: s.lon,
-          ...(n.distance !== null ? { distanceMeters: n.distance } : {}),
-          modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
-        };
+      // biome-ignore lint/style/noNonNullAssertion: filtered above
+      .map((n) => summary(n.stop!, n.distance))
+  );
+}
+
+/** For a map: at most this many records of one name at one spot (a pole), and this many poles. */
+const IDS_PER_POLE = 4;
+const MAX_POLES_IN_BOX = 1000;
+
+/**
+ * Every stop in `box`, for a map of it, nearest `near` (the middle of what the rider sees) first.
+ * The nearest 30 reach only 400 m at Taipei Main, a quarter of a phone's screen there. A pole keeps
+ * a few of its one-per-route records: the app draws one dot for it and asks those records' boards
+ * when it is tapped. No distance: the middle of a map is not where the rider stands.
+ */
+export async function stopsInBox(
+  box: BBox,
+  near: { lat: number; lon: number },
+  deps: Pick<StopDeps, "otp">,
+): Promise<StopSummary[]> {
+  const data = await deps.otp.query<OtpStopsInBoxData>(STOPS_IN_BOX_QUERY, { ...box });
+  const perPole = new Map<string, number>();
+  return (
+    (data.stopsByBbox ?? [])
+      // No route stops there (see nearbyStops).
+      .filter((s): s is OtpNearbyStop => !!s?.vehicleMode)
+      .map((s) => ({ s, d: meters([near.lon, near.lat], [s.lon, s.lat]) }))
+      // One pole's records are equally far: by id then, so the same few stand for it on every ask.
+      .sort((a, b) => a.d - b.d || (a.s.gtfsId < b.s.gtfsId ? -1 : 1))
+      .filter(({ s }) => {
+        // To about 10 m: one pole's records share a spot; the pole across the street is its own.
+        const pole = `${stationName(s.name)}|${s.lat.toFixed(4)}|${s.lon.toFixed(4)}`;
+        const seen = perPole.get(pole);
+        // The limit counts poles, so a pole's extra records never push the poles at the map's edge out.
+        if (seen === undefined && perPole.size >= MAX_POLES_IN_BOX) return false;
+        perPole.set(pole, (seen ?? 0) + 1);
+        return (seen ?? 0) < IDS_PER_POLE;
       })
+      .map(({ s }) => summary(s))
   );
 }
 

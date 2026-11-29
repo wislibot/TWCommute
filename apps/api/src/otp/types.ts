@@ -75,25 +75,24 @@ export interface OtpPlanData {
   } | null;
 }
 
+export interface OtpNearbyStop {
+  gtfsId: string;
+  name: string;
+  nameEn: string | null;
+  code: string | null;
+  lat: number;
+  lon: number;
+  vehicleMode: string | null;
+}
+
 export interface OtpStopsNearbyData {
   stopsByRadius: {
-    edges:
-      | ({
-          node: {
-            distance: number | null;
-            stop: {
-              gtfsId: string;
-              name: string;
-              nameEn: string | null;
-              code: string | null;
-              lat: number;
-              lon: number;
-              vehicleMode: string | null;
-            } | null;
-          } | null;
-        } | null)[]
-      | null;
+    edges: ({ node: { distance: number | null; stop: OtpNearbyStop | null } | null } | null)[] | null;
   } | null;
+}
+
+export interface OtpStopsInBoxData {
+  stopsByBbox: (OtpNearbyStop | null)[] | null;
 }
 
 export interface OtpStoptime {

@@ -489,10 +489,13 @@ export const RouteView = z.object({
   /** `[lon, lat]` along the route. */
   shape: z.array(z.tuple([z.number(), z.number()])),
   stops: z.array(RouteStop),
-  /** The rider's stop in `stops`: the one asked for, or the nearest to them. */
+  /** The rider's stop in `stops`: the one asked for, or the nearest to them; none when they are not near the route. */
   you: z.number().int().optional(),
   vehicles: z.array(RouteVehicle),
-  /** Today's timetabled departures from the rider's stop (ISO), in order; empty for a train or a headway route. */
+  /**
+   * Today's timetabled departures from the rider's stop, or from the first stop without one (ISO),
+   * in order; empty for a train or a headway route.
+   */
   times: z.array(z.string()),
   /** For a route that runs every few minutes: how often, through the day. */
   headways: z.array(RouteHeadway).optional(),

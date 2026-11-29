@@ -104,7 +104,7 @@ export function LineStrip({
                     mine ? styles.you : styles.node,
                     {
                       left: x(i) - (mine ? 10 : 5),
-                      backgroundColor: mine ? theme.tint : theme.surface,
+                      backgroundColor: mine ? theme.tint : theme.stopNode,
                       borderColor: mine ? theme.surface : ahead ? theme.lineAhead : color,
                     },
                     mine && { shadowColor: theme.tint },
