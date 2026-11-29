@@ -135,7 +135,18 @@
     "fine": "空位充足",
     "counts": "{{bikes}} 輛可借 · {{ebikes}} 輛電輔車 · {{docks}} 個空位",
     "unit_one": "輛",
-    "unit_other": "輛"
+    "unit_other": "輛",
+    "gotBike": "我借到車了",
+    "docked": "我已還車",
+    "fareBlock": "這一圈是一個 30 分鐘計費單位",
+    "riding": "騎往 {{place}}",
+    "nudgeTitle": "這個計費單位剩 5 分鐘",
+    "nudgeText": "在下一個單位開始前，到 {{place}} 還車",
+    "returned": "已還車",
+    "returnedDetail_one": "{{minutes}} 分鐘，{{count}} 個計費單位",
+    "returnedDetail_other": "{{minutes}} 分鐘，{{count}} 個計費單位",
+    "dockCheck": "只有車柱能確認上鎖：離開前請再看一眼。",
+    "backupDock": "如果 {{place}} 滿了：{{backup}}"
   },
   "tpass": {
     "title": "TPASS",
@@ -188,7 +199,17 @@
     "placesLeft_one": "還能免費新增 {{count}} 個",
     "placesLeft_other": "還能免費新增 {{count}} 個",
     "placeName": "地點名稱",
-    "movePlace": "更改位置"
+    "movePlace": "更改位置",
+    "feedback": "行程音效與震動",
+    "sounds": "音效",
+    "haptics": "震動",
+    "feedbackHint": "行程開始、車子剩一站與到站、上下車時，會有簡短的音效和震動。音效會跟著靜音開關。",
+    "hearCues": "試聽",
+    "walking": "步行",
+    "lift": "舉起看前方",
+    "liftHint": "步行時把手機豎直拿在面前，地圖會傾斜顯示前方的路，並跟著你轉向；放下手機就回到原本的地圖。",
+    "liftBuildings": "3D 建築",
+    "liftTilt": "地圖跟著手機傾斜"
   },
   "errors": {
     "network": "無法連線至 TWCommute 伺服器，請檢查網路連線及設定中的伺服器位址。",
@@ -417,7 +438,19 @@
     "inProgress": "行程進行中",
     "whileYouWait": "候車時",
     "ad": "廣告",
-    "adNote": "廣告只在你於站牌候車時出現，移動中不會顯示。"
+    "adNote": "廣告只在你於站牌候車時出現，移動中不會顯示。",
+    "tappedIn": "已出發",
+    "oneStopAway": "{{line}} 還有一站",
+    "toTheCurb": "請到路邊準備招手",
+    "getReady": "準備上車",
+    "isHere": "{{line}} 到了",
+    "waveItDown": "招手攔車",
+    "boardNow": "現在上車",
+    "waveHint": "把手機舉高：大大的路線號碼能讓司機看到你在等車。",
+    "checkPlate": "核對車牌",
+    "hide": "隱藏",
+    "doorsLeft": "列車",
+    "doorsRight": "進站"
   },
   "vehicle": {
     "show": "即時車輛",

@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { TDX_AUTH_URL, TdxClient } from "@twc/tdx";
 import { describe, expect, it, vi } from "vitest";
 import { BikeStore } from "./bike/store";
@@ -125,6 +126,37 @@ describe("buildJobs", () => {
     await run("bus-vehicles:Hsinchu");
     expect(tdxPaths()).toHaveLength(2);
     expect(state.vehicles.hasBuses("Hsinchu")).toBe(false);
+  });
+
+  it("polls a city's free bus GPS file always, and TDX only while the map is open", async () => {
+    // Taipei time now, as the file writes it.
+    const dataTime = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 19).replace("T", " ");
+    const row = {
+      BusID: "EAL-0001",
+      RouteID: "10471",
+      GoBack: "1",
+      Latitude: "25.04",
+      Longitude: "121.51",
+      DataTime: dataTime,
+    };
+    let down = false;
+    vi.stubGlobal("fetch", async () =>
+      down ? new Response("down", { status: 503 }) : new Response(gzipSync(JSON.stringify({ BusInfo: [row] }))),
+    );
+    const demand = new BusDemand(60_000);
+    const { jobs, state, tdxPaths } = setup({ BUS_CITIES: "", BIKE_CITIES: "", VEHICLE_CITIES: "Taipei" });
+    state.vehicleDemand = demand;
+    const run = () => jobs.find((j) => j.name === "bus-vehicles:Taipei")?.run();
+    await run();
+    expect(state.vehicles.hasBuses("Taipei")).toBe(true);
+    down = true;
+    await run();
+    expect(tdxPaths()).toEqual([]);
+    expect(state.vehicles.hasBuses("Taipei")).toBe(false);
+    demand.touchFeed("Taipei");
+    await run();
+    expect(tdxPaths()).toEqual(["/api/basic/v2/Bus/RealTimeByFrequency/City/Taipei"]);
+    vi.unstubAllGlobals();
   });
 
   it("polls a TDX bus feed only while riders use it", async () => {

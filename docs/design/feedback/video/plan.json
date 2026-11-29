@@ -1,0 +1,29 @@
+{
+  "about": "Where each sound starts in each clip (seconds). The anchor of a sound is the onset that must land on the motion's key frame: a vehicle stopping, a door starting to open, a latch clicking.",
+  "1-tap-in": {
+    "tapin": 0.38
+  },
+  "2a-four-vehicles": {
+    "approach_bus": 0.37,
+    "arrive_bus": 1.27,
+    "approach_mrt": 2.77,
+    "arrive_mrt": 3.67,
+    "approach_tra": 5.1,
+    "arrive_tra": 5.85,
+    "approach_hsr": 7.37,
+    "arrive_hsr": 8.43
+  },
+  "2b-bus-wave": {
+    "arrive_bus": 0.47,
+    "board": 2.3
+  },
+  "2c-mrt-doors": {
+    "arrive_mrt": 0.3,
+    "board": 1.6
+  },
+  "3-youbike": {
+    "bike_rent": 0.4,
+    "bike_nudge": 3.2,
+    "bike_return": 4.7
+  }
+}

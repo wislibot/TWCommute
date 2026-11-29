@@ -14,6 +14,7 @@ import { plan } from "./plan/service";
 import { routeView } from "./routes/service";
 import { type PlaceRow, StopIndex, searchStops } from "./stops/search";
 import { nearbyStops, stopDepartures, stopsInBox } from "./stops/service";
+import type { CityShapes } from "./vehicles/city-shapes";
 import { RailTimetable } from "./vehicles/rail";
 import { vehiclesIn } from "./vehicles/service";
 import { ShapeCache } from "./vehicles/shapes";
@@ -30,6 +31,8 @@ export interface ApiDeps {
   interestPath?: string;
   /** When set, /v1 routes other than /v1/health need `Authorization: Bearer <apiToken>`. */
   apiToken?: string;
+  /** Taipei and New Taipei bus directions TDX's GTFS lacks, from the cities' free files. */
+  cityShapes?: Pick<CityShapes, "shape">;
   now?: () => Date;
   logger?: boolean;
 }
@@ -89,7 +92,8 @@ export async function createServer(deps: ApiDeps): Promise<FastifyInstance> {
     Date.now,
     placesPath ? async () => JSON.parse(await readFile(placesPath, "utf8")) as PlaceRow[] : undefined,
   );
-  const shapes = new ShapeCache(deps.otp);
+  const { cityShapes } = deps;
+  const shapes = new ShapeCache(deps.otp, Date.now, cityShapes ? (id) => cityShapes.shape(id) : undefined);
   const rail = new RailTimetable(deps.otp);
   await app.register(cors, { origin: true, methods: ["GET", "POST"] });
   await app.register(rateLimit, { global: false, keyGenerator: clientIp });

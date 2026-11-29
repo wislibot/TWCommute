@@ -1,0 +1,10 @@
+{
+  "name": "feedback",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cue's sound and haptic played together for the trip's key moments",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "author": "TWCommute",
+  "homepage": "https://github.com/expo/expo"
+}

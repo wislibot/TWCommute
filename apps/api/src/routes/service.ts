@@ -184,7 +184,7 @@ async function busRoute(
     key
       ? lookupEtas(
           shape.stops.map((s) => ({
-            stopUid: localId(s.stopId) ?? s.stopId,
+            stopUid: localId(s.etaStopId ?? s.stopId) ?? s.stopId,
             subRouteUid: key.subRouteUid,
             ...(key.direction !== undefined ? { direction: key.direction } : {}),
           })),

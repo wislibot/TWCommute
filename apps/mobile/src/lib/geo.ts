@@ -16,7 +16,7 @@ export function itineraryGeoJson(it: Itinerary): GeoJSON.FeatureCollection<GeoJS
     features: it.legs.map((leg, i) => ({
       type: "Feature",
       id: i,
-      properties: { mode: leg.mode, color: legColor(leg.mode, leg.route?.color), dashed: leg.mode === "WALK" },
+      properties: { leg: i, mode: leg.mode, color: legColor(leg.mode, leg.route?.color), dashed: leg.mode === "WALK" },
       geometry: {
         type: "LineString",
         coordinates: leg.geometry

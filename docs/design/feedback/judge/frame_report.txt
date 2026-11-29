@@ -1,0 +1,54 @@
+check                                                       measured   limit
+1 Tap in · response to the finger                              33.3ms     100  ok
+1 Tap in · ring closes / 嗶 · sound vs motion                   13.3ms      34  ok
+1 Tap in · whole sequence after release                       980.0ms    1200  ok
+1 Tap in · flashes per second                                   0.0         3  ok
+1 Tap in · transition sheet leaves                            166.7ms     400  ok
+1 Tap in · transition banner arrives                          300.0ms     400  ok
+1 Tap in · transition Dynamic Island opens                    266.7ms     400  ok
+1 Tap in · contrast banner title                               14.5:1     4.5  ok
+1 Tap in · contrast island text                                21.0:1     4.5  ok
+2a bus · reaches 1 stop · sound vs motion                       3.3ms      34  ok
+2a bus · reaches your stop · sound vs motion                    3.3ms      34  ok
+2a bus · settles after first reaching (spring overshoot)      133.3ms          
+2a mrt · reaches 1 stop · sound vs motion                       3.3ms      34  ok
+2a mrt · reaches your stop · sound vs motion                    3.3ms      34  ok
+2a mrt · settles after first reaching (spring overshoot)        0.0ms          
+2a tra · reaches 1 stop · sound vs motion                       3.3ms      34  ok
+2a tra · reaches your stop · sound vs motion                   30.0ms      34  ok
+2a tra · settles after first reaching (spring overshoot)        0.0ms          
+2a hsr · reaches 1 stop · sound vs motion                       3.3ms      34  ok
+2a hsr · reaches your stop · sound vs motion                    3.3ms      34  ok
+2a hsr · settles after first reaching (spring overshoot)        0.0ms          
+2a · flashes per second                                         0.0         3  ok
+2a · contrast bus plate                                         5.3:1     4.5  ok
+2a · contrast MRT plate                                         4.9:1     4.5  ok
+2a · contrast TRA plate                                         8.0:1     4.5  ok
+2a · contrast HSR plate                                         5.2:1     4.5  ok
+2a · contrast status 'Here' (bus)                              18.0:1     4.5  ok
+2b Bus · card responds to the bus arriving                     33.3ms     100  ok
+2b Bus · bus arrives / first note · sound vs motion             3.3ms      34  ok
+2b Bus · card lands / release note · sound vs motion           33.3ms      34  ok
+2b Bus · 'On board' appears / board sound · sound vs motion     33.3ms      34  ok
+2b · flashes per second                                         0.5         3  ok
+2b Bus · transition card rises (to first landing)             366.7ms     400  ok
+2b Bus · transition card leaves on boarding                   166.7ms     400  ok
+2b · contrast route number 182                                  5.3:1     4.5  ok
+2b · contrast wave it down                                      5.3:1     4.5  ok
+2b · contrast plate                                            18.3:1     4.5  ok
+2c MRT · doors start / first chime · sound vs motion           33.3ms      34  ok
+2c MRT · doors fully open / last chime · sound vs motion       26.7ms      34  ok
+2c · contrast Board now                                        17.3:1     4.5  ok
+2c MRT · 'On board' appears / board sound · sound vs motion     33.3ms      34  ok
+2c · flashes per second                                         0.0         3  ok
+2c MRT · transition doors open                                333.3ms     400  ok
+3 YouBike · response to the finger                             33.3ms     100  ok
+3 YouBike · shackle opens / latch click · sound vs motion      33.3ms      34  ok
+3 YouBike · nudge appears / bell · sound vs motion             33.3ms      34  ok
+3 YouBike · shackle closes / latch click · sound vs motion     33.3ms      34  ok
+3 YouBike · return sequence after the tap                     566.7ms    1200  ok
+3 · flashes per second                                          0.0         3  ok
+3 · contrast timer                                             18.2:1     4.5  ok
+3 · contrast nudge text                                        10.2:1     4.5  ok
+
+PASS

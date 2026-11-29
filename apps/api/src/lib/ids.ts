@@ -70,7 +70,15 @@ export function routeLabel(
   route?: RouteNames | null,
 ): { shortName?: string; shortNameEn?: string; trainClass?: TrainClass; headsign?: string; headsignEn?: string } {
   const train = traTrain(otpRouteId);
-  const nameEn = train ? undefined : (metroLineEn(otpRouteId) ?? routeNameEn({ shortName, ...route }));
+  // TDX names the Airport MRT's routes after their ends too ("台北車站 - 機場第二航廈站"); riders and
+  // its signs call it 機場捷運, and the headsign already says where the train goes.
+  const airport = /:TYMC_/.test(otpRouteId);
+  const name = airport ? "機場捷運" : shortName;
+  const nameEn = train
+    ? undefined
+    : airport
+      ? "Airport MRT"
+      : (metroLineEn(otpRouteId) ?? routeNameEn({ shortName, ...route }));
   const end = train && !headsign ? shortName?.split("-").at(-1)?.trim() : undefined;
   const head = headsign || end;
   // Taipei Metro heads for a station ("動物園站") its GTFS names in Chinese only.
@@ -80,7 +88,7 @@ export function routeLabel(
       ? TRTC_BY_ZH.get(sameTai(head?.replace(/站$/, "") ?? ""))
       : undefined;
   return {
-    ...(train ? { shortName: train.trainNo } : shortName ? { shortName } : {}),
+    ...(train ? { shortName: train.trainNo } : name ? { shortName: name } : {}),
     ...(nameEn ? { shortNameEn: nameEn } : {}),
     ...(train?.trainClass ? { trainClass: train.trainClass } : {}),
     ...(head ? { headsign: head } : {}),

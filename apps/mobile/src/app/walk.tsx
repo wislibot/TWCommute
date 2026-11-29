@@ -61,6 +61,7 @@ export default function WalkScreen() {
         showUser="heading"
         follow={follow}
         onFollowChange={setFollow}
+        lift={!done}
       >
         {ahead && ahead.length > 1 && (
           <GeoJSONSource

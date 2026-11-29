@@ -1,0 +1,39 @@
+{
+  "Version": 1.0,
+  "Metadata": {
+    "Project": "TWCommute",
+    "Created": "2026-11-25",
+    "Description": "bike_nudge: haptic and sound in one pattern (900 ms)."
+  },
+  "Pattern": [
+    {
+      "Event": {
+        "Time": 0.0,
+        "EventType": "AudioCustom",
+        "EventWaveformPath": "bike_nudge.caf",
+        "EventParameters": [
+          {
+            "ParameterID": "AudioVolume",
+            "ParameterValue": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "Event": {
+        "Time": 0.0,
+        "EventType": "HapticTransient",
+        "EventParameters": [
+          {
+            "ParameterID": "HapticIntensity",
+            "ParameterValue": 0.45
+          },
+          {
+            "ParameterID": "HapticSharpness",
+            "ParameterValue": 0.7
+          }
+        ]
+      }
+    }
+  ]
+}

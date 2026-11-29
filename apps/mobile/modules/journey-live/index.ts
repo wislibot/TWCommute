@@ -39,7 +39,8 @@ interface JourneyLiveModule {
   start(content: LiveContent): void;
   update(content: LiveContent): void;
   stop(): void;
-  alert(title: string, text: string): void;
+  /** `cue`: the feedback module plays that moment's sound; iOS uses it as the notification sound, Android posts quietly. */
+  alert(title: string, text: string, cue?: string | null): void;
   isRunning(): boolean;
   canPostPromoted(): boolean;
   openPromotedSettings(): void;

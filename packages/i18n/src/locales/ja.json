@@ -135,7 +135,18 @@
     "fine": "ドックに空きあり",
     "counts": "自転車 {{bikes}} 台 · 電動 {{ebikes}} 台 · 空き {{docks}}",
     "unit_one": "台",
-    "unit_other": "台"
+    "unit_other": "台",
+    "gotBike": "自転車を借りました",
+    "docked": "返却しました",
+    "fareBlock": "この輪が30分の料金単位です",
+    "riding": "{{place}} へ走行中",
+    "nudgeTitle": "この料金単位はあと5分",
+    "nudgeText": "次の単位が始まる前に {{place}} で返却を",
+    "returned": "返却しました",
+    "returnedDetail_one": "{{minutes}} 分、料金単位 {{count}} 回",
+    "returnedDetail_other": "{{minutes}} 分、料金単位 {{count}} 回",
+    "dockCheck": "ロックを確認できるのはドックだけです。離れる前に確かめてください。",
+    "backupDock": "{{place}} が満車なら：{{backup}}"
   },
   "tpass": {
     "title": "TPASS",
@@ -188,7 +199,17 @@
     "placesLeft_one": "あと{{count}}か所無料",
     "placesLeft_other": "あと{{count}}か所無料",
     "placeName": "場所の名前",
-    "movePlace": "場所を変更"
+    "movePlace": "場所を変更",
+    "feedback": "移動中のサウンドと振動",
+    "sounds": "サウンド",
+    "haptics": "振動",
+    "feedbackHint": "出発時、車両があと1駅・到着時、乗車・降車時に短い音と振動でお知らせします。音はマナーモードに従います。",
+    "hearCues": "試しに聞く",
+    "walking": "徒歩",
+    "lift": "持ち上げて前方を見る",
+    "liftHint": "歩いている間、スマホを顔の前で縦に持つと、地図が傾いて進む先を表示し、体の向きに合わせて回ります。スマホを下ろすと元の地図に戻ります。",
+    "liftBuildings": "3Dの建物",
+    "liftTilt": "スマホの傾きに合わせて地図を傾ける"
   },
   "errors": {
     "network": "TWCommuteのサーバーに接続できません。通信環境と、設定のサーバーアドレスをご確認ください。",
@@ -417,7 +438,19 @@
     "inProgress": "ルート案内中",
     "whileYouWait": "待っている間に",
     "ad": "広告",
-    "adNote": "広告はバス停で待っている間だけ表示され、移動中は表示されません。"
+    "adNote": "広告はバス停で待っている間だけ表示され、移動中は表示されません。",
+    "tappedIn": "出発しました",
+    "oneStopAway": "{{line}} はあと1駅",
+    "toTheCurb": "歩道の端で、手を挙げる準備を",
+    "getReady": "乗車の準備を",
+    "isHere": "{{line}} が来ました",
+    "waveItDown": "手を挙げて止めましょう",
+    "boardNow": "乗車してください",
+    "waveHint": "スマホを掲げて：大きな番号で運転手に待っていることが伝わります。",
+    "checkPlate": "ナンバーを確認",
+    "hide": "閉じる",
+    "doorsLeft": "電車が",
+    "doorsRight": "到着"
   },
   "vehicle": {
     "show": "走行中の車両",

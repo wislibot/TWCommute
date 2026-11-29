@@ -46,6 +46,37 @@ describe("searchStops", () => {
     ]);
   });
 
+  it("finds a rail station by its bare name when the query ends in Station or 車站, above stops named with it", async () => {
+    const { index: idx } = index({
+      stations: [],
+      stops: [
+        stop("tw:HSQ311412", "新竹站", "BUS", "Hsinchu Station"),
+        stop("tw:HSQ294955", "新竹高鐵站", "BUS", "THSR Hsinchu Station"),
+        stop("tw:HSZ298898", "新竹車站", "BUS", "Train Station"),
+        // TRA and HSR name their stations bare, in Chinese alike: 新竹 is both, a town apart.
+        { ...stop("tw:THSR_1030", "新竹", "RAIL"), lat: 24.8084, lon: 121.0403 },
+        { ...stop("tw:TRA_1210", "新竹", "RAIL"), lat: 24.8016, lon: 120.9716 },
+      ],
+    });
+    const zhubei = { lat: 24.8392, lon: 121.0095 };
+    const ids = async (q: string, locale: "en" | "zh-TW") =>
+      (await searchStops(q, locale, { index: idx }, zhubei)).map((r) => r.id);
+    expect(await ids("Hsinchu Station", "en")).toEqual(["tw:TRA_1210", "tw:HSQ311412", "tw:HSQ294955"]);
+    expect(await ids("Hsinchu HSR Station", "en")).toEqual(["tw:THSR_1030"]);
+    // 車站 is the train station, even from Zhubei, where the HSR is nearer.
+    expect(await ids("新竹車站", "zh-TW")).toEqual(["tw:TRA_1210", "tw:HSZ298898"]);
+    // Both 新竹 are listed: same name, but they do not collapse into one.
+    expect(await ids("新竹", "zh-TW")).toEqual([
+      "tw:THSR_1030",
+      "tw:TRA_1210",
+      "tw:HSQ311412",
+      "tw:HSZ298898",
+      "tw:HSQ294955",
+    ]);
+    // "Station" alone names no station: only the stops with the word.
+    expect(await ids("Station", "en")).toEqual(["tw:HSZ298898", "tw:HSQ311412", "tw:HSQ294955"]);
+  });
+
   it("finds Chinese and English names in any language, ignoring spaces and hyphens", async () => {
     const { query, index: idx } = index({
       stations: [],

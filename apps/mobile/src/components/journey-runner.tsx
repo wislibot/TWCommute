@@ -2,25 +2,28 @@ import type { Itinerary } from "@twc/contracts";
 import * as Location from "expo-location";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Vibration } from "react-native";
 import { create } from "zustand";
 import { ICONS } from "@/components/icon";
+import { nudgeDue } from "@/lib/bike-ride";
 import { legDeparture } from "@/lib/departures";
+import { alertCue, cue, prepareCues, rideCue } from "@/lib/feedback";
 import { formatTime } from "@/lib/format";
-import { useDepartures, useLocale, useNow } from "@/lib/hooks";
+import { useDepartures, useLocale, useNow, useRoute } from "@/lib/hooks";
 import {
   advance,
   type Fix,
+  isTransit,
   type JourneyEvent,
   type JourneyState,
   type PreparedLeg,
   prepare,
   rideLeft,
 } from "@/lib/journey";
-import { type JourneyView, journeyView } from "@/lib/journey-view";
-import { alertLive, liveAvailable, onLiveEnd, onLiveFix, startLive, stopLive, updateLive } from "@/lib/live-journey";
-import { legColor } from "@/lib/modes";
+import { type JourneyView, journeyView, lineName } from "@/lib/journey-view";
+import { liveAvailable, onLiveEnd, onLiveFix, startLive, stopLive, updateLive } from "@/lib/live-journey";
+import { legColor, rideKind } from "@/lib/modes";
 import { useJourney } from "@/lib/store";
+import { awaited, nextWaitCue, type WaitMoment, waitMoment } from "@/lib/wait-cues";
 import { useWalkGuidance } from "@/lib/walk-guidance";
 import type { JourneyActivityProps } from "@/widgets/journey-activity";
 
@@ -33,6 +36,8 @@ export interface JourneySnapshot {
   ahead: [number, number][] | null;
   onto: [number, number][] | null;
   departAt?: number;
+  /** The vehicle being waited for: which moment it has reached, and its plate when the feed has it. */
+  arrival?: { moment: WaitMoment | null; plate?: string; away?: number; bus: boolean };
 }
 
 export const useJourneySnapshot = create<{ snap: JourneySnapshot | null }>(() => ({ snap: null }));
@@ -45,6 +50,10 @@ export const useJourneySnapshot = create<{ snap: JourneySnapshot | null }>(() =>
 export function JourneyRunner() {
   const itinerary = useJourney((s) => s.itinerary);
   const state = useJourney((s) => s.state);
+  // Load the cues' sounds once at launch, so the first one plays on time.
+  useEffect(() => {
+    prepareCues();
+  }, []);
   return itinerary && state ? <Runner itinerary={itinerary} /> : null;
 }
 
@@ -92,6 +101,45 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
   const board = useDepartures(state.stage === "wait" ? p?.leg.from.stopId : undefined);
   const departAt = p && state.stage === "wait" ? legDeparture(board.data?.departures, p.leg) : undefined;
 
+  // Where that vehicle is on its route, live: "one stop away" and "here" (docs/design/feedback, idea 2).
+  const waiting = state.stage === "wait" && p && isTransit(p.leg) ? p.leg : undefined;
+  const stopId = waiting?.from.stopId;
+  const rider = useMemo((): Record<string, string> => (stopId ? { stop: stopId } : {}), [stopId]);
+  const routeQ = useRoute(waiting?.route?.id, rider);
+  const route = waiting && routeQ.data?.route.id === waiting.route?.id ? routeQ.data : undefined;
+  const coming = awaited(route);
+  const bus = waiting ? rideKind(waiting.mode, waiting.route?.id) === "bus" : false;
+  const moment = waiting
+    ? waitMoment({ now: Date.now(), departAt, away: coming?.live ? coming.away : undefined, bus })
+    : null;
+  const played = useRef({ leg: -1, moments: new Set<WaitMoment>() });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fires when the moment changes, once per leg.
+  useEffect(() => {
+    if (played.current.leg !== state.leg) played.current = { leg: state.leg, moments: new Set() };
+    if (!waiting) return;
+    const next = nextWaitCue(moment, played.current.moments);
+    if (!next) return;
+    played.current.moments.add(next);
+    const line = lineName(t, waiting, locale);
+    const name = rideCue(next, waiting.mode, waiting.route?.id);
+    if (next === "approach")
+      alertCue(name, t("journey.oneStopAway", { line }), t(bus ? "journey.toTheCurb" : "journey.getReady"));
+    else alertCue(name, t("journey.isHere", { line }), t(bus ? "journey.waveItDown" : "journey.boardNow"));
+  }, [moment, state.leg]);
+
+  // A YouBike ride: 5 minutes before the next 30-minute fare block, a nudge, even in a pocket (idea 3).
+  const bike = useJourney((s) => s.bike);
+  const nudged = useRef({ leg: -1, blocks: 0 });
+  // biome-ignore lint/correctness/useExhaustiveDependencies: checked on each tick of `now`.
+  useEffect(() => {
+    if (!bike || bike.leg !== state.leg || !p) return;
+    if (nudged.current.leg !== bike.leg) nudged.current = { leg: bike.leg, blocks: 0 };
+    const due = nudgeDue(Date.now() - bike.at, nudged.current.blocks);
+    if (due === null) return;
+    nudged.current.blocks = due;
+    alertCue("bike_nudge", t("bike.nudgeTitle"), t("bike.nudgeText", { place: p.leg.to.name }));
+  }, [now, bike, state.leg]);
+
   // Turn by turn on a walk.
   const walkTo = state.stage === "walk" && p?.leg.mode === "WALK" ? p.leg.to : null;
   const guide = useWalkGuidance(fix, walkTo && { lat: walkTo.lat, lon: walkTo.lon });
@@ -112,16 +160,21 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
   function react(e: JourneyEvent, s: JourneyState) {
     const leg = "leg" in e ? legs[e.leg] : undefined;
     const place = leg ? (rideLeft(leg, s.along).last?.name ?? leg.leg.to.name) : "";
-    if (e.type === "getOffSoon") {
-      Vibration.vibrate([0, 400, 200, 400]);
-      alertLive(t("journey.alertSoon", { place }), t("journey.alertSoonText"));
-    } else if (e.type === "getOffNow") {
-      Vibration.vibrate([0, 600, 200, 600]);
-      alertLive(t("journey.getOffNow"), place);
-    } else if (e.type === "board" || e.type === "missed") {
-      Vibration.vibrate(300);
+    // Getting off sounds like the vehicle reaching a stop: "one stop to go", then "this one".
+    if (e.type === "getOffSoon" && leg) {
+      alertCue(
+        rideCue("approach", leg.leg.mode, leg.leg.route?.id),
+        t("journey.alertSoon", { place }),
+        t("journey.alertSoonText"),
+      );
+    } else if (e.type === "getOffNow" && leg) {
+      alertCue(rideCue("arrive", leg.leg.mode, leg.leg.route?.id), t("journey.getOffNow"), place);
+    } else if (e.type === "board") {
+      cue("board");
+    } else if (e.type === "missed") {
+      cue("missed");
     } else if (e.type === "arrived") {
-      Vibration.vibrate([0, 250, 150, 250]);
+      cue("arrived");
     }
   }
 
@@ -181,7 +234,15 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
   // Published each render; the screen reads it.
   useEffect(() => {
     useJourneySnapshot.setState({
-      snap: { legs, fix, view, ahead: walkTo ? guide.ahead : null, onto: walkTo ? guide.onto : null, departAt },
+      snap: {
+        legs,
+        fix,
+        view,
+        ahead: walkTo ? guide.ahead : null,
+        onto: walkTo ? guide.onto : null,
+        departAt,
+        arrival: waiting ? { moment, plate: coming?.plate, away: coming?.away, bus } : undefined,
+      },
     });
   });
   useEffect(() => () => useJourneySnapshot.setState({ snap: null }), []);

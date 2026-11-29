@@ -196,7 +196,7 @@ export function buildJobs(
     },
   });
 
-  // The live map: nothing is polled unless someone has it open (vehicleDemand).
+  // The live map: no TDX call is made unless someone has it open (vehicleDemand).
   config.VEHICLE_CITIES.forEach((city, i) => {
     const ms = config.VEHICLE_INTERVAL_S * 1000;
     // Taipei and New Taipei publish their buses' GPS for free; TDX only when that file fails.
@@ -207,7 +207,8 @@ export function buildJobs(
         name: `bus-vehicles:${city}`,
         intervalMs: ms,
         run: async () => {
-          if (!state.vehicleDemand.isActive(city)) return state.vehicles.dropBuses(city);
+          // The free file is polled always: the file changes once a minute, so a map opened over a
+          // quiet city would otherwise draw a third of its buses standing until their second fix.
           if (open) {
             try {
               return state.vehicles.setBuses(city, await open.positions());
@@ -215,6 +216,7 @@ export function buildJobs(
               log.warn({ city, err: (err as Error).message }, "free bus GPS feed failed; using TDX");
             }
           }
+          if (!state.vehicleDemand.isActive(city)) return state.vehicles.dropBuses(city);
           state.vehicles.setBuses(city, await getBusPositions(tdx, city));
         },
       },

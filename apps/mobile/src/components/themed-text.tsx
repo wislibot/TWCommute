@@ -1,5 +1,13 @@
-import type { ReactNode } from "react";
-import { StyleSheet, Text, type TextProps, type TextStyle, View, type ViewStyle } from "react-native";
+import { type ReactNode, useRef, useState } from "react";
+import {
+  type LayoutChangeEvent,
+  StyleSheet,
+  Text,
+  type TextProps,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 import { Fonts, type ThemeColor } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -95,25 +103,43 @@ function Ruby({
   const size = base.fontSize ?? 16;
   const rtSize = size <= 14 ? 9 : size < 20 ? 10 : 11;
   const oneLine = numberOfLines === 1;
+  // One line of ruby wraps whole characters onto a second row that is cut off, and the cells that
+  // wrapped give way to "…": clipped, it ended halfway through a character (往 機|) or a name (· 台).
+  const row = Math.round(rtSize * 1.25) + (base.lineHeight ?? Math.round(size * 1.3));
+  const segments = rubySegments(text);
+  const width = useRef(0);
+  const [cut, setCut] = useState<{ text: string; at: number } | null>(null);
+  const shown = oneLine && cut?.text === text ? cut.at : segments.length;
+  // A cell below the first row wrapped: keep the cells before it, less one to make room for "…".
+  const wrapped = (i: number) => (e: LayoutChangeEvent) => {
+    if (!oneLine || e.nativeEvent.layout.y < row / 2) return;
+    setCut((c) => ({ text, at: Math.max(0, Math.min(c?.text === text ? c.at : i, i - 1)) }));
+  };
   return (
     <View
       accessible
       accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel ?? text}
       testID={testID}
-      onLayout={onLayout}
+      onLayout={(e) => {
+        // A new width (a rotation) lays every cell out again to find the new cut.
+        const w = Math.round(e.nativeEvent.layout.width);
+        if (width.current && w !== width.current) setCut(null);
+        width.current = w;
+        onLayout?.(e);
+      }}
       style={[
         styles.ruby,
-        oneLine && styles.rubyOneLine,
+        oneLine && [styles.rubyOneLine, { maxHeight: row }],
         textAlign === "center" && styles.center,
         textAlign === "right" && styles.end,
         box as ViewStyle,
       ]}
     >
-      {rubySegments(text).map((s, i) =>
+      {segments.slice(0, shown).map((s, i) =>
         s.reading ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: segments of one fixed string, never reordered.
-          <View key={i} style={styles.cell}>
+          <View key={i} style={styles.cell} onLayout={wrapped(i)}>
             <Text
               style={[styles.rt, { color: base.color, fontSize: rtSize, lineHeight: Math.round(rtSize * 1.25) }]}
               numberOfLines={1}
@@ -124,11 +150,12 @@ function Ruby({
           </View>
         ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: as above.
-          <Text key={i} style={base} numberOfLines={oneLine ? 1 : undefined}>
+          <Text key={i} style={base} numberOfLines={oneLine ? 1 : undefined} onLayout={wrapped(i)}>
             {s.text}
           </Text>
         ),
       )}
+      {shown < segments.length && <Text style={base}>…</Text>}
     </View>
   );
 }
@@ -150,7 +177,7 @@ const styles = StyleSheet.create({
   numDuration: { ...number, fontSize: 34, lineHeight: 36, fontWeight: 800 },
   numCount: { ...number, fontSize: 30, lineHeight: 32, fontWeight: 800 },
   ruby: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
-  rubyOneLine: { flexWrap: "nowrap", overflow: "hidden" },
+  rubyOneLine: { overflow: "hidden" },
   center: { justifyContent: "center" },
   end: { justifyContent: "flex-end" },
   cell: { alignItems: "center", paddingHorizontal: 1.5 },

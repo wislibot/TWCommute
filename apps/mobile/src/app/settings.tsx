@@ -5,7 +5,7 @@ import Constants from "expo-constants";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PrimaryButton, ScreenHeader } from "@/components/form";
 import { ThemedText } from "@/components/themed-text";
@@ -15,6 +15,7 @@ import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { normalizeServerUrl } from "@/lib/config";
 import { findServers } from "@/lib/discover";
+import { type Cue, cue } from "@/lib/feedback";
 import { useLocale, usePinyin } from "@/lib/hooks";
 import { startIntro } from "@/lib/intro";
 import { type HomeLayout, useSettings } from "@/lib/store";
@@ -96,6 +97,85 @@ function DisplaySettings() {
           </View>
         </View>
       </View>
+    </Group>
+  );
+}
+
+/** A sample of the trip's cues, a moment apart: starting, a bus and an MRT arriving, a YouBike. */
+const SAMPLE: Cue[] = ["tapin", "arrive_bus", "arrive_mrt", "arrive_tra", "arrive_hsr", "bike_rent"];
+function hearCues() {
+  SAMPLE.forEach((c, i) => {
+    setTimeout(() => cue(c), i * 1300);
+  });
+}
+
+/** The trip's sounds and vibrations (lib/feedback), each on or off. */
+function FeedbackSettings() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const sound = useSettings((s) => s.feedbackSound);
+  const haptics = useSettings((s) => s.feedbackHaptics);
+  const setFeedback = useSettings((s) => s.setFeedback);
+  const toggle = (title: string, value: boolean, onChange: (v: boolean) => void, first?: boolean) => (
+    <Row
+      first={first}
+      title={title}
+      trailing={
+        <Switch
+          value={value}
+          onValueChange={onChange}
+          trackColor={{ true: theme.tint, false: theme.fill }}
+          thumbColor="#FFFFFF"
+          accessibilityLabel={title}
+        />
+      }
+    />
+  );
+  return (
+    <Group header={t("settings.feedback")} footer={t("settings.feedbackHint")}>
+      {toggle(t("settings.sounds"), sound, (v) => setFeedback({ feedbackSound: v }), true)}
+      {toggle(t("settings.haptics"), haptics, (v) => setFeedback({ feedbackHaptics: v }))}
+      <Row title={t("settings.hearCues")} onPress={hearCues} />
+    </Group>
+  );
+}
+
+/**
+ * Lift to look (lib/lift), and two ways to try it. Android only: only its sensor's axes are
+ * checked on a phone.
+ */
+function LiftSettings() {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const lift = useSettings((s) => s.lift);
+  const buildings = useSettings((s) => s.liftBuildings);
+  const tilt = useSettings((s) => s.liftTilt);
+  const setLift = useSettings((s) => s.setLift);
+  if (Platform.OS !== "android") return null;
+  const rows: [string, boolean, (v: boolean) => void][] = [[t("settings.lift"), lift, (v) => setLift({ lift: v })]];
+  if (lift)
+    rows.push(
+      [t("settings.liftBuildings"), buildings, (v) => setLift({ liftBuildings: v })],
+      [t("settings.liftTilt"), tilt, (v) => setLift({ liftTilt: v })],
+    );
+  return (
+    <Group header={t("settings.walking")} footer={t("settings.liftHint")}>
+      {rows.map(([title, value, onChange], i) => (
+        <Row
+          key={title}
+          first={i === 0}
+          title={title}
+          trailing={
+            <Switch
+              value={value}
+              onValueChange={onChange}
+              trackColor={{ true: theme.tint, false: theme.fill }}
+              thumbColor="#FFFFFF"
+              accessibilityLabel={title}
+            />
+          }
+        />
+      ))}
     </Group>
   );
 }
@@ -252,6 +332,10 @@ export default function SettingsScreen() {
         </Group>
 
         <DisplaySettings />
+
+        <FeedbackSettings />
+
+        <LiftSettings />
 
         <Group header={t("settings.tpassPass")}>
           <Row

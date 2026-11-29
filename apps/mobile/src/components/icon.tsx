@@ -34,6 +34,7 @@ export const ICONS = {
   pin: ["mappin.circle.fill", "location_on"],
   map: ["map", "map"],
   check: ["checkmark", "check"],
+  hand: ["hand.raised.fill", "back_hand"],
   wifi: ["wifi", "wifi"],
   walk: ["figure.walk", "directions_walk"],
   bike: ["bicycle", "pedal_bike"],

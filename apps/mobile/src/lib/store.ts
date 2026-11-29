@@ -46,6 +46,16 @@ interface SettingsState {
   dayView: "map" | "list" | null;
   /** The last questions asked in Ask, newest first, with a one-line answer, to ask again in one tap. */
   recentAsks: Array<{ q: string; a: string }>;
+  /** The trip's sounds and vibrations (lib/feedback): each can be turned off in Settings. */
+  feedbackSound: boolean;
+  feedbackHaptics: boolean;
+  setFeedback: (change: { feedbackSound?: boolean; feedbackHaptics?: boolean }) => void;
+  /** Lift to look (lib/lift), off until chosen: on a walk, the phone held upright shows the way ahead tilted. */
+  lift: boolean;
+  /** In that view: buildings of known height in 3D, and the camera tilting with the phone. */
+  liftBuildings: boolean;
+  liftTilt: boolean;
+  setLift: (change: { lift?: boolean; liftBuildings?: boolean; liftTilt?: boolean }) => void;
   /** Which Home the rider chose at first launch; null until they have chosen (Home then runs the intro, lib/intro). */
   homeLayout: HomeLayout | null;
   /** The rider's own places, in their order, kept on the phone (no account). */
@@ -97,6 +107,13 @@ export const useSettings = create<SettingsState>()(
       dayView: null,
       recentAsks: [],
       homeLayout: null,
+      feedbackSound: true,
+      feedbackHaptics: true,
+      setFeedback: (change) => set(change),
+      lift: false,
+      liftBuildings: false,
+      liftTilt: false,
+      setLift: (change) => set(change),
       savedPlaces: [],
       placeTrips: [],
       pastTrips: [],
@@ -279,6 +296,10 @@ interface JourneyStore {
   start: (itinerary: Itinerary, state: JourneyState) => void;
   setState: (state: JourneyState) => void;
   end: () => void;
+  /** The YouBike the rider took on a leg, and when (lib/bike-ride): set by "I've got a bike". */
+  bike: { leg: number; at: number } | null;
+  rentBike: (leg: number, at: number) => void;
+  returnBike: () => void;
 }
 
 /** The trip in progress. Kept on the phone, so it carries on after the app is closed and opened again. */
@@ -287,9 +308,12 @@ export const useJourney = create<JourneyStore>()(
     (set) => ({
       itinerary: null,
       state: null,
-      start: (itinerary, state) => set({ itinerary, state }),
+      start: (itinerary, state) => set({ itinerary, state, bike: null }),
       setState: (state) => set({ state }),
-      end: () => set({ itinerary: null, state: null }),
+      end: () => set({ itinerary: null, state: null, bike: null }),
+      bike: null,
+      rentBike: (leg, at) => set({ bike: { leg, at } }),
+      returnBike: () => set({ bike: null }),
     }),
     { name: "twc-journey", storage: createJSONStorage(() => AsyncStorage) },
   ),

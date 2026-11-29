@@ -7,11 +7,12 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { TpassBadge } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
-import { BackButton, Footer, PrimaryButton } from "@/components/form";
+import { BackButton, Footer } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { DurationText, TripFacts } from "@/components/itinerary-card";
 import { LegList } from "@/components/leg-list";
 import { RoutePlate } from "@/components/route-card";
+import { TapInButton } from "@/components/tap-in-button";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -112,15 +113,15 @@ export default function ItineraryScreen() {
         <DataCredit />
       </ScrollView>
       <Footer>
-        <PrimaryButton
+        <TapInButton
           title={t("journey.start")}
-          icon="navigate"
-          onPress={() => {
+          done={t("journey.tappedIn")}
+          onStart={() => {
             // A copy: a later plan (the results refresh) must not change the trip being followed.
             useJourney.getState().start(itinerary, startJourney(prepare(itinerary), Date.now()));
             useSettings.getState().addPastTrip(pastTrip(itinerary, useDraft.getState().to));
-            router.push("/journey");
           }}
+          onDone={() => router.push("/journey")}
         />
       </Footer>
     </ThemedView>

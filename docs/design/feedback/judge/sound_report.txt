@@ -1,0 +1,29 @@
+sound         class       peak  LUFS-M  1-5kHz centroid  flat eff ms sync ms  onsets ms / haptics ms
+approach_bus  alert       -6.5   -16.0     99%     1628  0.00    612       2  [0, 128] / [0, 130] 
+approach_hsr  alert       -7.4   -16.0     96%     2813  0.33    788       2  [46, 100, 190, 298] / [300] [(0, 300, 'rise', 0.79, True)]
+approach_mrt  alert       -7.3   -16.0     99%     2463  0.00    976       2  [0, 88] / [0, 90] 
+approach_tra  alert      -10.5   -16.0     94%     2033  0.17    470       4  [0, 140, 226] / [0, 140, 230] 
+arrive_bus    alert       -5.8   -16.0     93%     1889  0.13    870       2  [0, 108, 328] / [0, 110, 330] 
+arrive_hsr    alert       -8.4   -16.0     99%     2938  0.36   1072       2  [8, 338, 418, 578] / [340, 420, 580] [(0, 320, 'fall', 0.31, True)]
+arrive_mrt    alert       -5.8   -16.0     97%     2497  0.00   1084       2  [0, 118, 358] / [0, 120, 360] 
+arrive_tra    alert      -13.3   -16.0     73%     1655  0.07   1040       2  [0, 150, 330, 378, 488, 700] / [0, 150, 330, 380, 490, 700] 
+arrived       milestone   -8.0   -17.0    100%     2316  0.00    668       4  [0, 116] / [0, 120] 
+bike_nudge    alert       -7.6   -16.0     99%     2393  0.00    892       0  [0, 308, 514] / [0] 
+bike_rent     milestone   -8.6   -17.0    100%     2375  0.01    998       2  [0, 100, 238, 410] / [0, 100, 240] 
+bike_return   milestone   -4.1   -17.0     99%     2135  0.01    998       0  [0, 100] / [0, 100] [(100, 400, 'fall', 0.01, True)]
+board         confirm     -8.9   -19.0    100%     1927  0.00    452       4  [0, 66] / [0, 70] 
+missed        confirm     -8.6   -19.0      1%      754  0.00    520       2  [0, 128] / [0, 130] 
+tapin         confirm    -13.7   -19.0    100%     1905  0.00    210       0  [0, 100] / [0, 100] 
+alert tier loudness spread 0.0 dB (-16.0 .. -16.0 LUFS-M)
+milestone tier loudness spread 0.0 dB (-17.0 .. -17.0 LUFS-M)
+confirm tier loudness spread 0.0 dB (-19.0 .. -19.0 LUFS-M)
+
+vehicle arrival sounds, pairwise: features that differ (centroid >=20%, onset count, noisiest-frame flatness >=0.05, audible length >=25%)
+  arrive_bus vs arrive_mrt: centroid, noise
+  arrive_bus vs arrive_tra: rhythm, noise
+  arrive_bus vs arrive_hsr: centroid, rhythm, noise
+  arrive_mrt vs arrive_tra: centroid, rhythm, noise
+  arrive_mrt vs arrive_hsr: rhythm, noise
+  arrive_tra vs arrive_hsr: centroid, rhythm, noise
+
+PASS

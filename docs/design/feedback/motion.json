@@ -1,0 +1,118 @@
+{
+  "about": "Curves are cubic-bezier [x1, y1, x2, y2]. Springs are (duration ms, bounce 0..1): Figma CUSTOM_SPRING bounce; Reanimated withSpring({ duration, dampingRatio: 1 - bounce }).",
+  "curves": {
+    "decelerate": {
+      "bezier": [0.22, 1, 0.36, 1],
+      "use": "things arriving (Uber Base easeDecelerate)"
+    },
+    "accelerate": {
+      "bezier": [0.64, 0, 0.78, 0],
+      "use": "things leaving (Uber Base easeAccelerate)"
+    },
+    "standard": {
+      "bezier": [0.4, 0, 0.2, 1],
+      "use": "moves within the screen (Uber Base easeInOutCurve)"
+    },
+    "glide": {
+      "bezier": [0.16, 1, 0.3, 1],
+      "use": "HSR: a long, exact stop with no overshoot"
+    }
+  },
+  "budgets": {
+    "responseMs": 100,
+    "transitionMaxMs": 400,
+    "sequenceMaxMs": 1200,
+    "maxFlashesPerSecond": 3
+  },
+  "vehicles": {
+    "bus": {
+      "character": "soft suspension, stop-and-go, kneels at the stop",
+      "hop": {
+        "spring": {
+          "durationMs": 450,
+          "bounce": 0.25
+        }
+      },
+      "brakeTiltDeg": 3,
+      "kneel": {
+        "scaleY": 0.94,
+        "downMs": 120,
+        "up": {
+          "spring": {
+            "durationMs": 260,
+            "bounce": 0.3
+          }
+        }
+      },
+      "haptic": {
+        "sharpness": 0.2,
+        "android": "THUD"
+      },
+      "sound": "marimba (wood)"
+    },
+    "mrt": {
+      "character": "electric, exact, doors part in the middle",
+      "hop": {
+        "curve": "decelerate",
+        "durationMs": 400
+      },
+      "doors": {
+        "curve": "standard",
+        "durationMs": 360
+      },
+      "haptic": {
+        "sharpness": 0.85,
+        "android": "CLICK"
+      },
+      "sound": "glass bell"
+    },
+    "tra": {
+      "character": "heavier, rhythmic rail joints that slow before the stop",
+      "hop": {
+        "curve": "standard",
+        "durationMs": 600
+      },
+      "bob": {
+        "px": 1.5,
+        "beatsMs": [150, 150, 180, 230]
+      },
+      "haptic": {
+        "sharpness": 0.5,
+        "android": "TICK"
+      },
+      "sound": "reed + rail clack"
+    },
+    "hsr": {
+      "character": "fast and exact: long glide, never overshoots",
+      "hop": {
+        "curve": "glide",
+        "durationMs": 900
+      },
+      "haptic": {
+        "sharpness": 0.9,
+        "riseMs": 300,
+        "android": "SLOW_RISE then CLICK"
+      },
+      "sound": "air + pure tone"
+    },
+    "bike": {
+      "character": "springy, mechanical latch, wheel spins up",
+      "latch": {
+        "spring": {
+          "durationMs": 180,
+          "bounce": 0.5
+        }
+      },
+      "wheel": {
+        "curve": "decelerate",
+        "durationMs": 900,
+        "turns": 1.5
+      },
+      "haptic": {
+        "sharpness": 1.0,
+        "android": "CLICK"
+      },
+      "sound": "dock latch + bicycle bell"
+    }
+  }
+}

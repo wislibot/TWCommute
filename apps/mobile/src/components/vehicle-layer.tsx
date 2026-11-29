@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ModeChip } from "@/components/badges";
 import { Icon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
-import { pressed } from "@/components/ui";
+import { Chip } from "@/components/ui";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { formatTime } from "@/lib/format";
@@ -206,17 +206,12 @@ export function VehicleCard({
           {[next, v.plate && t("vehicle.plate", { plate: v.plate })].filter(Boolean).join(" · ")}
         </ThemedText>
       )}
+      {/* The same tinted pill as a stop card's "All departures": white on the white card, it read as
+          loose text with a gap under it. */}
       {onRoute && (
-        <Pressable
-          onPress={onRoute}
-          accessibilityRole="button"
-          style={({ pressed: down }) => [styles.route, { backgroundColor: theme.surface }, down && pressed]}
-        >
-          <Icon name="route" size={15} color={theme.brandOnTint} />
-          <ThemedText type="small" style={[styles.bold, { color: theme.brandOnTint }]}>
-            {t("route.open")}
-          </ThemedText>
-        </Pressable>
+        <View style={styles.route}>
+          <Chip icon="route" label={t("route.open")} tint onPress={onRoute} />
+        </View>
       )}
     </View>
   );
@@ -226,15 +221,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  bold: { fontWeight: 700 },
-  route: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    minHeight: 40,
-    borderRadius: 20,
-  },
+  route: { flexDirection: "row", paddingTop: 4 },
   card: {
     borderRadius: 16,
     padding: 12,

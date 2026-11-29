@@ -24,6 +24,14 @@ describe("TRA trains", () => {
     });
   });
 
+  it("names the Airport MRT as its signs do, not after its ends", () => {
+    expect(routeLabel("tw:TYMC_A_A-2_0", "台北車站 - 機場第二航廈站", "機場第二航廈站")).toEqual({
+      shortName: "機場捷運",
+      shortNameEn: "Airport MRT",
+      headsign: "機場第二航廈站",
+    });
+  });
+
   it("leaves other routes as they are", () => {
     expect(routeLabel("tw:TPE104710_0", "307", "板橋")).toEqual({ shortName: "307", headsign: "板橋" });
     expect(routeLabel("tw:TPE1", null, null)).toEqual({});

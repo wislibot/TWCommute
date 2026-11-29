@@ -10,6 +10,8 @@ export interface ShapeStop {
   lon: number;
   /** Meters along the line. */
   along: number;
+  /** The stop's id in bus ETAs when not `stopId`: a city stop the GTFS lacks, shown as its pole's GTFS stop. */
+  etaStopId?: string;
 }
 
 /** A route's (or a trip pattern's) shape, its stops on it, and how it is labelled. */
@@ -93,6 +95,8 @@ export class ShapeCache {
   constructor(
     private readonly otp: Pick<OtpClient, "query">,
     private readonly now: () => number = Date.now,
+    /** Where a bus route OTP does not have is looked for next (city files with its other direction). */
+    private readonly fallback?: (routeId: string) => Promise<Shape | null>,
   ) {}
 
   /** A bus route's shape: its pattern with the most stops (TDX gives each variant its own route). */
@@ -106,7 +110,8 @@ export class ShapeCache {
         (a, p) => (!a || p.stops.length > a.stops.length ? p : a),
         undefined,
       );
-      return r && best ? this.shaped(r, best) : null;
+      if (r && best) return this.shaped(r, best);
+      return this.fallback ? this.fallback(routeId) : null;
     });
   }
 

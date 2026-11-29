@@ -126,7 +126,7 @@ export function useBikes(bbox: BBox | null) {
 }
 
 /** The app is in front: live data is not asked for from the background (a trip keeps the app running). */
-function useAppActive() {
+export function useAppActive() {
   const [active, setActive] = useState(AppState.currentState === "active");
   useEffect(() => {
     const sub = AppState.addEventListener("change", (s) => setActive(s === "active"));

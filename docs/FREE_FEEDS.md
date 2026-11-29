@@ -31,7 +31,7 @@ Volume is estimated from Hsinchu, where it added about 40% (459 MB for 11,982 ca
 
 ### The live map
 
-The map shows buses from their GPS (TDX `RealTimeByFrequency`, one call per city) and TRA trains from TRA's live board (`TrainLiveBoard`, one national call). Both are polled only while someone has the map open over them: `VEHICLE_CITIES` (default none), every `VEHICLE_INTERVAL_S` (30 s), stopping `VEHICLE_IDLE_MINUTES` (3) after the last request, and the board every `TRA_BOARD_INTERVAL_S` (120 s). For Hsinchu (two cities, about 33 KB and 24 KB a call) that is 4.5 calls a minute while the map is open, about 0.2 points an hour; nothing while it is closed. On the free plan's 5 calls a minute, either keep the vehicle cities to the region's two or raise `VEHICLE_INTERVAL_S`.
+The map shows buses from their GPS (TDX `RealTimeByFrequency`, one call per city) and TRA trains from TRA's live board (`TrainLiveBoard`, one national call). Both are polled from TDX only while someone has the map open over them: `VEHICLE_CITIES` (default none), every `VEHICLE_INTERVAL_S` (30 s), stopping `VEHICLE_IDLE_MINUTES` (3) after the last request, and the board every `TRA_BOARD_INTERVAL_S` (120 s). Taipei and New Taipei GPS comes from the cities' free `GetBusData.gz` instead, polled always. That file changes about once a minute. Polled only on demand, a map opened over a quiet city drew about a third of its buses standing until their second fix (live check 2026-11-27: 26–43% standing, against 4.5% once warm). For Hsinchu (two cities, about 33 KB and 24 KB a call) that is 4.5 calls a minute while the map is open, about 0.2 points an hour; nothing while it is closed. On the free plan's 5 calls a minute, either keep the vehicle cities to the region's two or raise `VEHICLE_INTERVAL_S`.
 
 ## Free feeds that work (checked 2026-11-10, no key)
 
@@ -45,6 +45,16 @@ All are listed on data.gov.tw under 政府資料開放授權條款－第1版, ma
 | New Taipei | `https://tcgbusfs.blob.core.windows.net/ntpcbus/GetEstimateTime.gz` | gzip JSON, 130 KB | 34,280 rows, 637 routes. Also as CSV from `data.ntpc.gov.tw` (dataset 122907, "every 2 min") |
 
 Rows are `{RouteID, StopID, EstimateTime, GoBack}`. `EstimateTime` is seconds, or a negative status: -1, -2, -3 and -4 appear, which look like TDX `StopStatus` 1–4 (not departed / not stopping / last bus gone / not running today). That reading is still to be confirmed against Taipei's field documentation. `GoBack` 0/1 is the direction; 2 and 3 appear on status rows. Stop lists with names and coordinates are at `…/blobbus/GetStop.gz` (1.4 MB).
+
+**Bus lines, both directions.** The API reads three files per city (`blobbus` for Taipei, `ntpcbus` for New Taipei) for the directions TDX's GTFS lacks (615 is `TPE104710_0` alone). It reads them once a day, at 0 TDX calls (`apps/api/src/vehicles/city-shapes.ts`).
+
+| File | Size (Taipei / New Taipei) | What the API uses |
+| --- | --- | --- |
+| `GetRoute.gz` | 77 / 97 KB | `pathAttributeId` (the GPS feed's `RouteID`, TDX's sub-route) → route `Id` |
+| `GetBusShape.gz` | 3.4 / 3.3 MB | a bare JSON array of `{RouteID, SubRouteID, GoBack, wkt}`. `SubRouteID` is -1 for the route's own line. |
+| `GetStop.gz` | 1.4 / 1.5 MB | ordered stops by `routeId` and `goBack`. `stopLocationId` is the pole that other routes' stops share. |
+
+Measured 2026-11-26: where the GTFS has a direction, the city's line lies within 30 m of it (median 100%). Direction 0 is the same in both.
 
 **YouBike availability and stations.** All five use YouBike's own station schema: `sno`, `sna`/`snaen`, `lat`/`lng`, `tot`, `sbi` (bikes), `bemp` (free docks), `act`, `mday`, and a YouBike 2.0 / 2.0E split in some of them. One file gives both the station list and availability, so it replaces both TDX calls.
 

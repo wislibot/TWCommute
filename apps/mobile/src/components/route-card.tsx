@@ -36,7 +36,7 @@ export function RoutePlate({
   return (
     <View style={[styles.plate, { backgroundColor: bg }, express && styles.expressPad]}>
       {express && <View style={styles.express} />}
-      <ThemedText lang="zh" plain style={[styles.plateText, { color: textOn(bg) }]} numberOfLines={1}>
+      <ThemedText lang="zh" plain style={[styles.plateText, { color: textOn(bg) }]} numberOfLines={2}>
         {label}
       </ThemedText>
     </View>
@@ -83,6 +83,7 @@ export function RouteCard({
     if (at === null || (i > 0 && at < 0) || vehicles.length >= 2) return;
     const m = minutesFromNow(d, now);
     vehicles.push({
+      id: d.scheduled,
       at,
       label: m === 0 ? t("realtime.arriving") : `${m} ${t("common.minUnit")}`,
       urgent: i === 0 && urgent,
@@ -197,12 +198,15 @@ const styles = StyleSheet.create({
     minHeight: 26,
     borderRadius: 4,
     paddingHorizontal: 7,
+    paddingVertical: 4,
     overflow: "hidden",
-    maxWidth: 200,
+    // About a third of a card: at 200 a long line name ("Taipei Main Station - Airport Terminal 2
+    // Station") left the destination a 70 pt column. A longer name wraps onto a second line.
+    maxWidth: 136,
   },
   expressPad: { paddingLeft: 11 },
   express: { position: "absolute", left: 0, top: 0, bottom: 0, width: 5, backgroundColor: "#E8731A" },
-  plateText: { fontSize: 13, lineHeight: 18, fontWeight: 800 },
+  plateText: { flexShrink: 1, fontSize: 13, lineHeight: 18, fontWeight: 800 },
   when: { alignItems: "flex-end", minWidth: 56 },
   count: { flexDirection: "row", alignItems: "baseline", gap: 3 },
   minutes: { fontSize: 28, lineHeight: 32, fontWeight: 800, fontVariant: ["tabular-nums"] },

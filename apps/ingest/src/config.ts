@@ -84,8 +84,9 @@ const EnvSchema = z.object({
   BUS_ETA_INTERVAL_S: seconds(60),
   TRA_DELAY_INTERVAL_S: seconds(120),
   /**
-   * Cities whose buses' GPS positions are polled for the live map ("" none). Polled only while
-   * someone has the map open over the city (VEHICLE_IDLE_MINUTES), one TDX call per city per poll.
+   * Cities whose buses' GPS positions are polled for the live map ("" none). Polled from TDX only
+   * while someone has the map open over the city (VEHICLE_IDLE_MINUTES), one call per city per
+   * poll; a city's free GPS file (Taipei, New Taipei) is polled always.
    */
   VEHICLE_CITIES: cityList<BusCity>(BUS_CITIES, ""),
   /**

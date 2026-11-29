@@ -2,17 +2,20 @@ import { loadConfig } from "./config";
 import { IngestClient } from "./lib/ingest-client";
 import { OtpClient } from "./otp/client";
 import { createServer } from "./server";
+import { CityShapes } from "./vehicles/city-shapes";
 
 async function main() {
   const config = loadConfig();
+  const otp = new OtpClient({ url: config.OTP_URL });
   const app = await createServer({
-    otp: new OtpClient({ url: config.OTP_URL }),
+    otp,
     ingest: new IngestClient(config.INGEST_URL, config.INTERNAL_TOKEN),
     liveWindowMinutes: config.LIVE_OVERLAY_WINDOW_MIN,
     planRateLimitPerMin: config.PLAN_RATE_LIMIT_PER_MIN,
     apiToken: config.API_TOKEN,
     placesPath: config.PLACES_PATH,
     interestPath: config.INTEREST_PATH,
+    cityShapes: new CityShapes(otp),
     logger: true,
   });
   const close = async () => {

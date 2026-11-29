@@ -1,5 +1,7 @@
 import { Images, Layer } from "@maplibre/maplibre-react-native";
 import type { LegMode } from "@twc/contracts";
+import { createContext, useContext, useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { MAP_GLYPHS } from "@/components/icon";
 import { vehicleKind } from "@/lib/modes";
 
@@ -20,12 +22,35 @@ export function MapGlyphs() {
   return <Images images={MAP_GLYPHS} />;
 }
 
+/** How many times the map's style has finished loading (TransitMap counts; light/dark reloads it). */
+export const StyleLoads = createContext(0);
+
+/**
+ * A key for a layer that draws the glyphs. On Android, MapLibre RN 11.5 puts an empty placeholder in
+ * the style for each glyph once the style loads, and swaps the real picture in from a background
+ * task; badges laid out before the swap stay empty until the map moves (a station screen opened from
+ * cached stops showed plain dots). Re-keying after each style load lays the layer out again.
+ * shortcut: timed after the style loads; if a glyph ever takes over 1.5 s to decode, patch the
+ * library to report when its images are in.
+ */
+export function useGlyphPass() {
+  const loads = useContext(StyleLoads);
+  const [pass, setPass] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "android" || loads === 0) return;
+    const timers = [400, 1500].map((ms) => setTimeout(() => setPass((p) => p + 1), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [loads]);
+  return pass;
+}
+
 /**
  * Stops on a map as round badges in their line's colour with the app's bus or train glyph, the same
  * picture the stop wears everywhere else. Features need `color` and `kind` (a `VehicleKind`);
  * `id` keeps two maps' layers apart. Goes inside a GeoJSONSource; needs <MapGlyphs /> in the map.
  */
 export function StopBadgeLayers({ id, radius = 10 }: { id: string; radius?: number }) {
+  const pass = useGlyphPass();
   return (
     <>
       <Layer
@@ -39,7 +64,9 @@ export function StopBadgeLayers({ id, radius = 10 }: { id: string; radius?: numb
         }}
       />
       <Layer
+        key={pass}
         id={`${id}-glyph`}
+        afterId={`${id}-badge`}
         type="symbol"
         layout={{
           "icon-image": ["concat", "glyph-", ["get", "kind"]],

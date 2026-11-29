@@ -135,7 +135,18 @@
     "fine": "Docks fine",
     "counts": "{{bikes}} bikes · {{ebikes}} e-bikes · {{docks}} free docks",
     "unit_one": "bike",
-    "unit_other": "bikes"
+    "unit_other": "bikes",
+    "gotBike": "I've got a bike",
+    "docked": "I've docked it",
+    "fareBlock": "The ring is one 30-minute fare block",
+    "riding": "Riding to {{place}}",
+    "nudgeTitle": "5 min left in this fare block",
+    "nudgeText": "Dock at {{place}} before it starts the next one",
+    "returned": "Returned",
+    "returnedDetail_one": "{{minutes}} min, {{count}} fare block",
+    "returnedDetail_other": "{{minutes}} min, {{count}} fare blocks",
+    "dockCheck": "Only the dock can confirm the lock: check it before you walk away.",
+    "backupDock": "If {{place}} is full: {{backup}}"
   },
   "tpass": {
     "title": "TPASS",
@@ -188,7 +199,17 @@
     "placesLeft_one": "{{count}} more free",
     "placesLeft_other": "{{count}} more free",
     "placeName": "Place name",
-    "movePlace": "Move"
+    "movePlace": "Move",
+    "feedback": "Trip sounds and vibration",
+    "sounds": "Sounds",
+    "haptics": "Vibration",
+    "feedbackHint": "A short sound and buzz when your trip starts, when your ride is one stop away and here, and when you get on and off. Sounds follow the ringer switch.",
+    "hearCues": "Hear them",
+    "walking": "Walking",
+    "lift": "Lift to look",
+    "liftHint": "On a walk, hold your phone upright in front of you: the map tilts to show the way ahead and turns as you turn. Lower the phone to get the map back.",
+    "liftBuildings": "3D buildings",
+    "liftTilt": "Map tilts with the phone"
   },
   "errors": {
     "network": "Can't reach the TWCommute server. Check your connection and the server address in Settings.",
@@ -417,7 +438,19 @@
     "inProgress": "Trip in progress",
     "whileYouWait": "While you wait",
     "ad": "Ad",
-    "adNote": "Ads show only while you wait at a stop, never while you move."
+    "adNote": "Ads show only while you wait at a stop, never while you move.",
+    "tappedIn": "Tapped in",
+    "oneStopAway": "{{line}} is one stop away",
+    "toTheCurb": "Get to the curb, ready to wave it down",
+    "getReady": "Get ready to board",
+    "isHere": "{{line}} is here",
+    "waveItDown": "Wave it down",
+    "boardNow": "Board now",
+    "waveHint": "Hold the phone up: the big number helps the driver see who's waiting.",
+    "checkPlate": "Check the plate",
+    "hide": "Hide",
+    "doorsLeft": "Train",
+    "doorsRight": "arriving"
   },
   "vehicle": {
     "show": "Live vehicles",

@@ -1,6 +1,7 @@
 import { GeoJSONSource, Layer } from "@maplibre/maplibre-react-native";
 import type { BikeStation } from "@twc/contracts";
 import { useMemo } from "react";
+import { useGlyphPass } from "@/components/stop-badges";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useTheme } from "@/hooks/use-theme";
 import { bikesGeoJson } from "@/lib/geo";
@@ -13,6 +14,7 @@ export function BikesLayer({ stations, onPress }: { stations: BikeStation[]; onP
   const theme = useTheme();
   const dark = useColorScheme() === "dark";
   const quiet = dark ? "#22262D" : "#FFFFFF";
+  const pass = useGlyphPass();
   // Built once per answer: handing MapLibre new data on every pan redraws (and blinks) the layer.
   const data = useMemo(() => bikesGeoJson(stations), [stations]);
   return (
@@ -44,7 +46,9 @@ export function BikesLayer({ stations, onPress }: { stations: BikeStation[]; onP
         }}
       />
       <Layer
+        key={pass}
         id="bike-glyphs"
+        afterId="bike-pins"
         type="symbol"
         layout={{
           "icon-image": "glyph-bike",

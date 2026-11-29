@@ -96,6 +96,8 @@ class JourneyService : Service() {
     const val ALERT_ID = 4211
     const val CHANNEL = "journey"
     const val ALERT_CHANNEL = "journey-alerts"
+    /** Heads-up without a sound of its own: the app plays the moment's cue (feedback module) itself. */
+    const val CUE_CHANNEL = "journey-cues"
     const val ACTION_END = "expo.modules.journeylive.END"
     /** Bar resolution: segments and points are placed on 0..TOTAL. */
     private const val TOTAL = 1000
@@ -108,17 +110,20 @@ class JourneyService : Service() {
       if (running) post(context, NOTIFICATION_ID, build(context, c))
     }
 
-    /** A heads-up, buzzing notification for what must not be missed: "Get off at the next stop". */
-    fun alert(context: Context, title: String, text: String) {
+    /**
+     * A heads-up notification for what must not be missed: "Get off at the next stop". `quiet` when
+     * the app plays the moment's own sound and vibration, so the phone does not buzz twice.
+     */
+    fun alert(context: Context, title: String, text: String, quiet: Boolean = false) {
       channels(context)
-      val n = NotificationCompat.Builder(context, ALERT_CHANNEL)
+      val n = NotificationCompat.Builder(context, if (quiet) CUE_CHANNEL else ALERT_CHANNEL)
         .setSmallIcon(R.drawable.journey_live_icon)
         .setContentTitle(title)
         .setContentText(text)
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-        .setVibrate(longArrayOf(0, 400, 200, 400))
+        .apply { if (!quiet) setVibrate(longArrayOf(0, 400, 200, 400)) }
         .setAutoCancel(true)
         .setTimeoutAfter(120_000)
         // Its own group: Android would otherwise bundle it with the trip into one ongoing summary.
@@ -148,7 +153,11 @@ class JourneyService : Service() {
         enableVibration(true)
         vibrationPattern = longArrayOf(0, 400, 200, 400)
       }
-      nm.createNotificationChannels(listOf(trip, alerts))
+      val cues = NotificationChannel(CUE_CHANNEL, "Trip moments", NotificationManager.IMPORTANCE_HIGH).apply {
+        setSound(null, null)
+        enableVibration(false)
+      }
+      nm.createNotificationChannels(listOf(trip, alerts, cues))
     }
 
     private fun color(hex: String, fallback: Int = Color.rgb(26, 115, 232)): Int =

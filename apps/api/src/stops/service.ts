@@ -186,6 +186,12 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
     .filter(
       (st): st is NonNullable<typeof st> => !!st?.trip && st.serviceDay !== null && st.scheduledDeparture !== null,
     )
+    // A trip that ends here only arrives (TDX leaves its pickup open, so OTP lists it): the Airport
+    // MRT's board at Taipei Main showed trains from Laojie River with nowhere to go.
+    .filter((st) => {
+      const last = st.trip?.stoptimes?.at(-1);
+      return !(last?.stop?.gtfsId === stop.gtfsId && last.scheduledDeparture === st.scheduledDeparture);
+    })
     .map((st) => {
       // biome-ignore lint/style/noNonNullAssertion: filtered above
       const trip = st.trip!;

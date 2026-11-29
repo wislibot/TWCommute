@@ -39,16 +39,34 @@ public class JourneyLiveModule: Module {
         promise.resolve(granted)
       }
     }
-    // "Get off at the next stop", on the lock screen when the phone is in a pocket.
-    Function("alert") { (title: String, text: String) in
+    // "Get off at the next stop", on the lock screen when the phone is in a pocket. With a cue, the
+    // notification plays that moment's own sound (the feedback module's CAF) instead of the default.
+    Function("alert") { (title: String, text: String, cue: String?) in
       let content = UNMutableNotificationContent()
       content.title = title
       content.body = text
-      content.sound = .default
+      content.sound = cue.flatMap(cueSound) ?? .default
       let request = UNNotificationRequest(identifier: "journey-alert", content: content, trigger: nil)
       UNUserNotificationCenter.current().add(request)
     }
   }
+}
+
+/// A notification can only play a sound from the app bundle's root or Library/Sounds, so the cue's
+/// CAF is copied there from the feedback module's resource bundle the first time it is needed.
+private func cueSound(_ cue: String) -> UNNotificationSound? {
+  let fm = FileManager.default
+  guard let lib = fm.urls(for: .libraryDirectory, in: .userDomainMask).first else { return nil }
+  let dir = lib.appendingPathComponent("Sounds", isDirectory: true)
+  let dest = dir.appendingPathComponent("\(cue).caf")
+  if !fm.fileExists(atPath: dest.path) {
+    guard let bundleURL = Bundle.main.url(forResource: "FeedbackAssets", withExtension: "bundle"),
+      let src = Bundle(url: bundleURL)?.url(forResource: cue, withExtension: "caf")
+    else { return nil }
+    try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+    guard (try? fm.copyItem(at: src, to: dest)) != nil else { return nil }
+  }
+  return UNNotificationSound(named: UNNotificationSoundName("\(cue).caf"))
 }
 
 final class Tracker: NSObject, CLLocationManagerDelegate {

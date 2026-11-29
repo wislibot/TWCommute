@@ -76,9 +76,12 @@ export function stopLive(final?: JourneyActivityProps) {
   ended.finally(() => mine === generation && JourneyLive?.stop());
 }
 
-/** A buzzing heads-up for what must not be missed, even with the phone in a pocket. */
-export function alertLive(title: string, text: string) {
-  JourneyLive?.alert(title, text);
+/**
+ * A buzzing heads-up for what must not be missed, even with the phone in a pocket. `cue`: the
+ * moment's own sound (lib/feedback) instead of the default notification sound.
+ */
+export function alertLive(title: string, text: string, cue?: string) {
+  JourneyLive?.alert(title, text, cue ?? null);
 }
 
 export function onLiveFix(listener: (fix: LiveFix) => void) {

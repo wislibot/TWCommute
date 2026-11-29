@@ -55,7 +55,8 @@ class JourneyLiveModule : Module() {
     }
     Function("update") { content: Content -> JourneyService.update(context, content) }
     Function("stop") { context.stopService(Intent(context, JourneyService::class.java)) }
-    Function("alert") { title: String, text: String -> JourneyService.alert(context, title, text) }
+    // With a cue, the app plays the moment's own sound and vibration, so the notification stays quiet.
+    Function("alert") { title: String, text: String, cue: String? -> JourneyService.alert(context, title, text, cue != null) }
     Function("isRunning") { JourneyService.running }
     // Whether the system shows the trip as a Live Update (Android 16 QPR1 and later, user allows it).
     Function("canPostPromoted") {

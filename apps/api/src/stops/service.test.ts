@@ -100,6 +100,25 @@ describe("stopDepartures", () => {
     expect(res?.departures[0]).toMatchObject({ headsign: "圓山", headsignEn: "Yuanshan" });
   });
 
+  it("leaves out trains that end here: they arrive, nobody can board them", async () => {
+    const ends = stoptime("TYMC_A_A-1_1", "09:10");
+    (ends.trip as NonNullable<OtpStoptime["trip"]>).stoptimes = [
+      { scheduledDeparture: at("08:50"), stop: { gtfsId: "tw:TYMC_A3", name: "新北產業園區站", nameEn: null } },
+      { scheduledDeparture: at("09:10"), stop: { gtfsId: "tw:TPE15209", name: "台北車站", nameEn: null } },
+    ];
+    // A loop starts and ends at one stop: its start is still a departure.
+    const loop = stoptime("TPE_LOOP", "09:15");
+    (loop.trip as NonNullable<OtpStoptime["trip"]>).stoptimes = [
+      { scheduledDeparture: at("09:15"), stop: { gtfsId: "tw:TPE15209", name: "台北車站", nameEn: null } },
+      { scheduledDeparture: at("09:45"), stop: { gtfsId: "tw:TPE15209", name: "台北車站", nameEn: null } },
+    ];
+    const res = await stopDepartures(
+      "tw:TPE15209",
+      deps([ends, loop], async (q) => q.map(() => null)),
+    );
+    expect(res?.departures.map((x) => x.routeId)).toEqual(["tw:TPE_LOOP"]);
+  });
+
   it("skips departures that already have realtime data and non-bus routes", async () => {
     const d = deps(
       [

@@ -5,9 +5,21 @@ import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, View } from "react-native";
-import Animated, { Easing, LinearTransition } from "react-native-reanimated";
+import Animated, {
+  Easing,
+  LinearTransition,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrivalDoors } from "@/components/arrival-doors";
+import { BikeRide } from "@/components/bike-ride";
 import { PrimaryButton } from "@/components/form";
+import { HailCard } from "@/components/hail-card";
 import { Icon, modeIcon } from "@/components/icon";
 import { useJourneySnapshot } from "@/components/journey-runner";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
@@ -16,6 +28,8 @@ import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
 import { MapButton } from "@/components/ui";
 import { useWaitAd, WaitAd } from "@/components/wait-ad";
+import { WaitStrip } from "@/components/wait-strip";
+import { Curve, spring } from "@/constants/motion";
 import { Radii } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_CENTER } from "@/lib/config";
@@ -24,6 +38,7 @@ import { itineraryGeoJson } from "@/lib/geo";
 import { useLocale } from "@/lib/hooks";
 import { isTransit, type JourneyState, legStart, type PreparedLeg, rideLeft, skip } from "@/lib/journey";
 import { lineName } from "@/lib/journey-view";
+import { legColor, rideKind } from "@/lib/modes";
 import { useDraft, useJourney } from "@/lib/store";
 
 const SHEET_STOPS = [0.2, 0.45, 0.85];
@@ -33,6 +48,20 @@ const MAKE_ROOM = LinearTransition.duration(320).easing(Easing.bezier(0.23, 1, 0
 const CLOSE_GAP = LinearTransition.duration(320)
   .easing(Easing.bezier(0.23, 1, 0.32, 1))
   .delay(140);
+/** The first instruction drops in as the trip screen opens (idea 1). */
+const DROP_IN = () => {
+  "worklet";
+  return {
+    initialValues: { opacity: 0, transform: [{ translateY: -160 }] },
+    animations: {
+      opacity: withTiming(1, { duration: 140 }),
+      transform: [{ translateY: withTiming(0, { duration: 360, easing: Curve.decelerate }) }],
+    },
+  };
+};
+/** Legs light up this far apart as the trip screen opens; a leg not yet lit is this faint. */
+const LIGHT_UP_MS = 140;
+const UNLIT = 0.25;
 
 /**
  * A trip in progress, like Google Maps' "Start": the next thing to do in a big banner, the map
@@ -50,6 +79,31 @@ export default function JourneyScreen() {
   const [follow, setFollow] = useState<TrackUserLocation | null>("heading");
   const geojson = useMemo(() => (itinerary ? itineraryGeoJson(itinerary) : null), [itinerary]);
   const adWanted = useWaitAd();
+  const reduce = useReducedMotion();
+  // The trip lights up leg by leg as the screen opens (docs/design/feedback, idea 1).
+  const legCount = itinerary?.legs.length ?? 0;
+  const [lit, setLit] = useState(reduce ? 999 : 0);
+  useEffect(() => {
+    if (reduce) return;
+    let n = 0;
+    const id = setInterval(() => {
+      n += 1;
+      setLit(n);
+      if (n >= legCount) clearInterval(id);
+    }, LIGHT_UP_MS);
+    return () => clearInterval(id);
+  }, [reduce, legCount]);
+  // The bus card (hidden by the rider for this leg) and the MRT's doors (once per leg).
+  const [hidden, setHidden] = useState(-1);
+  const [doorsDone, setDoorsDone] = useState(-1);
+  // Boarding: the banner pops as it turns to the ride.
+  const pop = useSharedValue(1);
+  const boarded = state?.stage === "ride" ? state.leg : -1;
+  useEffect(() => {
+    if (boarded < 0 || reduce) return;
+    pop.value = withSequence(withTiming(0.96, { duration: 90, easing: Curve.press }), withSpring(1, spring(300, 0.3)));
+  }, [boarded, reduce, pop]);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
   // The sheet rises to show the ad when it appears at the peek, and goes back down when it leaves.
   const sheetAt = useRef(0);
   const raised = useRef(false);
@@ -66,6 +120,16 @@ export default function JourneyScreen() {
       setSnapTo(back ? 0 : undefined);
     }
   };
+
+  // A YouBike leg needs the sheet higher, for its ride panel.
+  const current = state ? snap?.legs[state.leg]?.leg : undefined;
+  const bikeLeg = state?.stage === "walk" && current?.mode === "BICYCLE" && current.rentedBike ? state.leg : -1;
+  useEffect(() => {
+    if (bikeLeg >= 0 && sheetAt.current === 0) {
+      sheetAt.current = 1;
+      setSnapTo(1);
+    }
+  }, [bikeLeg]);
 
   // Ended (here or from the notification): leave the screen.
   useEffect(() => {
@@ -85,6 +149,22 @@ export default function JourneyScreen() {
         ? theme.warning
         : theme.tint;
   const fix = snap?.fix;
+  const p = legs?.[state.leg];
+  const arrival = snap?.arrival;
+  const waiting = state.stage === "wait" && p && isTransit(p.leg) ? p.leg : undefined;
+  const hail = waiting && arrival?.bus && arrival.moment === "arrive" && hidden !== state.leg;
+  const doors =
+    waiting &&
+    !reduce &&
+    rideKind(waiting.mode, waiting.route?.id) === "mrt" &&
+    arrival?.moment === "arrive" &&
+    doorsDone !== state.leg;
+  // After the return summary: on to the next leg, unless the trip has already moved on by itself.
+  const bikeReturned = (leg: number) => {
+    const j = useJourney.getState();
+    if (j.state && legs && j.state.leg === leg) j.setState(skip(legs, j.state));
+    j.returnBike();
+  };
 
   const confirmEnd = () =>
     Alert.alert(t("journey.endConfirm"), undefined, [
@@ -108,6 +188,7 @@ export default function JourneyScreen() {
         showUser="heading"
         follow={follow}
         onFollowChange={setFollow}
+        lift={state.stage === "walk" && current?.mode === "WALK"}
       >
         <GeoJSONSource id="trip" data={geojson}>
           <Layer
@@ -115,21 +196,34 @@ export default function JourneyScreen() {
             type="line"
             filter={["!", ["get", "dashed"]]}
             layout={{ "line-cap": "round", "line-join": "round" }}
-            paint={{ "line-color": "#FFFFFF", "line-width": 10 }}
+            paint={{
+              "line-color": "#FFFFFF",
+              "line-width": 10,
+              "line-opacity": ["case", ["<", ["get", "leg"], lit], 1, UNLIT],
+            }}
           />
           <Layer
             id="trip-line"
             type="line"
             filter={["!", ["get", "dashed"]]}
             layout={{ "line-cap": "round", "line-join": "round" }}
-            paint={{ "line-color": ["get", "color"], "line-width": 6 }}
+            paint={{
+              "line-color": ["get", "color"],
+              "line-width": 6,
+              "line-opacity": ["case", ["<", ["get", "leg"], lit], 1, UNLIT],
+            }}
           />
           <Layer
             id="trip-walk"
             type="line"
             filter={["get", "dashed"]}
             layout={{ "line-cap": "round" }}
-            paint={{ "line-color": theme.tint, "line-width": 4.5, "line-dasharray": [0.1, 1.8] }}
+            paint={{
+              "line-color": theme.tint,
+              "line-width": 4.5,
+              "line-dasharray": [0.1, 1.8],
+              "line-opacity": ["case", ["<", ["get", "leg"], lit], 1, UNLIT],
+            }}
           />
         </GeoJSONSource>
         {snap?.ahead && snap.ahead.length > 1 && (
@@ -174,8 +268,9 @@ export default function JourneyScreen() {
       </TransitMap>
 
       <SafeAreaView edges={["top"]} style={styles.top} pointerEvents="box-none">
-        <View
-          style={[styles.banner, { backgroundColor: bg, shadowColor: theme.shadow }]}
+        <Animated.View
+          entering={reduce ? undefined : DROP_IN}
+          style={[styles.banner, { backgroundColor: bg, shadowColor: theme.shadow }, popStyle]}
           accessibilityLiveRegion="polite"
           accessibilityRole="header"
         >
@@ -191,7 +286,7 @@ export default function JourneyScreen() {
               </ThemedText>
             )}
           </View>
-        </View>
+        </Animated.View>
       </SafeAreaView>
 
       <BottomSheet
@@ -245,6 +340,10 @@ export default function JourneyScreen() {
         }
       >
         <SheetScrollView contentContainerStyle={styles.steps}>
+          {waiting && <WaitStrip leg={waiting} departAt={snap?.departAt} />}
+          {p && bikeLeg === state.leg && (
+            <BikeRide leg={p.leg} index={state.leg} onReturned={() => bikeReturned(state.leg)} />
+          )}
           {adWanted && <WaitAd onShown={adShown} />}
           <Animated.View layout={adWanted ? MAKE_ROOM : CLOSE_GAP} style={styles.list}>
             {legs?.map((p, i) => (
@@ -256,6 +355,14 @@ export default function JourneyScreen() {
           </Animated.View>
         </SheetScrollView>
       </BottomSheet>
+      {hail && waiting && <HailCard leg={waiting} plate={arrival?.plate} onHide={() => setHidden(state.leg)} />}
+      {doors && waiting && (
+        <ArrivalDoors
+          key={state.leg}
+          color={legColor(waiting.mode, waiting.route?.color)}
+          onDone={() => setDoorsDone(state.leg)}
+        />
+      )}
     </ThemedView>
   );
 }

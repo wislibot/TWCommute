@@ -156,7 +156,13 @@ export async function searchStops(
   if (!query) return [];
   const entries = await deps.index.load();
   const latin = !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(query);
-  let hits = entries.filter((e) => matches(e, query, latin));
+  // Riders add "Station" or 車站, while TRA and metro names are bare (Hsinchu, 新竹): a rail stop named
+  // what comes before it is the station meant. 車站 is the train station; the HSR's is 高鐵新竹站.
+  const suffix = STATION_SUFFIX.exec(query)?.[0] ?? "";
+  const bare = query.slice(0, query.length - suffix.length);
+  const station = (e: Entry) =>
+    !!suffix && !!bare && rail(e) && e.keys.includes(bare) && !(suffix.endsWith("車站") && HSR.test(e.id));
+  let hits = entries.filter((e) => matches(e, query, latin) || station(e));
   // People say "city hall" for 市政府, which OSM and Wikidata call the city government.
   const official = query.replace(/(city|county)hall/, "$1government");
   if (!hits.length && official !== query) {
@@ -171,11 +177,13 @@ export async function searchStops(
   for (const e of hits) {
     if (e.parent && stationIds.has(e.parent)) continue;
     const name = locale === "en" ? e.en : e.zh;
-    // Names that differ only in spacing or punctuation are the same place to the user.
+    // Names that differ only in spacing or punctuation are the same place to the user. Rail stops of
+    // one name can be towns apart (TRA and HSR 新竹), so they collapse only nearby, like places.
+    const where = `${Math.round(e.lat * 100)}:${Math.round(e.lon * 100)}`;
     const key =
       e.kind === "place"
-        ? `place:${normalizeName(name)}:${Math.round(e.lat * 100)}:${Math.round(e.lon * 100)}`
-        : `${e.kind}:${e.modes.join()}:${normalizeName(name)}`;
+        ? `place:${normalizeName(name)}:${where}`
+        : `${e.kind}:${e.modes.join()}:${normalizeName(name)}${rail(e) ? `:${where}` : ""}`;
     // The places file can list one OSM object twice (a school's outline split across tiles): one result.
     if (seen.has(key) || seen.has(e.id)) continue;
     seen.add(key);
@@ -187,7 +195,7 @@ export async function searchStops(
       lon: e.lon,
       kind: e.kind,
       modes: e.modes,
-      score: (railish(e) ? 0 : 10) + Math.min(...e.keys.map((k) => matchRank(k, query))),
+      score: (railish(e) ? 0 : 10) + (station(e) ? 0 : Math.min(...e.keys.map((k) => matchRank(k, query)))),
       away: near ? (e.lat - near.lat) ** 2 + ((e.lon - near.lon) * Math.cos((near.lat * Math.PI) / 180)) ** 2 : 0,
     });
   }
@@ -201,6 +209,15 @@ export async function searchStops(
 function railish(e: Entry): boolean {
   return e.kind === "station" || (e.kind === "stop" && e.modes.length > 0 && !e.modes.includes("BUS"));
 }
+
+/** Trains, metro and light rail. Not the national feed's stations without trips, which have no mode. */
+function rail(e: Entry): boolean {
+  return e.modes.some((m) => m === "RAIL" || m === "SUBWAY" || m === "TRAM");
+}
+
+/** "Station", 火車站, 車站 or 站 at the end of a normalized query. */
+const STATION_SUFFIX = /(station|火車站|車站|站)$/;
+const HSR = /:THSR[_-]\d{4}$/;
 
 function matchRank(key: string, query: string): number {
   if (key === query) return 0;
