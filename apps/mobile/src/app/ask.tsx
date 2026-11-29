@@ -218,7 +218,7 @@ export default function AskScreen() {
                     ]}
                   >
                     <View style={[styles.tileIcon, { backgroundColor: s.bg }]}>
-                      <Icon name={s.icon} size={17} color={s.fg} />
+                      <Icon name={s.icon} size={16} color={s.fg} />
                     </View>
                     <View>
                       <ThemedText type="headline">{t(`ask.tile.${s.key}`)}</ThemedText>
@@ -518,12 +518,12 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 700 },
   onInk: { color: "#FFFFFF" },
   content: { padding: 16, paddingTop: 4, gap: 12 },
-  hello: { gap: 4, paddingHorizontal: 4, paddingBottom: 8 },
+  hello: { gap: 4, paddingBottom: 8 },
   greeting: { fontSize: 34, lineHeight: 41, fontWeight: 700 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
   tile: { flexBasis: "46%", flexGrow: 1, minHeight: 92, borderRadius: 18, padding: 16, gap: 8 },
   tileIcon: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  section: { paddingLeft: 4, paddingTop: 10, letterSpacing: 0.6 },
+  section: { paddingTop: 10, letterSpacing: 0.6 },
   card: { borderRadius: 18, borderWidth: 1.5, padding: 16, gap: 8 },
   mine: { alignSelf: "flex-end", maxWidth: "80%", borderRadius: 18, borderBottomRightRadius: 6, padding: 14 },
   day: { gap: 16, paddingTop: 4 },

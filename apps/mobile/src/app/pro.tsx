@@ -118,13 +118,13 @@ export default function ProScreen() {
 
         <View style={styles.notify}>
           {pro.notified ? (
-            <ThemedText type="headline" accessibilityLiveRegion="polite" style={styles.center}>
+            <ThemedText type="headline" accessibilityLiveRegion="polite">
               {t("pro.notified")}
             </ThemedText>
           ) : (
             <PrimaryButton title={t("pro.notify")} onPress={notify} />
           )}
-          <ThemedText type="footnote" themeColor="textSecondary" style={styles.center}>
+          <ThemedText type="footnote" themeColor="textSecondary">
             {t("pro.privacy")}
           </ThemedText>
         </View>
@@ -136,7 +136,6 @@ export default function ProScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: 600 },
-  center: { textAlign: "center" },
   content: { padding: 16, paddingTop: 8, gap: 24 },
   intro: { gap: 10, alignItems: "flex-start" },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },

@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   modeTag: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
     minHeight: 30,
     borderRadius: Radii.badge,
     paddingLeft: 7,

@@ -39,7 +39,7 @@ export function Group({
         {children}
       </View>
       {footer && (
-        <ThemedText type="footnote" themeColor="textSecondary" style={styles.groupFooter}>
+        <ThemedText type="footnote" themeColor="textSecondary">
           {footer}
         </ThemedText>
       )}
@@ -336,7 +336,7 @@ export function Chip({
         down && pressed,
       ]}
     >
-      {icon && <Icon name={icon} size={17} color={fg} />}
+      {icon && <Icon name={icon} size={16} color={fg} />}
       <ThemedText type="small" style={[styles.bold, { color: fg }]} numberOfLines={1}>
         {label}
       </ThemedText>
@@ -371,7 +371,7 @@ export function FilterChip({ label, on, onPress }: { label: string; on: boolean;
 export function Tag({ icon, label }: { icon?: IconName; label: string }) {
   const theme = useTheme();
   return (
-    <View style={[styles.tag, { backgroundColor: theme.fill }]}>
+    <View style={[styles.tag, { backgroundColor: theme.fill }, icon && styles.tagIcon]}>
       {icon && <Icon name={icon} size={13} color={theme.onFill} />}
       <ThemedText type="caption" style={[styles.semibold, { color: theme.onFill }]} numberOfLines={1}>
         {label}
@@ -435,11 +435,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingLeft: 4,
     gap: 8,
     minHeight: 18,
   },
-  groupFooter: { paddingHorizontal: 4 },
   tile: { alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56, paddingVertical: 8 },
   rowText: { flex: 1, gap: 1 },
@@ -481,10 +479,11 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
+    gap: 6,
     minHeight: 44,
     borderRadius: 22,
-    paddingLeft: 11,
+    // An icon's box is empty for about 2 dp at its left: 13 + that = the 14 on the right, by eye.
+    paddingLeft: 13,
     paddingRight: 14,
     paddingVertical: 4,
   },
@@ -505,6 +504,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     alignSelf: "flex-start",
   },
+  // A 13 px icon's box is empty for 3 dp at its left: 6 + that = the 9 on the right, by eye.
+  tagIcon: { paddingLeft: 6 },
   notice: {
     flexDirection: "row",
     alignItems: "center",

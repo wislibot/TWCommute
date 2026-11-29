@@ -52,7 +52,7 @@ interface SettingsState {
   setFeedback: (change: { feedbackSound?: boolean; feedbackHaptics?: boolean }) => void;
   /** Lift to look (lib/lift), off until chosen: on a walk, the phone held upright shows the way ahead tilted. */
   lift: boolean;
-  /** In that view: buildings of known height in 3D, and the camera tilting with the phone. */
+  /** In that view: buildings in 3D (on unless turned off), and the camera tilting with the phone. */
   liftBuildings: boolean;
   liftTilt: boolean;
   setLift: (change: { lift?: boolean; liftBuildings?: boolean; liftTilt?: boolean }) => void;
@@ -111,7 +111,7 @@ export const useSettings = create<SettingsState>()(
       feedbackHaptics: true,
       setFeedback: (change) => set(change),
       lift: false,
-      liftBuildings: false,
+      liftBuildings: true,
       liftTilt: false,
       setLift: (change) => set(change),
       savedPlaces: [],

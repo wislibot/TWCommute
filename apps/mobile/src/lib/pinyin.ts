@@ -57,3 +57,12 @@ export function rubySegments(text: string): RubySegment[] {
   cache.set(text, segments);
   return segments;
 }
+
+/**
+ * Whether a one-line ruby box got a new width and must find its cut again. The cut itself narrows a
+ * box that is only as wide as its text, which is no new width (taken for one, it undid the cut and
+ * made it again without end), so only two layouts of the same cells are compared.
+ */
+export function rubyWidthChanged(last: { shown: number; width: number }, shown: number, width: number): boolean {
+  return last.shown === shown && Math.round(last.width) !== Math.round(width);
+}

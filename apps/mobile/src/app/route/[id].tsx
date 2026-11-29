@@ -191,7 +191,7 @@ export default function RouteScreen() {
                   hitSlop={8}
                   style={({ pressed: down }) => [styles.reverse, { backgroundColor: theme.surface }, down && pressed]}
                 >
-                  <Icon name="swap" size={15} color={theme.brandOnTint} />
+                  <Icon name="swap" size={13} color={theme.brandOnTint} />
                   <ThemedText type="caption" style={[styles.bold, { color: theme.brandOnTint }]}>
                     {t("route.reverse")}
                   </ThemedText>
@@ -437,7 +437,8 @@ const styles = StyleSheet.create({
     gap: 4,
     minHeight: 36,
     borderRadius: 18,
-    paddingHorizontal: 10,
+    paddingLeft: 8,
+    paddingRight: 10,
   },
   loading: { marginTop: 32 },
   pad: { paddingHorizontal: 16, paddingTop: 8 },

@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   dayFacts: { alignItems: "flex-end", gap: 6 },
-  others: { paddingLeft: 4, paddingTop: 4 },
+  others: { paddingTop: 4 },
   dayHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   switch: { flexDirection: "row", borderRadius: 16, padding: 3 },
   switchItem: {

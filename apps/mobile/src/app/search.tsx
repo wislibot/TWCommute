@@ -60,7 +60,7 @@ export default function SearchScreen() {
             }
           />
         </Group>
-        <ThemedText type="footnote" themeColor="textSecondary" style={styles.hint}>
+        <ThemedText type="footnote" themeColor="textSecondary">
           {t("search.shareBack")}
         </ThemedText>
       </View>
@@ -110,7 +110,7 @@ export default function SearchScreen() {
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         ListHeaderComponent={
           <View style={styles.top}>
-            <ThemedText type="footnote" themeColor="textSecondary" style={styles.hint}>
+            <ThemedText type="footnote" themeColor="textSecondary">
               {t("search.hint")}
             </ThemedText>
             <Group>
@@ -236,9 +236,8 @@ const styles = StyleSheet.create({
   cancel: { minHeight: 44, justifyContent: "center" },
   list: { paddingHorizontal: 16 },
   top: { gap: 14, paddingTop: 4, paddingBottom: 8 },
-  hint: { paddingLeft: 4 },
   google: { gap: 8, paddingTop: 16 },
-  section: { paddingLeft: 4, paddingTop: 6 },
+  section: { paddingTop: 6 },
   result: { paddingHorizontal: 16, overflow: "hidden" },
   resultFirst: { borderTopLeftRadius: Radii.card, borderTopRightRadius: Radii.card },
   resultLast: { borderBottomLeftRadius: Radii.card, borderBottomRightRadius: Radii.card },

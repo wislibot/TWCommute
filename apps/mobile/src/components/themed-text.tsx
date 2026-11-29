@@ -12,7 +12,7 @@ import {
 import { Fonts, type ThemeColor } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useLocale, usePinyin } from "@/lib/hooks";
-import { hasHan, rubySegments } from "@/lib/pinyin";
+import { hasHan, rubySegments, rubyWidthChanged } from "@/lib/pinyin";
 
 /**
  * The design's type scale. Names and labels use the system face (PingFang TC / Noto Sans TC for
@@ -107,7 +107,7 @@ function Ruby({
   // wrapped give way to "…": clipped, it ended halfway through a character (往 機|) or a name (· 台).
   const row = Math.round(rtSize * 1.25) + (base.lineHeight ?? Math.round(size * 1.3));
   const segments = rubySegments(text);
-  const width = useRef(0);
+  const laid = useRef({ shown: -1, width: 0 });
   const [cut, setCut] = useState<{ text: string; at: number } | null>(null);
   const shown = oneLine && cut?.text === text ? cut.at : segments.length;
   // A cell below the first row wrapped: keep the cells before it, less one to make room for "…".
@@ -123,9 +123,11 @@ function Ruby({
       testID={testID}
       onLayout={(e) => {
         // A new width (a rotation) lays every cell out again to find the new cut.
-        const w = Math.round(e.nativeEvent.layout.width);
-        if (width.current && w !== width.current) setCut(null);
-        width.current = w;
+        // shortcut: a cut box only as wide as its text does not see room open up beside it, and stays
+        // cut until the text changes; watch the parent's width if that ever shows.
+        const { width } = e.nativeEvent.layout;
+        if (rubyWidthChanged(laid.current, shown, width)) setCut(null);
+        laid.current = { shown, width };
         onLayout?.(e);
       }}
       style={[
@@ -156,6 +158,10 @@ function Ruby({
         ),
       )}
       {shown < segments.length && <Text style={base}>…</Text>}
+      {/* A box only as wide as its children gets that width back a rounding error short (Yoga adds
+          and takes off the parent's padding in float32) and wraps its last child: let that be this
+          sliver, never a character or the "…". */}
+      <View style={styles.sliver} />
     </View>
   );
 }
@@ -178,6 +184,7 @@ const styles = StyleSheet.create({
   numCount: { ...number, fontSize: 30, lineHeight: 32, fontWeight: 800 },
   ruby: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
   rubyOneLine: { overflow: "hidden" },
+  sliver: { width: 0.01 },
   center: { justifyContent: "center" },
   end: { justifyContent: "flex-end" },
   cell: { alignItems: "center", paddingHorizontal: 1.5 },

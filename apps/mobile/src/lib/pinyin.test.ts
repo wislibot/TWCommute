@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasHan, rubySegments } from "./pinyin";
+import { hasHan, rubySegments, rubyWidthChanged } from "./pinyin";
 
 const readings = (text: string) =>
   rubySegments(text)
@@ -33,5 +33,20 @@ describe("rubySegments", () => {
   it("finds Han characters", () => {
     expect(hasHan("5801 往 竹東")).toBe(true);
     expect(hasHan("Hsinchu Station")).toBe(false);
+  });
+});
+
+describe("rubyWidthChanged", () => {
+  it("does not take the cut's own narrowing for a new width", () => {
+    // A box as wide as its two cells (35) that cut to "…" (11), then every cell again.
+    expect(rubyWidthChanged({ shown: -1, width: 0 }, 2, 35.05)).toBe(false);
+    expect(rubyWidthChanged({ shown: 2, width: 35.05 }, 0, 10.67)).toBe(false);
+    expect(rubyWidthChanged({ shown: 0, width: 10.67 }, 2, 35.05)).toBe(false);
+  });
+
+  it("sees the same cells at a new width, to the nearest point", () => {
+    expect(rubyWidthChanged({ shown: 3, width: 120 }, 3, 200)).toBe(true);
+    expect(rubyWidthChanged({ shown: 5, width: 282.29 }, 5, 240)).toBe(true);
+    expect(rubyWidthChanged({ shown: 3, width: 120.2 }, 3, 119.8)).toBe(false);
   });
 });

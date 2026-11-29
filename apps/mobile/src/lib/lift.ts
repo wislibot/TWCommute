@@ -83,6 +83,16 @@ export function nextLift(lift: Lift, pose: Pose, now: number): Lift {
   return now - lift.since >= HOLD_MS ? { lifted: !lift.lifted, since: -1 } : lift;
 }
 
+/**
+ * How long the camera takes to lift into the look view when it must also turn `turn` degrees to
+ * face the phone's way: half a second, and longer for a wide turn (a rider who stood still and
+ * turned round before lifting), so the map never spins faster than 200° a second.
+ */
+export function enterMs(turn: number): number {
+  "worklet";
+  return Math.round(Math.max(500, Math.min(900, Math.abs(turn) * 5)));
+}
+
 /** The shorter turn from bearing a to bearing b, in degrees (−180 to 180). */
 export function turnBetween(a: number, b: number): number {
   "worklet";
@@ -165,9 +175,64 @@ export function lookStep(look: Look, pose: Pose, now: number, tiltFollow: boolea
 /** MapLibre's field of view puts its camera 1.5 map heights from the point in the middle. */
 const CAMERA_DISTANCE = 1.5;
 const EARTH = 6_378_137;
+/**
+ * The look view's zoom: wide enough for the street ahead when the next turn is far, closer when it
+ * is near. No wider than the first: at Taipei Main a Xiaomi 14 already spends a whole core drawing
+ * that much map (54 frames a second while turning), and wider is twice the map.
+ */
+export const LOOK_ZOOM_FAR = 17.5;
+export const LOOK_ZOOM_NEAR = 18.5;
+
+/** Where the look view puts the rider and the next turn: points below the middle of the map (above it when negative). */
+export interface LookFrame {
+  rider: number;
+  turn: number;
+}
 
 /**
- * Where to center the look camera so the rider stands a sixth of the map's height below the middle,
+ * The look view's frame on a map `height` points tall whose top and bottom are covered by the
+ * banner and the sheet: the rider low in the map left free, the next turn a third of the way down
+ * it, as Google's and Mapbox's navigation views place them. A sheet raised over nearly all the map
+ * leaves the frame of a bare map.
+ */
+export function lookFrame(height: number, top = 0, bottom = 0): LookFrame {
+  const free = height - top - bottom;
+  if (free < height * 0.15) return lookFrame(height);
+  return { rider: top + free * 0.85 - height / 2, turn: top + free / 3 - height / 2 };
+}
+
+/**
+ * How far behind the ground at the map's middle lies the ground under a line `below` the middle,
+ * in map points at the middle's scale, on a map `height` points tall tilted by `tilt` radians
+ * (MapLibre's camera; both rays are measured from straight down).
+ */
+function groundBehind(below: number, tilt: number, height: number): number {
+  const toCamera = CAMERA_DISTANCE * height;
+  return toCamera * Math.cos(tilt) * (Math.tan(tilt) - Math.tan(tilt - Math.atan(below / toCamera)));
+}
+
+const metersPerPoint = (lat: number, zoom: number) => (2 * Math.PI * EARTH * Math.cos(lat / DEG)) / (512 * 2 ** zoom);
+
+/**
+ * The look view's zoom for a next turn `ahead` meters on: the one that puts the turn on its line of
+ * the frame when the rider faces it, within LOOK_ZOOM_FAR and LOOK_ZOOM_NEAR.
+ */
+export function lookZoom(
+  ahead: number | undefined,
+  lat: number,
+  pitch: number,
+  height: number,
+  frame: LookFrame,
+): number {
+  if (ahead === undefined) return LOOK_ZOOM_FAR;
+  const tilt = pitch / DEG;
+  const points = groundBehind(frame.rider, tilt, height) - groundBehind(frame.turn, tilt, height);
+  const zoom = Math.log2(metersPerPoint(lat, 0) / (ahead / points));
+  return Math.max(LOOK_ZOOM_FAR, Math.min(LOOK_ZOOM_NEAR, zoom));
+}
+
+/**
+ * Where to center the look camera so the rider stands `below` the middle of the map (lookFrame),
  * with the way ahead above them: that far ahead along `heading`, for a map `height` points tall at
  * `zoom` and tilted by `pitch` (MapLibre's camera, 512-point tiles).
  */
@@ -177,13 +242,9 @@ export function lookCenter(
   pitch: number,
   height: number,
   zoom: number,
+  below: number,
 ): [number, number] {
-  const metersPerPoint = (2 * Math.PI * EARTH * Math.cos(rider.lat / DEG)) / (512 * 2 ** zoom);
-  const toCamera = CAMERA_DISTANCE * height;
-  const tilt = pitch / DEG;
-  // The rider's ray from the camera, below the middle one; both measured from straight down.
-  const below = Math.atan(height / 6 / toCamera);
-  const ahead = toCamera * metersPerPoint * Math.cos(tilt) * (Math.tan(tilt) - Math.tan(tilt - below));
+  const ahead = groundBehind(below, pitch / DEG, height) * metersPerPoint(rider.lat, zoom);
   const perDegree = (EARTH * Math.PI) / 180;
   const h = heading / DEG;
   return [

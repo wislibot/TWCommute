@@ -23,7 +23,18 @@ import { StyleLoads } from "@/components/stop-badges";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { MAP_STYLES } from "@/lib/config";
 import { useAppActive } from "@/lib/hooks";
-import { androidPose, LOWERED, type Look, type LookEvent, lookCenter, lookStep } from "@/lib/lift";
+import {
+  androidPose,
+  enterMs,
+  LOWERED,
+  type Look,
+  type LookEvent,
+  lookCenter,
+  lookFrame,
+  lookStep,
+  lookZoom,
+  turnBetween,
+} from "@/lib/lift";
 import { DARK } from "@/lib/map-style";
 import { useSettings } from "@/lib/store";
 
@@ -42,10 +53,27 @@ const MIN_MOVE_METERS = 2;
 const WALKING = 0.5;
 /** A heading-follow map keeps turning this long after the rider's last step, or after a recenter. */
 const TURN_MS = 10_000;
-/** Lift to look (lib/lift): the camera's zoom, and how long it takes to lift into the view and to come back. */
-const LOOK_ZOOM = 17.5;
-const ENTER_MS = 500;
+/** Lift to look (lib/lift): how long the camera takes to come back flat, and to move when the sheet does. */
 const BACK_MS = 400;
+const REFRAME_MS = 300;
+/** The look view's zoom follows the distance to the next turn no faster than this many levels a second. */
+const ZOOM_PER_SECOND = 0.5;
+/**
+ * The look view's buildings fade in as the camera lifts and out as it flattens: a fade is the calm
+ * way to bring in something that fills the screen (Apple's motion guidance), and it costs the
+ * phone nothing, where growing them would rebuild every building on each frame. A little
+ * see-through, so a tower beside the rider does not hide the streets behind it.
+ */
+const BUILDINGS_FADE_MS = 500;
+const BUILDINGS_OPACITY = 0.8;
+/**
+ * A floor's height in meters, and the floors of a building whose height nobody has recorded
+ * (three in four in Taipei, nearly all elsewhere). Where floors are recorded their median is 4 and
+ * a quarter have 3 or fewer (7,517 buildings in five downtown tiles, Nov 2026); unrecorded ones are
+ * more often ordinary homes, so 3. OpenMapTiles, whose style this map is built on, assumes 5 m.
+ */
+const FLOOR_METERS = 3.2;
+const UNKNOWN_FLOORS = 3;
 
 interface Props {
   center: [number, number];
@@ -66,6 +94,9 @@ interface Props {
   onReady?: () => void;
   /** Lift to look, when on in Settings: holding the phone upright turns the map to the way ahead (lib/lift). */
   lift?: boolean;
+  /** For that view: meters to the next turn, and the points of the map's top and bottom the screen covers. */
+  ahead?: number;
+  covered?: { top: number; bottom: number };
   children?: ReactNode;
 }
 
@@ -84,13 +115,15 @@ export function TransitMap({
   onPress,
   onReady,
   lift = false,
+  ahead,
+  covered,
   children,
 }: Props) {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   const [loads, setLoads] = useState(0);
   const ownCamera = useRef<CameraRef>(null);
   const camera = cameraRef ?? ownCamera;
-  const look = useLook(lift, camera, onFollowChange);
+  const look = useLook(lift, camera, { follow, onFollowChange, ahead, covered });
   // Resting: following the rider's heading, but they stand still, so the camera stays put.
   const turning = useTurning(follow === "heading");
   const resting = follow === "heading" && !turning;
@@ -109,7 +142,10 @@ export function TransitMap({
         else if (e.nativeEvent.userInteraction && resting) onFollowChange?.(null);
         onRegionWillChange?.(e);
       }}
-      onRegionDidChange={onRegionDidChange}
+      onRegionDidChange={(e) => {
+        look.seen(e.nativeEvent.bearing);
+        onRegionDidChange?.(e);
+      }}
       onPress={onPress}
       onDidFinishLoadingMap={onReady}
       onDidFinishLoadingStyle={() => setLoads((n) => n + 1)}
@@ -129,21 +165,30 @@ export function TransitMap({
         }
       />
       {look.sensor}
-      {look.buildings && look.view !== "map" && (
+      {look.buildings && (
+        // In the style from the start of the walk, unseen, so lifting only has to fade them in.
+        // Keyed by the style's loads: a change of light or dark mode drops a layer on the style's own source.
         <Layer
+          key={loads}
           id="look-buildings"
           type="fill-extrusion"
           source="buildings"
           source-layer="building"
           beforeId="waterway_line_label"
           minzoom={15}
-          // Only buildings of known height: a guessed one would put a false skyline in view.
-          filter={["any", ["has", "height"], ["has", "num_floors"]]}
+          filter={["!=", ["get", "is_underground"], true]}
           paint={{
-            "fill-extrusion-color": scheme === "dark" ? DARK.building : "hsl(35,8%,85%)",
-            "fill-extrusion-height": ["coalesce", ["get", "height"], ["*", ["get", "num_floors"], 3.2]],
+            "fill-extrusion-opacity-transition": { duration: BUILDINGS_FADE_MS, delay: 0 },
+            "fill-extrusion-opacity": look.view === "look" || look.view === "held" ? BUILDINGS_OPACITY : 0,
+            // Dark: the lighter edge colour, as MapLibre shades a wall to half its colour, and half
+            // of the flat buildings' colour is the land's.
+            "fill-extrusion-color": scheme === "dark" ? DARK.buildingEdge : "hsl(35,8%,85%)",
+            "fill-extrusion-height": [
+              "coalesce",
+              ["get", "height"],
+              ["*", ["coalesce", ["get", "num_floors"], UNKNOWN_FLOORS], FLOOR_METERS],
+            ],
             "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
-            "fill-extrusion-opacity": 0.8,
           }}
         />
       )}
@@ -186,7 +231,7 @@ type LookView = "map" | "look" | "held" | "back";
 function useLook(
   enabled: boolean,
   cameraRef: RefObject<CameraRef | null>,
-  onFollowChange?: (follow: TrackUserLocation | null) => void,
+  { follow, onFollowChange, ahead, covered }: Pick<Props, "follow" | "onFollowChange" | "ahead" | "covered">,
 ) {
   const chosen = useSettings((s) => s.lift);
   const buildings = useSettings((s) => s.liftBuildings);
@@ -202,21 +247,41 @@ function useLook(
   const wanted = on && lifted;
   if (wanted && (view === "map" || view === "back")) setView("look");
   if (!wanted && (view === "look" || view === "held")) setView("back");
+  // Recenter while lifted: the rider took the camera with a gesture, and now asks to be followed again.
+  if (wanted && view === "held" && follow) setView("look");
   // Off (the walk ended, the app went behind): the sensor starts again lowered, and so does this.
   if (!on && lifted) setLifted(false);
 
   // Read by the sensor's callbacks, which outlive a render.
-  const now = useRef({ view, settles: 0, held: false });
+  const now = useRef({ view, settles: 0, held: false, bearing: 0, zoom: 0, moved: 0 });
   const aim = useRef({ heading: 0, pitch: 0 });
   const rider = useRef<{ lat: number; lon: number }>(undefined);
+  const top = covered?.top ?? 0;
+  const bottom = covered?.bottom ?? 0;
+  const turnAhead = useRef(ahead);
+  useEffect(() => {
+    turnAhead.current = ahead;
+  }, [ahead]);
+  /** Moves the camera to the look view; `lifting` goes straight to the zoom that frames the next turn. */
   const move = useCallback(
-    (duration: number, easing: "linear" | "ease", zoom?: number) => {
+    (duration: number, easing: "linear" | "ease", lifting = false) => {
       const { heading, pitch } = aim.current;
       const r = rider.current;
+      if (!r) {
+        cameraRef.current?.setStop({ bearing: heading, pitch, duration, easing }).catch(() => undefined);
+        return;
+      }
+      const frame = lookFrame(height, top, bottom);
+      const fitted = lookZoom(turnAhead.current, r.lat, pitch, height, frame);
+      // Between lifts the zoom creeps to the fitted one, however often the camera moves.
+      const step = (ZOOM_PER_SECOND * Math.min(1000, Date.now() - now.current.moved)) / 1000;
+      const zoom = lifting ? fitted : now.current.zoom + Math.max(-step, Math.min(step, fitted - now.current.zoom));
+      now.current.zoom = zoom;
+      now.current.moved = Date.now();
       cameraRef.current
         ?.setStop({
-          ...(r && { center: lookCenter(r, heading, pitch, height, LOOK_ZOOM) }),
-          ...(zoom !== undefined && { zoom }),
+          center: lookCenter(r, heading, pitch, height, zoom, frame.rider),
+          zoom,
           bearing: heading,
           pitch,
           duration,
@@ -224,30 +289,33 @@ function useLook(
         })
         .catch(() => undefined);
     },
-    [cameraRef, height],
+    [cameraRef, height, top, bottom],
   );
+  // The latest one, for the timers and the sensor's callback.
+  const moveNow = useRef(move);
+  useEffect(() => {
+    moveNow.current = move;
+  }, [move]);
 
-  const onEvent = useCallback(
-    (kind: LookEvent["kind"], heading: number, pitch: number, ms: number) => {
-      aim.current = { heading, pitch };
-      if (kind === "lift") setLifted(true);
-      else if (kind === "drop") setLifted(false);
-      else if (now.current.view === "look" && Date.now() >= now.current.settles) move(ms, "linear");
-    },
-    [move],
-  );
+  const onEvent = useCallback((kind: LookEvent["kind"], heading: number, pitch: number, ms: number) => {
+    aim.current = { heading, pitch };
+    if (kind === "lift") setLifted(true);
+    else if (kind === "drop") setLifted(false);
+    else if (now.current.view === "look" && Date.now() >= now.current.settles) moveNow.current(ms, "linear");
+  }, []);
 
   useEffect(() => {
     now.current.view = view;
     if (view === "held") now.current.held = true;
     if (view === "look") {
       now.current.held = false;
-      now.current.settles = Date.now() + 50 + ENTER_MS;
       const lifted = aim.current;
+      const ms = enterMs(turnBetween(now.current.bearing, lifted.heading));
+      now.current.settles = Date.now() + 50 + ms;
       // A moment for native tracking to let go of the camera first.
-      const enter = setTimeout(() => move(ENTER_MS, "ease", LOOK_ZOOM), 50);
+      const enter = setTimeout(() => moveNow.current(ms, "ease", true), 50);
       // Moves are held back while the camera lifts; if the phone turned meanwhile, catch up after.
-      const catchUp = setTimeout(() => aim.current !== lifted && move(200, "linear"), 50 + ENTER_MS);
+      const catchUp = setTimeout(() => aim.current !== lifted && moveNow.current(200, "linear"), 50 + ms);
       return () => {
         clearTimeout(enter);
         clearTimeout(catchUp);
@@ -266,22 +334,32 @@ function useLook(
       }, BACK_MS);
       return () => clearTimeout(id);
     }
-  }, [view, move, cameraRef]);
+  }, [view, cameraRef]);
 
   // The rider walked on: the camera keeps them where they stand on the screen.
   useEffect(() => {
     if (!position) return;
     rider.current = { lat: position.coords.latitude, lon: position.coords.longitude };
-    if (now.current.view === "look" && Date.now() >= now.current.settles) move(1000, "linear");
-  }, [position, move]);
+    if (now.current.view === "look" && Date.now() >= now.current.settles) moveNow.current(1000, "linear");
+  }, [position]);
+
+  // The sheet moved, which makes move anew: the rider stays in the map it leaves free.
+  useEffect(() => {
+    if (now.current.view === "look" && Date.now() >= now.current.settles) move(REFRAME_MS, "ease");
+  }, [move]);
 
   const hand = useCallback(() => {
     if (now.current.view === "look") setView("held");
     onFollowChange?.(null);
   }, [onFollowChange]);
 
+  /** The map's bearing after each camera move: how far the lift has to turn it. */
+  const seen = useCallback((bearing: number) => {
+    now.current.bearing = bearing;
+  }, []);
+
   const sensor = on ? <LiftSensor tiltFollow={tiltFollow} onEvent={onEvent} /> : null;
-  return { view, sensor, buildings, hand };
+  return { view, sensor, buildings: on && buildings, hand, seen };
 }
 
 /** The rotation sensor, mounted only while the map may lift: it reads the phone about 60 times a second. */

@@ -18,7 +18,7 @@ import { legColor, textOn } from "@/lib/modes";
 
 const CHIP = {
   28: { radius: 8, font: 12, icon: 13, minWidth: 0 },
-  36: { radius: 9, font: 13, icon: 15, minWidth: 0 },
+  36: { radius: 9, font: 13, icon: 16, minWidth: 0 },
   40: { radius: Radii.chip, font: 15, icon: 16, minWidth: 54 },
 } as const;
 

@@ -347,6 +347,15 @@ const GLYPHS = {
   ),
 };
 
+// Each glyph in the middle of its square. The track under the HSR train put it 15 px low, so it sat
+// low beside every label and in every badge; the others were 1 to 5 px low.
+for (const [name, shape] of Object.entries(GLYPHS)) {
+  const rows = [];
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) if (shape(x + 0.5, y + 0.5) < 0) rows.push(y);
+  const down = (rows[0] + rows[rows.length - 1] + 1) / 2 - SIZE / 2;
+  GLYPHS[name] = (x, y) => shape(x, y + down);
+}
+
 /** The vehicles seen from above, for scripts that judge them (they draw with `paint`). */
 export const SPRITES = { bus, train, metro, hsr };
 export { paint, png, SIZE };

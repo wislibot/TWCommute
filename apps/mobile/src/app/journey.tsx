@@ -4,7 +4,7 @@ import { useKeepAwake } from "expo-keep-awake";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
   LinearTransition,
@@ -108,15 +108,23 @@ export default function JourneyScreen() {
   const sheetAt = useRef(0);
   const raised = useRef(false);
   const [snapTo, setSnapTo] = useState<number>();
+  // How much of the map the banner and the sheet cover, for the lifted view's framing (TransitMap).
+  const { height: screen } = useWindowDimensions();
+  const [sheetStop, setSheetStop] = useState(0);
+  const [bannerBottom, setBannerBottom] = useState(0);
+  const sheetTo = (stop: number) => {
+    sheetAt.current = stop;
+    setSheetStop(stop);
+  };
   const adShown = (shown: boolean) => {
     if (shown && sheetAt.current === 0) {
       raised.current = true;
-      sheetAt.current = 1;
+      sheetTo(1);
       setSnapTo(1);
     } else if (!shown && raised.current) {
       raised.current = false;
       const back = sheetAt.current === 1;
-      if (back) sheetAt.current = 0;
+      if (back) sheetTo(0);
       setSnapTo(back ? 0 : undefined);
     }
   };
@@ -127,6 +135,7 @@ export default function JourneyScreen() {
   useEffect(() => {
     if (bikeLeg >= 0 && sheetAt.current === 0) {
       sheetAt.current = 1;
+      setSheetStop(1);
       setSnapTo(1);
     }
   }, [bikeLeg]);
@@ -189,6 +198,8 @@ export default function JourneyScreen() {
         follow={follow}
         onFollowChange={setFollow}
         lift={state.stage === "walk" && current?.mode === "WALK"}
+        ahead={view?.meters}
+        covered={{ top: bannerBottom, bottom: (SHEET_STOPS[sheetStop] ?? 0) * screen }}
       >
         <GeoJSONSource id="trip" data={geojson}>
           <Layer
@@ -267,7 +278,12 @@ export default function JourneyScreen() {
         )}
       </TransitMap>
 
-      <SafeAreaView edges={["top"]} style={styles.top} pointerEvents="box-none">
+      <SafeAreaView
+        edges={["top"]}
+        style={styles.top}
+        pointerEvents="box-none"
+        onLayout={(e) => setBannerBottom(e.nativeEvent.layout.height)}
+      >
         <Animated.View
           entering={reduce ? undefined : DROP_IN}
           style={[styles.banner, { backgroundColor: bg, shadowColor: theme.shadow }, popStyle]}
@@ -293,9 +309,7 @@ export default function JourneyScreen() {
         stops={SHEET_STOPS}
         initial={0}
         snap={snapTo}
-        onSnap={(i) => {
-          sheetAt.current = i;
-        }}
+        onSnap={sheetTo}
         // Bottom right, just above the sheet, where every other map keeps it.
         accessory={
           follow === null && (

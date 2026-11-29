@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   androidPose,
   DECLINATION,
+  enterMs,
   HOLD_MS,
   LOOK_PITCH,
+  LOOK_ZOOM_FAR,
+  LOOK_ZOOM_NEAR,
   LOWERED,
   type Look,
   type LookEvent,
   lookCenter,
+  lookFrame,
   lookStep,
+  lookZoom,
   nextLift,
   type Pose,
   pitchFor,
@@ -194,6 +199,62 @@ describe("lookStep", () => {
   });
 });
 
+describe("enterMs", () => {
+  it("takes half a second, and up to 0.9 s for a wide turn, either way round", () => {
+    expect(enterMs(0)).toBe(500);
+    expect(enterMs(60)).toBe(500);
+    expect(enterMs(-135)).toBe(675);
+    expect(enterMs(180)).toBe(900);
+    // Never faster than 200° a second.
+    for (const turn of [100, 120, 150, 180]) expect(turn / (enterMs(turn) / 1000)).toBeLessThanOrEqual(200);
+  });
+});
+
+describe("lookFrame", () => {
+  it("puts the rider low in the map left free, and the turn a third down it", () => {
+    // 800 points tall, a 150-point banner and a 180-point card: 470 free, from 150 to 620.
+    const frame = lookFrame(800, 150, 180);
+    expect(frame.rider + 400).toBeCloseTo(150 + 470 * 0.85, 6);
+    expect(frame.turn + 400).toBeCloseTo(150 + 470 / 3, 6);
+  });
+
+  it("keeps the rider above a sheet raised to the middle of the screen", () => {
+    const sheetTop = 800 * 0.55;
+    const frame = lookFrame(800, 150, 800 * 0.45);
+    expect(frame.rider + 400).toBeLessThan(sheetTop);
+    expect(frame.rider + 400).toBeGreaterThan(sheetTop - 60);
+  });
+
+  it("falls back to a bare map's frame when the sheet covers nearly everything", () => {
+    expect(lookFrame(800, 150, 800 * 0.85)).toEqual(lookFrame(800));
+  });
+});
+
+describe("lookZoom", () => {
+  const frame = lookFrame(800, 150, 180);
+  const zoom = (ahead?: number) => lookZoom(ahead, 25.0478, 50, 800, frame);
+
+  it("is the wide zoom with no turn known, and for a turn far ahead", () => {
+    expect(zoom()).toBe(LOOK_ZOOM_FAR);
+    expect(zoom(400)).toBe(LOOK_ZOOM_FAR);
+  });
+
+  it("closes in as the turn nears, down to the near zoom", () => {
+    expect(zoom(100)).toBeGreaterThan(zoom(130));
+    expect(zoom(100)).toBeLessThan(LOOK_ZOOM_NEAR);
+    expect(zoom(20)).toBe(LOOK_ZOOM_NEAR);
+    expect(zoom(0)).toBe(LOOK_ZOOM_NEAR);
+  });
+
+  it("puts the turn on its line: the center it gives is the right distance from the rider", () => {
+    // At the fitted zoom, the ground between the rider's line and the turn's line is the distance to the turn.
+    const rider = { lat: 25.0478, lon: 121.517 };
+    const z = zoom(100);
+    const north = (below: number) => (lookCenter(rider, 0, 50, 800, z, below)[1] - rider.lat) * 111_319.5;
+    expect(north(frame.rider) - north(frame.turn)).toBeCloseTo(100, 0);
+  });
+});
+
 describe("lookCenter", () => {
   const rider = { lat: 25.0478, lon: 121.517 };
   const metersFrom = ([lon, lat]: [number, number]) => ({
@@ -201,17 +262,21 @@ describe("lookCenter", () => {
     east: (lon - rider.lon) * 111_319.5 * Math.cos((rider.lat * Math.PI) / 180),
   });
 
-  it("puts the rider a sixth of the screen below the middle of a flat map", () => {
+  it("puts the rider below the middle of a flat map by the points asked", () => {
     // 800 points tall at z17.5: 0.383 m a point, so 133 points is 51 m.
-    const { north, east } = metersFrom(lookCenter(rider, 0, 0, 800, 17.5));
+    const { north, east } = metersFrom(lookCenter(rider, 0, 0, 800, 17.5, 800 / 6));
     expect(north).toBeCloseTo(51, 0);
     expect(east).toBeCloseTo(0, 6);
   });
 
   it("looks further ahead on a tilted map, along the heading", () => {
     // Tilted 50°, the ground is foreshortened: the same 133 points cover 70 m with MapLibre's camera.
-    const { north, east } = metersFrom(lookCenter(rider, 90, 50, 800, 17.5));
+    const { north, east } = metersFrom(lookCenter(rider, 90, 50, 800, 17.5, 800 / 6));
     expect(east).toBeCloseTo(70, 0);
     expect(north).toBeCloseTo(0, 6);
+  });
+
+  it("centers behind the rider when they stand above the middle", () => {
+    expect(metersFrom(lookCenter(rider, 0, 50, 800, 17.5, -50)).north).toBeLessThan(0);
   });
 });

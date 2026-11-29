@@ -105,13 +105,16 @@ export function RouteCard({
       ]}
     >
       <View style={styles.top}>
-        <RoutePlate
-          mode={dep.mode}
-          shortName={routeName(dep.routeShortName, dep.routeShortNameEn, locale)}
-          trainClass={dep.trainClass}
-          color={dep.routeColor}
-        />
         <View style={styles.flex}>
+          {/* The plate has its own row: beside the destination, each line name's width moved it. */}
+          <View style={styles.plateRow}>
+            <RoutePlate
+              mode={dep.mode}
+              shortName={routeName(dep.routeShortName, dep.routeShortNameEn, locale)}
+              trainClass={dep.trainClass}
+              color={dep.routeColor}
+            />
+          </View>
           <ThemedText type="headline" lang="zh" numberOfLines={2}>
             {headsign ? t("line.to", { headsign }) : t(`leg.${dep.mode}`)}
           </ThemedText>
@@ -192,6 +195,7 @@ const styles = StyleSheet.create({
   inline: { flexDirection: "row", alignItems: "center", gap: 5 },
   card: { borderRadius: 16, borderWidth: 1.5, padding: 14, paddingBottom: 6, gap: 4 },
   top: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  plateRow: { flexDirection: "row", marginBottom: 4 },
   plate: {
     flexDirection: "row",
     alignItems: "center",

@@ -1,6 +1,14 @@
 import type { LegMode } from "@twc/contracts";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
-import { type ColorValue, Image, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
+import {
+  type ColorValue,
+  Image,
+  type ImageStyle,
+  Platform,
+  type StyleProp,
+  useWindowDimensions,
+  type ViewStyle,
+} from "react-native";
 
 /** SF Symbols on iOS, the matching Material Symbols on Android. */
 export const ICONS = {
@@ -127,6 +135,7 @@ export function Icon({
   color: ColorValue;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { fontScale } = useWindowDimensions();
   const glyph = GLYPH_OF[name];
   if (glyph)
     return (
@@ -137,5 +146,16 @@ export function Icon({
       />
     );
   const [ios, android] = ICONS[name];
+  // Android draws the symbol as text, which grows with the system font size while its box does not:
+  // at 1.3 the glyph was cut off. Asking for size / fontScale draws it at exactly `size` again.
+  if (Platform.OS === "android")
+    return (
+      <SymbolView
+        name={{ ios, android }}
+        size={size / fontScale}
+        tintColor={color}
+        style={[{ width: size, height: size }, style]}
+      />
+    );
   return <SymbolView name={{ ios, android }} size={size} tintColor={color} style={style} />;
 }

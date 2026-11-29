@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { goBack, PrimaryButton } from "@/components/form";
 import { Icon, type IconName } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
@@ -34,6 +34,10 @@ export default function WalkScreen() {
   const fix = useLiveFix();
   const { route, path, progress: p, arrived, rerouting, nextStep, afterNext, ahead, onto } = useWalkGuidance(fix, to);
   const [follow, setFollow] = useState<TrackUserLocation | null>("heading");
+  // How much of the map the banner and the card cover, for the lifted view's framing.
+  const insets = useSafeAreaInsets();
+  const [bannerBottom, setBannerBottom] = useState(0);
+  const [cardHeight, setCardHeight] = useState(0);
   const done = arrived;
   const minutes = p ? Math.max(1, Math.round(p.remainingSeconds / 60)) : undefined;
 
@@ -62,6 +66,8 @@ export default function WalkScreen() {
         follow={follow}
         onFollowChange={setFollow}
         lift={!done}
+        ahead={p?.next?.meters ?? p?.remainingMeters}
+        covered={{ top: bannerBottom, bottom: cardHeight + 8 + insets.bottom }}
       >
         {ahead && ahead.length > 1 && (
           <GeoJSONSource
@@ -102,7 +108,12 @@ export default function WalkScreen() {
         </Marker>
       </TransitMap>
 
-      <SafeAreaView edges={["top"]} style={styles.top} pointerEvents="box-none">
+      <SafeAreaView
+        edges={["top"]}
+        style={styles.top}
+        pointerEvents="box-none"
+        onLayout={(e) => setBannerBottom(e.nativeEvent.layout.height)}
+      >
         <View
           style={[styles.banner, { backgroundColor: banner.bg, shadowColor: theme.shadow }]}
           accessibilityLiveRegion="polite"
@@ -131,7 +142,10 @@ export default function WalkScreen() {
             <MapButton icon="locate" onPress={() => setFollow("heading")} accessibilityLabel={t("walk.recenter")} />
           </View>
         )}
-        <View style={[styles.card, { backgroundColor: theme.sheet, shadowColor: theme.shadow }]}>
+        <View
+          style={[styles.card, { backgroundColor: theme.sheet, shadowColor: theme.shadow }]}
+          onLayout={(e) => setCardHeight(e.nativeEvent.layout.height)}
+        >
           {!done && p && minutes !== undefined && (
             <View style={styles.row}>
               <View style={styles.flex}>
