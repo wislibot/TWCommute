@@ -77,23 +77,37 @@ const initial = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? "
 export function PlaceButtons({
   here,
   before,
+  compact,
 }: {
   here: { lat: number; lon: number } | null;
   /** Runs before any button navigates: the profile sheet closes itself first. */
   before?: () => void;
+  /**
+   * On the map's sheet: one group in the middle with a single button after the places, Add while
+   * there is room and Edit once the row is full. Until then a long press on a place edits.
+   */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const saved = useSettings((s) => s.savedPlaces);
   const from = useFrom(here);
+  const room = saved.length < FREE_PLACES;
+  const alone = compact && saved.length === 0;
   return (
-    <View style={[styles.buttons, saved.length < FREE_PLACES - 1 && styles.buttonsStart]}>
+    <View
+      style={[
+        styles.buttons,
+        compact ? room && styles.buttonsCenter : saved.length < FREE_PLACES - 1 && styles.buttonsStart,
+      ]}
+    >
       {saved.map((place) => (
         <PlaceButton key={place.id} place={place} from={from} before={before} />
       ))}
-      {saved.length < FREE_PLACES && (
+      {room && (
         <RoundPlace
           icon="plus"
-          label={t("home.add")}
+          label={alone ? t("home.addPlace") : t("home.add")}
+          wide={alone}
           outline
           onPress={() => {
             before?.();
@@ -102,7 +116,7 @@ export function PlaceButtons({
           a11y={t("home.addPlace")}
         />
       )}
-      {saved.length > 0 && (
+      {saved.length > 0 && !(compact && room) && (
         <RoundPlace
           icon="tune"
           label={t("home.edit")}
@@ -154,6 +168,7 @@ function RoundPlace({
   icon,
   initial: letter,
   label,
+  wide,
   outline,
   onPress,
   onLongPress,
@@ -164,6 +179,8 @@ function RoundPlace({
   /** A letter in place of the icon: a saved place's first. */
   initial?: string;
   label: string;
+  /** Room for a longer label, for a button alone in its row. */
+  wide?: boolean;
   outline?: boolean;
   onPress: () => void;
   onLongPress?: () => void;
@@ -177,7 +194,7 @@ function RoundPlace({
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      style={({ pressed: down }) => [styles.round, down && pressed]}
+      style={({ pressed: down }) => [styles.round, wide && styles.roundWide, down && pressed]}
     >
       <View
         style={[
@@ -193,7 +210,7 @@ function RoundPlace({
           <ThemedText style={[styles.initial, { color: theme.brandOnTint }]}>{letter}</ThemedText>
         )}
       </View>
-      <ThemedText type="smallBold" numberOfLines={1} style={styles.roundLabel}>
+      <ThemedText type="smallBold" numberOfLines={1} style={!wide && styles.roundLabel}>
         {label}
       </ThemedText>
       {children}
@@ -364,7 +381,10 @@ const styles = StyleSheet.create({
   buttons: { flexDirection: "row", justifyContent: "space-between" },
   // With one or no places the buttons sit together on the left instead of spreading apart.
   buttonsStart: { justifyContent: "flex-start", gap: 16 },
+  // On the map's sheet, while there is room for another place, they sit together in the middle.
+  buttonsCenter: { justifyContent: "center", gap: 16 },
   round: { alignItems: "center", gap: 4, width: 76 },
+  roundWide: { width: 160 },
   roundLabel: { maxWidth: 76 },
   initial: { fontSize: 24, lineHeight: 30, fontWeight: 800 },
   roundFace: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },

@@ -36,7 +36,10 @@ import { missionDone, stir, stirOnScroll, useIntro } from "@/lib/intro";
 import { useSettings } from "@/lib/store";
 import { positionAt } from "@/lib/vehicles";
 
-/** The sheet's resting heights: the map nearly whole, half and half, the list nearly whole. */
+/**
+ * The sheet's resting heights: the map nearly whole, half and half, the list nearly whole. The first
+ * stands in until the header is measured: the lowest stop ends right under the places.
+ */
 const STOPS = [0.3, 0.56, 0.92];
 const FULL = STOPS.length - 1;
 
@@ -54,6 +57,9 @@ export function MapHome() {
   const here = useHere();
   const { target } = here;
   const [stop, setStop] = useState(1);
+  // At its lowest the sheet shows search and the places whole, and nothing of the list cut under them.
+  const [header, setHeader] = useState(0);
+  const stops = header ? [(header + insets.bottom) / height, ...STOPS.slice(1)] : STOPS;
   // The Map pill shows while the list is up, except while the rider reads on down it (components/home/rise).
   const listY = useSharedValue(0);
   const { reading, reset } = useReading(listY);
@@ -67,7 +73,7 @@ export function MapHome() {
   // The chip picked under the map shows only that kind on it: its stops and vehicles, or the docks.
   const filter = useHomeFilter((s) => s.filter);
   // What is on screen, as on the full map: panning shows that area's stops, vehicles and docks.
-  const { zoom, rawZoom, box, stops: areaStops, onRegionDidChange } = useMapArea(STOPS[stop]);
+  const { zoom, rawZoom, box, stops: areaStops, onRegionDidChange } = useMapArea(stops[stop]);
   const vehicleBox = box ? (rawZoom >= MIN_VEHICLE_ZOOM ? box : null) : target && bboxAround(target, 0.02);
   const vehicles = useVehicles(filter !== "bike" ? vehicleBox : null);
   const shownVehicles = useMemo(
@@ -114,7 +120,7 @@ export function MapHome() {
   // Center in the map left above the sheet, not behind it.
   const recenter = (at: number) => {
     if (lat === undefined || lon === undefined) return;
-    const padding = { top: insets.top, bottom: height * (STOPS[at] as number), left: 0, right: 0 };
+    const padding = { top: insets.top, bottom: height * (stops[at] as number), left: 0, right: 0 };
     camera.current?.flyTo({ center: [lon, lat], zoom: 15, padding });
   };
   // The intro starts with the sheet halfway, so the map shows (Settings can start it with the list up).
@@ -131,7 +137,7 @@ export function MapHome() {
     const m = map.current;
     if (!m || !target) return null;
     const top = insets.top + 100;
-    const bottom = height * (1 - (STOPS[stop] as number)) - 40;
+    const bottom = height * (1 - (stops[stop] as number)) - 40;
     const inView = async (lon: number, lat: number) => {
       const [x, y] = await m.project([lon, lat]);
       return x > 40 && x < width - 40 && y > top && y < bottom ? { x, y } : null;
@@ -160,7 +166,7 @@ export function MapHome() {
   });
   useIntroFinder("place", () => measureSpot(placesRef.current, 4, 24));
   useIntroFinder("sheetUp", () =>
-    stop === FULL ? null : { x: 16, y: height * (1 - (STOPS[stop] as number)) - 8, w: width - 32, h: 30, r: 15 },
+    stop === FULL ? null : { x: 16, y: height * (1 - (stops[stop] as number)) - 8, w: width - 32, h: 30, r: 15 },
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: recenter reads exactly these values.
@@ -217,9 +223,11 @@ export function MapHome() {
       )}
 
       <BottomSheet
-        stops={STOPS}
+        stops={stops}
         initial={1}
         divider
+        onHeaderHeight={setHeader}
+        fadeBody
         snap={stop}
         onSnap={(i) => {
           setStop(i);
@@ -255,7 +263,7 @@ export function MapHome() {
           <>
             <SearchBar />
             <View ref={placesRef} collapsable={false}>
-              <PlaceButtons here={target} />
+              <PlaceButtons here={target} compact />
             </View>
           </>
         }

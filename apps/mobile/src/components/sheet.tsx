@@ -39,6 +39,8 @@ export function BottomSheet({
   onSnap,
   scrollY: sharedScrollY,
   onDrag,
+  onHeaderHeight,
+  fadeBody,
 }: {
   header: ReactNode;
   children: ReactNode;
@@ -55,6 +57,10 @@ export function BottomSheet({
   scrollY?: SharedValue<number>;
   /** A drag of the sheet started (true) or let go (false). */
   onDrag?: (dragging: boolean) => void;
+  /** The header's height once it is laid out, for a lowest stop that ends right under it. */
+  onHeaderHeight?: (height: number) => void;
+  /** Fade the list out as the sheet comes down to its lowest stop, where only the header shows. */
+  fadeBody?: boolean;
 }) {
   const theme = useTheme();
   const reduced = useReducedMotion();
@@ -138,6 +144,9 @@ export function BottomSheet({
     bottom: height.value,
     opacity: interpolate(height.value, [highest - 120, highest - 40], [1, 0], Extrapolation.CLAMP),
   }));
+  const fade = useAnimatedStyle(() => ({
+    opacity: fadeBody ? interpolate(height.value, [lowest, lowest + 48], [0, 1], Extrapolation.CLAMP) : 1,
+  }));
 
   return (
     <>
@@ -154,17 +163,21 @@ export function BottomSheet({
             animated,
           ]}
         >
-          <View
-            style={[
-              styles.header,
-              divider && { borderBottomColor: theme.border, borderBottomWidth: StyleSheet.hairlineWidth },
-            ]}
-          >
+          <View onLayout={onHeaderHeight && ((e) => onHeaderHeight(e.nativeEvent.layout.height))} style={styles.header}>
             <View style={[styles.grabber, { backgroundColor: theme.textTertiary }]} />
             {header}
           </View>
           <SheetContext.Provider value={{ scrollY, native, scrolls }}>
-            <View style={styles.body}>{children}</View>
+            {/* The line is the list's top edge, so it fades with the list. */}
+            <Animated.View
+              style={[
+                styles.body,
+                divider && { borderTopColor: theme.border, borderTopWidth: StyleSheet.hairlineWidth },
+                fade,
+              ]}
+            >
+              {children}
+            </Animated.View>
           </SheetContext.Provider>
         </Animated.View>
       </GestureDetector>
