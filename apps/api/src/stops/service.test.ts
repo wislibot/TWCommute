@@ -68,6 +68,22 @@ function deps(
 }
 
 describe("stopDepartures", () => {
+  it("gives a metro platform its station's exits, and a bus stop none", async () => {
+    const d = deps([], async () => []);
+    const bus = await stopDepartures("tw:TPE15209", d);
+    expect(bus?.exits).toBeUndefined();
+    // Buses at this pole drive off east; its twin across Zhongxiao Road would say 270.
+    expect(bus?.stop.bearing).toBe(90);
+    const metro = board([]);
+    if (metro.stop)
+      Object.assign(metro.stop, { gtfsId: "trtc:R02_UP", name: "象山-上行月臺(淡水信義線)", vehicleMode: "SUBWAY" });
+    d.otp.query.mockResolvedValue(metro);
+    const exits = (await stopDepartures("trtc:R02_UP", d))?.exits ?? [];
+    expect(exits.map((e) => e.ref)).toEqual(["1", "2", "3"]);
+    // TDX puts Xiangshan's exit 2 three kilometres away; the file has it where it is.
+    for (const e of exits) expect(Math.hypot(e.lat - 25.033, e.lon - 121.57)).toBeLessThan(0.005);
+  });
+
   it("asks once per route and direction, with the trip-leg key, and marks only the first departure live", async () => {
     const d = deps(
       [stoptime("TPE103070_0", "09:20"), stoptime("TPE103070_0", "09:05"), stoptime("TPE104710_1", "09:10")],

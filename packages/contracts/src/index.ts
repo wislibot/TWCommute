@@ -237,6 +237,8 @@ export const StopSummary = z.object({
   lat: z.number(),
   lon: z.number(),
   distanceMeters: z.number().optional(),
+  /** The way buses drive off from this pole, in degrees clockwise from north (one of eight). */
+  bearing: z.number().optional(),
   modes: z.array(LegMode).default([]),
 });
 export type StopSummary = z.infer<typeof StopSummary>;
@@ -281,9 +283,21 @@ export const Departure = z.object({
 });
 export type Departure = z.infer<typeof Departure>;
 
+/** A station's way in from the street. */
+export const StationExit = z.object({
+  /** As signed at the entrance ("3", "M1", "2A"); empty for a station's one unnumbered exit. */
+  ref: z.string(),
+  lat: z.number(),
+  lon: z.number(),
+  lift: z.boolean(),
+});
+export type StationExit = z.infer<typeof StationExit>;
+
 export const DepartureBoard = z.object({
   stop: StopSummary,
   departures: z.array(Departure),
+  /** The exits of the station this platform belongs to: metro and high-speed rail only. */
+  exits: z.array(StationExit).optional(),
 });
 export type DepartureBoard = z.infer<typeof DepartureBoard>;
 

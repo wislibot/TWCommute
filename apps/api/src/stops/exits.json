@@ -1,0 +1,1337 @@
+[
+  {
+    "name": "頂埔",
+    "ids": ["trtc:BL01_DN", "trtc:BL01_UP", "tw:NTMC_LB01"],
+    "exits": [
+      { "ref": "1", "lat": 24.959327, "lon": 121.418336, "lift": true },
+      { "ref": "2", "lat": 24.95931, "lon": 121.419, "lift": false },
+      { "ref": "3", "lat": 24.959503, "lon": 121.41928, "lift": true },
+      { "ref": "4", "lat": 24.96039, "lon": 121.4201, "lift": true }
+    ]
+  },
+  {
+    "name": "永寧",
+    "ids": ["trtc:BL02_DN", "trtc:BL02_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.966714, "lon": 121.435254, "lift": true },
+      { "ref": "2", "lat": 24.966019, "lon": 121.435795, "lift": true },
+      { "ref": "3", "lat": 24.967252, "lon": 121.437111, "lift": false },
+      { "ref": "4", "lat": 24.967191, "lon": 121.436412, "lift": false }
+    ]
+  },
+  {
+    "name": "土城",
+    "ids": ["trtc:BL03_DN", "trtc:BL03_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.973251, "lon": 121.444173, "lift": true },
+      { "ref": "2", "lat": 24.972663, "lon": 121.443671, "lift": false },
+      { "ref": "3", "lat": 24.973714, "lon": 121.445266, "lift": false }
+    ]
+  },
+  {
+    "name": "海山",
+    "ids": ["trtc:BL04_DN", "trtc:BL04_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.985402, "lon": 121.448642, "lift": false },
+      { "ref": "2", "lat": 24.985367, "lon": 121.448983, "lift": true },
+      { "ref": "3", "lat": 24.98609, "lon": 121.449127, "lift": false }
+    ]
+  },
+  {
+    "name": "亞東醫院",
+    "ids": ["trtc:BL05_DN", "trtc:BL05_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.998933, "lon": 121.452581, "lift": false },
+      { "ref": "2", "lat": 24.998252, "lon": 121.452388, "lift": false },
+      { "ref": "3", "lat": 24.998875, "lon": 121.45287, "lift": true }
+    ]
+  },
+  {
+    "name": "府中",
+    "ids": ["trtc:BL06_DN", "trtc:BL06_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.008486, "lon": 121.459077, "lift": true },
+      { "ref": "2", "lat": 25.008943, "lon": 121.459501, "lift": false },
+      { "ref": "3", "lat": 25.009147, "lon": 121.458961, "lift": false }
+    ]
+  },
+  {
+    "name": "板橋",
+    "ids": ["trtc:BL07_DN", "trtc:BL07_UP", "tw:NTMC_Y16"],
+    "exits": [
+      { "ref": "1", "lat": 25.013377, "lon": 121.461797, "lift": false },
+      { "ref": "2", "lat": 25.013221, "lon": 121.462603, "lift": false },
+      { "ref": "3", "lat": 25.014545, "lon": 121.462661, "lift": true },
+      { "ref": "4", "lat": 25.015105, "lon": 121.464938, "lift": true },
+      { "ref": "5", "lat": 25.015502, "lon": 121.464312, "lift": true }
+    ]
+  },
+  {
+    "name": "新埔",
+    "ids": ["trtc:BL08_DN", "trtc:BL08_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.023095, "lon": 121.467553, "lift": false },
+      { "ref": "2", "lat": 25.0222, "lon": 121.468176, "lift": false },
+      { "ref": "3", "lat": 25.022942, "lon": 121.468562, "lift": false },
+      { "ref": "4", "lat": 25.023638, "lon": 121.468728, "lift": true },
+      { "ref": "5", "lat": 25.024163, "lon": 121.468138, "lift": true }
+    ]
+  },
+  {
+    "name": "江子翠",
+    "ids": ["trtc:BL09_DN", "trtc:BL09_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.030298, "lon": 121.471914, "lift": false },
+      { "ref": "2", "lat": 25.029782, "lon": 121.471903, "lift": false },
+      { "ref": "3", "lat": 25.029459, "lon": 121.472156, "lift": true },
+      { "ref": "4", "lat": 25.029763, "lon": 121.472719, "lift": false },
+      { "ref": "5", "lat": 25.031027, "lon": 121.473609, "lift": false },
+      { "ref": "6", "lat": 25.031095, "lon": 121.473126, "lift": false }
+    ]
+  },
+  {
+    "name": "龍山寺",
+    "ids": ["trtc:BL10_DN", "trtc:BL10_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.035484, "lon": 121.49953, "lift": true },
+      { "ref": "2", "lat": 25.035109, "lon": 121.499798, "lift": false },
+      { "ref": "3", "lat": 25.035421, "lon": 121.501622, "lift": false }
+    ]
+  },
+  {
+    "name": "西門",
+    "ids": ["trtc:BL11_DN", "trtc:BL11_UP", "trtc:G12_DN", "trtc:G12_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.042137, "lon": 121.507566, "lift": false },
+      { "ref": "2", "lat": 25.041545, "lon": 121.508435, "lift": false },
+      { "ref": "3", "lat": 25.041789, "lon": 121.508888, "lift": false },
+      { "ref": "4", "lat": 25.042203, "lon": 121.509006, "lift": true },
+      { "ref": "5", "lat": 25.042935, "lon": 121.508789, "lift": false },
+      { "ref": "6", "lat": 25.042573, "lon": 121.507602, "lift": true }
+    ]
+  },
+  {
+    "name": "台北車站",
+    "ids": ["trtc:BL12_DN", "trtc:BL12_UP", "trtc:R10_DN", "trtc:R10_UP", "tw:TYMC_A1"],
+    "exits": [
+      { "ref": "M1", "lat": 25.048232, "lon": 121.518193, "lift": false },
+      { "ref": "M2", "lat": 25.048159, "lon": 121.51908, "lift": true },
+      { "ref": "M3", "lat": 25.046337, "lon": 121.517882, "lift": false },
+      { "ref": "M4", "lat": 25.046485, "lon": 121.517345, "lift": true },
+      { "ref": "M5", "lat": 25.046755, "lon": 121.516246, "lift": false },
+      { "ref": "M6", "lat": 25.046234, "lon": 121.516787, "lift": false },
+      { "ref": "M7", "lat": 25.046077, "lon": 121.518643, "lift": false },
+      { "ref": "M8", "lat": 25.045876, "lon": 121.517555, "lift": false },
+      { "ref": "1", "lat": 25.04855, "lon": 121.51493, "lift": true },
+      { "ref": "2", "lat": 25.04887, "lon": 121.51453, "lift": true },
+      { "ref": "3", "lat": 25.04898, "lon": 121.51364, "lift": true },
+      { "ref": "4", "lat": 25.04864, "lon": 121.51355, "lift": true },
+      { "ref": "5", "lat": 25.04897, "lon": 121.5127, "lift": true },
+      { "ref": "6", "lat": 25.04945, "lon": 121.51207, "lift": true },
+      { "ref": "7", "lat": 25.04928, "lon": 121.51196, "lift": true }
+    ]
+  },
+  {
+    "name": "善導寺",
+    "ids": ["trtc:BL13_DN", "trtc:BL13_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.045097, "lon": 121.523009, "lift": false },
+      { "ref": "2", "lat": 25.044721, "lon": 121.522997, "lift": false },
+      { "ref": "3", "lat": 25.044568, "lon": 121.523734, "lift": true },
+      { "ref": "4", "lat": 25.044111, "lon": 121.524217, "lift": false },
+      { "ref": "5", "lat": 25.044256, "lon": 121.52482, "lift": false },
+      { "ref": "6", "lat": 25.044632, "lon": 121.524898, "lift": false }
+    ]
+  },
+  {
+    "name": "忠孝新生",
+    "ids": ["trtc:BL14_DN", "trtc:BL14_UP", "trtc:O07_DN", "trtc:O07_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.042784, "lon": 121.531829, "lift": false },
+      { "ref": "2", "lat": 25.042103, "lon": 121.532065, "lift": true },
+      { "ref": "3", "lat": 25.041783, "lon": 121.53368, "lift": false },
+      { "ref": "4", "lat": 25.042458, "lon": 121.533213, "lift": false },
+      { "ref": "5", "lat": 25.041214, "lon": 121.532232, "lift": false },
+      { "ref": "6", "lat": 25.040791, "lon": 121.533068, "lift": false },
+      { "ref": "7", "lat": 25.041729, "lon": 121.533068, "lift": false }
+    ]
+  },
+  {
+    "name": "忠孝復興",
+    "ids": ["trtc:BL15_DN", "trtc:BL15_UP", "trtc:BR10_DN", "trtc:BR10_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.041797, "lon": 121.543143, "lift": false },
+      { "ref": "2", "lat": 25.041458, "lon": 121.543479, "lift": true },
+      { "ref": "3", "lat": 25.041467, "lon": 121.544806, "lift": false },
+      { "ref": "4", "lat": 25.041772, "lon": 121.54506, "lift": false },
+      { "ref": "5", "lat": 25.041907, "lon": 121.543948, "lift": false }
+    ]
+  },
+  {
+    "name": "忠孝敦化",
+    "ids": ["trtc:BL16_DN", "trtc:BL16_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.041642, "lon": 121.550578, "lift": false },
+      { "ref": "2", "lat": 25.041632, "lon": 121.551694, "lift": true },
+      { "ref": "3", "lat": 25.041294, "lon": 121.55158, "lift": false },
+      { "ref": "4", "lat": 25.04135, "lon": 121.550567, "lift": false },
+      { "ref": "5", "lat": 25.041238, "lon": 121.549824, "lift": false },
+      { "ref": "6", "lat": 25.041029, "lon": 121.549174, "lift": false },
+      { "ref": "7", "lat": 25.041661, "lon": 121.549913, "lift": false },
+      { "ref": "8", "lat": 25.041928, "lon": 121.549194, "lift": false }
+    ]
+  },
+  {
+    "name": "國父紀念館",
+    "ids": ["trtc:BL17_DN", "trtc:BL17_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.041707, "lon": 121.556678, "lift": false },
+      { "ref": "2", "lat": 25.041029, "lon": 121.556704, "lift": false },
+      { "ref": "3", "lat": 25.041129, "lon": 121.558041, "lift": false },
+      { "ref": "4", "lat": 25.04117, "lon": 121.558539, "lift": true },
+      { "ref": "5", "lat": 25.041513, "lon": 121.558043, "lift": false }
+    ]
+  },
+  {
+    "name": "市政府",
+    "ids": ["trtc:BL18_DN", "trtc:BL18_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.041408, "lon": 121.565459, "lift": false },
+      { "ref": "2", "lat": 25.040971, "lon": 121.565062, "lift": true },
+      { "ref": "3", "lat": 25.040903, "lon": 121.567149, "lift": false },
+      { "ref": "4", "lat": 25.041263, "lon": 121.567181, "lift": false }
+    ]
+  },
+  {
+    "name": "永春",
+    "ids": ["trtc:BL19_DN", "trtc:BL19_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.040995, "lon": 121.57512, "lift": false },
+      { "ref": "2", "lat": 25.040709, "lon": 121.575316, "lift": false },
+      { "ref": "3", "lat": 25.040704, "lon": 121.576155, "lift": false },
+      { "ref": "4", "lat": 25.040699, "lon": 121.576574, "lift": false },
+      { "ref": "5", "lat": 25.040961, "lon": 121.576622, "lift": true }
+    ]
+  },
+  {
+    "name": "後山埤",
+    "ids": ["trtc:BL20_DN", "trtc:BL20_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.044422, "lon": 121.58141, "lift": false },
+      { "ref": "2", "lat": 25.043703, "lon": 121.581854, "lift": false },
+      { "ref": "3", "lat": 25.045232, "lon": 121.583277, "lift": true },
+      { "ref": "4", "lat": 25.045589, "lon": 121.582456, "lift": false }
+    ]
+  },
+  {
+    "name": "昆陽",
+    "ids": ["trtc:BL21_DN", "trtc:BL21_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.050319, "lon": 121.592726, "lift": false },
+      { "ref": "2", "lat": 25.050402, "lon": 121.592825, "lift": false },
+      { "ref": "3", "lat": 25.050599, "lon": 121.59363, "lift": false },
+      { "ref": "4", "lat": 25.050572, "lon": 121.593799, "lift": false }
+    ]
+  },
+  {
+    "name": "南港",
+    "ids": ["trtc:BL22_DN", "trtc:BL22_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.051911, "lon": 121.606357, "lift": false },
+      { "ref": "2", "lat": 25.052025, "lon": 121.60743, "lift": true }
+    ]
+  },
+  {
+    "name": "南港展覽館",
+    "ids": ["trtc:BL23_DN", "trtc:BL23_UP", "trtc:BR24_DN", "trtc:BR24_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.055959, "lon": 121.617208, "lift": true },
+      { "ref": "2", "lat": 25.055308, "lon": 121.616984, "lift": false },
+      { "ref": "2A", "lat": 25.05524, "lon": 121.617043, "lift": true },
+      { "ref": "3", "lat": 25.055123, "lon": 121.618239, "lift": false },
+      { "ref": "4", "lat": 25.055377, "lon": 121.618286, "lift": false },
+      { "ref": "5", "lat": 25.054917, "lon": 121.616861, "lift": true },
+      { "ref": "6", "lat": 25.054739, "lon": 121.618183, "lift": false },
+      { "ref": "7", "lat": 25.054035, "lon": 121.618148, "lift": false }
+    ]
+  },
+  {
+    "name": "動物園",
+    "ids": ["trtc:BR01_DN", "trtc:BR01_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.998299, "lon": 121.579942, "lift": true },
+      { "ref": "2", "lat": 24.997971, "lon": 121.579321, "lift": true }
+    ]
+  },
+  {
+    "name": "木柵",
+    "ids": ["trtc:BR02_DN", "trtc:BR02_UP"],
+    "exits": [{ "ref": "", "lat": 24.998174, "lon": 121.573417, "lift": false }]
+  },
+  {
+    "name": "萬芳社區",
+    "ids": ["trtc:BR03_DN", "trtc:BR03_UP"],
+    "exits": [{ "ref": "", "lat": 24.99864, "lon": 121.568452, "lift": false }]
+  },
+  {
+    "name": "萬芳醫院",
+    "ids": ["trtc:BR04_DN", "trtc:BR04_UP"],
+    "exits": [{ "ref": "", "lat": 24.999383, "lon": 121.557737, "lift": true }]
+  },
+  {
+    "name": "辛亥",
+    "ids": ["trtc:BR05_DN", "trtc:BR05_UP"],
+    "exits": [{ "ref": "", "lat": 25.005119, "lon": 121.557021, "lift": false }]
+  },
+  {
+    "name": "麟光",
+    "ids": ["trtc:BR06_DN", "trtc:BR06_UP"],
+    "exits": [{ "ref": "", "lat": 25.018554, "lon": 121.558606, "lift": false }]
+  },
+  {
+    "name": "六張犁",
+    "ids": ["trtc:BR07_DN", "trtc:BR07_UP"],
+    "exits": [{ "ref": "", "lat": 25.023852, "lon": 121.552737, "lift": true }]
+  },
+  {
+    "name": "科技大樓",
+    "ids": ["trtc:BR08_DN", "trtc:BR08_UP"],
+    "exits": [{ "ref": "", "lat": 25.026154, "lon": 121.543636, "lift": true }]
+  },
+  {
+    "name": "大安",
+    "ids": ["trtc:BR09_DN", "trtc:BR09_UP", "trtc:R05_DN", "trtc:R05_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033619, "lon": 121.541982, "lift": false },
+      { "ref": "2", "lat": 25.033667, "lon": 121.541763, "lift": false },
+      { "ref": "3", "lat": 25.033241, "lon": 121.54233, "lift": true },
+      { "ref": "4", "lat": 25.033172, "lon": 121.544012, "lift": false },
+      { "ref": "5", "lat": 25.032867, "lon": 121.54386, "lift": false },
+      { "ref": "6", "lat": 25.034137, "lon": 121.5438, "lift": false }
+    ]
+  },
+  {
+    "name": "南京復興",
+    "ids": ["trtc:BR11_DN", "trtc:BR11_UP", "trtc:G16_DN", "trtc:G16_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.052709, "lon": 121.542323, "lift": true },
+      { "ref": "2", "lat": 25.051748, "lon": 121.541863, "lift": true },
+      { "ref": "3", "lat": 25.051719, "lon": 121.543237, "lift": false },
+      { "ref": "4", "lat": 25.051719, "lon": 121.543237, "lift": false },
+      { "ref": "5", "lat": 25.051687, "lon": 121.544594, "lift": false },
+      { "ref": "6", "lat": 25.052057, "lon": 121.544908, "lift": false },
+      { "ref": "7", "lat": 25.052252, "lon": 121.544371, "lift": true },
+      { "ref": "8", "lat": 25.052018, "lon": 121.543819, "lift": false }
+    ]
+  },
+  {
+    "name": "中山國中",
+    "ids": ["trtc:BR12_DN", "trtc:BR12_UP"],
+    "exits": [{ "ref": "", "lat": 25.060889, "lon": 121.544031, "lift": true }]
+  },
+  {
+    "name": "松山機場",
+    "ids": ["trtc:BR13_DN", "trtc:BR13_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.063631, "lon": 121.552043, "lift": true },
+      { "ref": "2", "lat": 25.063535, "lon": 121.550987, "lift": true },
+      { "ref": "3", "lat": 25.063006, "lon": 121.551717, "lift": true }
+    ]
+  },
+  {
+    "name": "大直",
+    "ids": ["trtc:BR14_DN", "trtc:BR14_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.080361, "lon": 121.546926, "lift": true },
+      { "ref": "2", "lat": 25.079584, "lon": 121.546823, "lift": false },
+      { "ref": "3", "lat": 25.07931, "lon": 121.546901, "lift": true }
+    ]
+  },
+  {
+    "name": "劍南路",
+    "ids": ["trtc:BR15_DN", "trtc:BR15_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.085174, "lon": 121.555226, "lift": true },
+      { "ref": "2", "lat": 25.084754, "lon": 121.555097, "lift": true },
+      { "ref": "3", "lat": 25.084484, "lon": 121.556098, "lift": false }
+    ]
+  },
+  {
+    "name": "西湖",
+    "ids": ["trtc:BR16_DN", "trtc:BR16_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.082339, "lon": 121.566647, "lift": true },
+      { "ref": "2", "lat": 25.082023, "lon": 121.567141, "lift": true }
+    ]
+  },
+  {
+    "name": "港墘",
+    "ids": ["trtc:BR17_DN", "trtc:BR17_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.080152, "lon": 121.57556, "lift": true },
+      { "ref": "2", "lat": 25.080065, "lon": 121.574704, "lift": true }
+    ]
+  },
+  {
+    "name": "文德",
+    "ids": ["trtc:BR18_DN", "trtc:BR18_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.078832, "lon": 121.585713, "lift": true },
+      { "ref": "2", "lat": 25.078408, "lon": 121.58447, "lift": true }
+    ]
+  },
+  {
+    "name": "內湖",
+    "ids": ["trtc:BR19_DN", "trtc:BR19_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.083745, "lon": 121.594266, "lift": true },
+      { "ref": "2", "lat": 25.083636, "lon": 121.594612, "lift": true }
+    ]
+  },
+  {
+    "name": "大湖公園",
+    "ids": ["trtc:BR20_DN", "trtc:BR20_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.083894, "lon": 121.602377, "lift": true },
+      { "ref": "2", "lat": 25.083675, "lon": 121.60221, "lift": true }
+    ]
+  },
+  {
+    "name": "葫洲",
+    "ids": ["trtc:BR21_DN", "trtc:BR21_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.07251, "lon": 121.608068, "lift": true },
+      { "ref": "2", "lat": 25.072534, "lon": 121.607197, "lift": true }
+    ]
+  },
+  {
+    "name": "東湖",
+    "ids": ["trtc:BR22_DN", "trtc:BR22_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.067202, "lon": 121.610979, "lift": true },
+      { "ref": "2", "lat": 25.067111, "lon": 121.611239, "lift": true },
+      { "ref": "3", "lat": 25.067053, "lon": 121.611724, "lift": true }
+    ]
+  },
+  {
+    "name": "南港軟體園區",
+    "ids": ["trtc:BR23_DN", "trtc:BR23_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.060373, "lon": 121.615875, "lift": true },
+      { "ref": "2", "lat": 25.059883, "lon": 121.616091, "lift": true }
+    ]
+  },
+  {
+    "name": "新店",
+    "ids": ["trtc:G01_DN", "trtc:G01_UP"],
+    "exits": [{ "ref": "", "lat": 24.958212, "lon": 121.53773, "lift": false }]
+  },
+  {
+    "name": "新店區公所",
+    "ids": ["trtc:G02_DN", "trtc:G02_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.967393, "lon": 121.541124, "lift": true },
+      { "ref": "2", "lat": 24.967986, "lon": 121.541845, "lift": false }
+    ]
+  },
+  {
+    "name": "小碧潭",
+    "ids": ["trtc:G03A_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.971684, "lon": 121.530311, "lift": true },
+      { "ref": "2", "lat": 24.973176, "lon": 121.530137, "lift": true }
+    ]
+  },
+  {
+    "name": "七張",
+    "ids": ["trtc:G03_DN", "trtc:G03_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.975025, "lon": 121.543068, "lift": false },
+      { "ref": "2", "lat": 24.97691, "lon": 121.542641, "lift": false }
+    ]
+  },
+  {
+    "name": "大坪林",
+    "ids": ["trtc:G04_DN", "trtc:G04_UP", "tw:NTMC_Y07"],
+    "exits": [
+      { "ref": "1", "lat": 24.982754, "lon": 121.540874, "lift": false },
+      { "ref": "2", "lat": 24.982051, "lon": 121.541619, "lift": false },
+      { "ref": "3", "lat": 24.983165, "lon": 121.541602, "lift": true },
+      { "ref": "4", "lat": 24.983539, "lon": 121.541405, "lift": false },
+      { "ref": "5", "lat": 24.982775, "lon": 121.543136, "lift": true }
+    ]
+  },
+  {
+    "name": "景美",
+    "ids": ["trtc:G05_DN", "trtc:G05_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.992133, "lon": 121.540693, "lift": true },
+      { "ref": "2", "lat": 24.993069, "lon": 121.541517, "lift": false },
+      { "ref": "3", "lat": 24.992744, "lon": 121.540546, "lift": false }
+    ]
+  },
+  {
+    "name": "萬隆",
+    "ids": ["trtc:G06_DN", "trtc:G06_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.001367, "lon": 121.538896, "lift": false },
+      { "ref": "2", "lat": 25.001435, "lon": 121.539434, "lift": false },
+      { "ref": "3", "lat": 25.002215, "lon": 121.539195, "lift": false },
+      { "ref": "4", "lat": 25.002676, "lon": 121.538572, "lift": true }
+    ]
+  },
+  {
+    "name": "公館",
+    "ids": ["trtc:G07_DN", "trtc:G07_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.01442, "lon": 121.53435, "lift": true },
+      { "ref": "2", "lat": 25.014718, "lon": 121.534721, "lift": true },
+      { "ref": "3", "lat": 25.015421, "lon": 121.534025, "lift": false },
+      { "ref": "4", "lat": 25.015148, "lon": 121.533623, "lift": false }
+    ]
+  },
+  {
+    "name": "台電大樓",
+    "ids": ["trtc:G08_DN", "trtc:G08_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.01962, "lon": 121.528577, "lift": false },
+      { "ref": "2", "lat": 25.020192, "lon": 121.529093, "lift": false },
+      { "ref": "3", "lat": 25.021245, "lon": 121.527902, "lift": false },
+      { "ref": "4", "lat": 25.021018, "lon": 121.527297, "lift": false },
+      { "ref": "5", "lat": 25.020758, "lon": 121.527739, "lift": true }
+    ]
+  },
+  {
+    "name": "古亭",
+    "ids": ["trtc:G09_DN", "trtc:G09_UP", "trtc:O05_DN", "trtc:O05_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.025976, "lon": 121.522973, "lift": true },
+      { "ref": "2", "lat": 25.025502, "lon": 121.523353, "lift": false },
+      { "ref": "3", "lat": 25.026078, "lon": 121.523353, "lift": false },
+      { "ref": "4", "lat": 25.026547, "lon": 121.523037, "lift": false },
+      { "ref": "5", "lat": 25.027231, "lon": 121.522731, "lift": false },
+      { "ref": "6", "lat": 25.027537, "lon": 121.522297, "lift": false },
+      { "ref": "7", "lat": 25.02742, "lon": 121.521937, "lift": false },
+      { "ref": "8", "lat": 25.027114, "lon": 121.521828, "lift": false },
+      { "ref": "9", "lat": 25.026798, "lon": 121.522404, "lift": false }
+    ]
+  },
+  {
+    "name": "中正紀念堂",
+    "ids": ["trtc:G10_DN", "trtc:G10_UP", "trtc:R08_DN", "trtc:R08_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033034, "lon": 121.517764, "lift": true },
+      { "ref": "2", "lat": 25.032406, "lon": 121.518261, "lift": false },
+      { "ref": "3", "lat": 25.032281, "lon": 121.519, "lift": false },
+      { "ref": "4", "lat": 25.033525, "lon": 121.51796, "lift": false },
+      { "ref": "5", "lat": 25.035149, "lon": 121.517125, "lift": true },
+      { "ref": "6", "lat": 25.03588, "lon": 121.516543, "lift": false },
+      { "ref": "7", "lat": 25.034565, "lon": 121.515983, "lift": false }
+    ]
+  },
+  {
+    "name": "小南門",
+    "ids": ["trtc:G11_DN", "trtc:G11_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.036434, "lon": 121.509752, "lift": false },
+      { "ref": "2", "lat": 25.035736, "lon": 121.509865, "lift": false },
+      { "ref": "3", "lat": 25.035309, "lon": 121.510988, "lift": true },
+      { "ref": "4", "lat": 25.035226, "lon": 121.511455, "lift": false }
+    ]
+  },
+  {
+    "name": "北門",
+    "ids": ["trtc:G13_DN", "trtc:G13_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.048861, "lon": 121.509986, "lift": false },
+      { "ref": "2", "lat": 25.049408, "lon": 121.510589, "lift": true },
+      { "ref": "3", "lat": 25.049943, "lon": 121.510227, "lift": true }
+    ]
+  },
+  {
+    "name": "中山",
+    "ids": ["trtc:G14_DN", "trtc:G14_UP", "trtc:R11_DN", "trtc:R11_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.052414, "lon": 121.520303, "lift": false },
+      { "ref": "2", "lat": 25.052382, "lon": 121.521063, "lift": false },
+      { "ref": "3", "lat": 25.052611, "lon": 121.521154, "lift": false },
+      { "ref": "4", "lat": 25.052858, "lon": 121.520306, "lift": true },
+      { "ref": "5", "lat": 25.053037, "lon": 121.519329, "lift": true },
+      { "ref": "6", "lat": 25.052833, "lon": 121.519007, "lift": true }
+    ]
+  },
+  {
+    "name": "松江南京",
+    "ids": ["trtc:G15_DN", "trtc:G15_UP", "trtc:O08_DN", "trtc:O08_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.051842, "lon": 121.532388, "lift": true },
+      { "ref": "2", "lat": 25.051323, "lon": 121.532721, "lift": true },
+      { "ref": "3", "lat": 25.051103, "lon": 121.532723, "lift": false },
+      { "ref": "4", "lat": 25.051624, "lon": 121.53324, "lift": false },
+      { "ref": "5", "lat": 25.051882, "lon": 121.534081, "lift": false },
+      { "ref": "6", "lat": 25.052192, "lon": 121.533736, "lift": false },
+      { "ref": "7", "lat": 25.05247, "lon": 121.533195, "lift": false },
+      { "ref": "8", "lat": 25.052785, "lon": 121.532708, "lift": true }
+    ]
+  },
+  {
+    "name": "台北小巨蛋",
+    "ids": ["trtc:G17_DN", "trtc:G17_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.051836, "lon": 121.55153, "lift": true },
+      { "ref": "2", "lat": 25.051571, "lon": 121.550715, "lift": true },
+      { "ref": "3", "lat": 25.05152, "lon": 121.552549, "lift": true },
+      { "ref": "4", "lat": 25.051498, "lon": 121.553021, "lift": false },
+      { "ref": "5", "lat": 25.051838, "lon": 121.552069, "lift": false }
+    ]
+  },
+  {
+    "name": "南京三民",
+    "ids": ["trtc:G18_DN", "trtc:G18_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.051678, "lon": 121.563199, "lift": true },
+      { "ref": "2", "lat": 25.051215, "lon": 121.563073, "lift": true },
+      { "ref": "3", "lat": 25.051262, "lon": 121.564414, "lift": false },
+      { "ref": "4", "lat": 25.051588, "lon": 121.56471, "lift": false }
+    ]
+  },
+  {
+    "name": "松山",
+    "ids": ["trtc:G19_DN", "trtc:G19_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.050171, "lon": 121.577022, "lift": false },
+      { "ref": "2", "lat": 25.050171, "lon": 121.576244, "lift": false },
+      { "ref": "3", "lat": 25.049939, "lon": 121.577533, "lift": true },
+      { "ref": "4", "lat": 25.049799, "lon": 121.577971, "lift": false },
+      { "ref": "5", "lat": 25.050497, "lon": 121.577965, "lift": true }
+    ]
+  },
+  {
+    "name": "南勢角",
+    "ids": ["trtc:O01_DN", "trtc:O01_UP"],
+    "exits": [
+      { "ref": "1", "lat": 24.990694, "lon": 121.507773, "lift": false },
+      { "ref": "2", "lat": 24.990288, "lon": 121.508593, "lift": false },
+      { "ref": "3", "lat": 24.990152, "lon": 121.508906, "lift": true },
+      { "ref": "4", "lat": 24.989678, "lon": 121.509947, "lift": false }
+    ]
+  },
+  {
+    "name": "景安",
+    "ids": ["trtc:O02_DN", "trtc:O02_UP", "tw:NTMC_Y11"],
+    "exits": [{ "ref": "", "lat": 24.993731, "lon": 121.504632, "lift": false }]
+  },
+  {
+    "name": "永安市場",
+    "ids": ["trtc:O03_DN", "trtc:O03_UP"],
+    "exits": [{ "ref": "", "lat": 25.002375, "lon": 121.510962, "lift": true }]
+  },
+  {
+    "name": "頂溪",
+    "ids": ["trtc:O04_DN", "trtc:O04_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.012895, "lon": 121.515414, "lift": true },
+      { "ref": "2", "lat": 25.014222, "lon": 121.515446, "lift": false }
+    ]
+  },
+  {
+    "name": "東門",
+    "ids": ["trtc:O06_DN", "trtc:O06_UP", "trtc:R07_DN", "trtc:R07_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.034157, "lon": 121.527994, "lift": false },
+      { "ref": "2", "lat": 25.03422, "lon": 121.527565, "lift": false },
+      { "ref": "3", "lat": 25.033676, "lon": 121.527854, "lift": false },
+      { "ref": "4", "lat": 25.033646, "lon": 121.528879, "lift": false },
+      { "ref": "5", "lat": 25.033564, "lon": 121.529506, "lift": false },
+      { "ref": "6", "lat": 25.033924, "lon": 121.529957, "lift": false },
+      { "ref": "7", "lat": 25.033962, "lon": 121.529678, "lift": false },
+      { "ref": "8", "lat": 25.034074, "lon": 121.528965, "lift": true }
+    ]
+  },
+  {
+    "name": "行天宮",
+    "ids": ["trtc:O09_DN", "trtc:O09_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.058316, "lon": 121.533004, "lift": false },
+      { "ref": "2", "lat": 25.058792, "lon": 121.533342, "lift": true },
+      { "ref": "3", "lat": 25.059868, "lon": 121.533393, "lift": false },
+      { "ref": "4", "lat": 25.060479, "lon": 121.532873, "lift": false }
+    ]
+  },
+  {
+    "name": "中山國小",
+    "ids": ["trtc:O10_DN", "trtc:O10_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.06284, "lon": 121.526095, "lift": false },
+      { "ref": "2", "lat": 25.062461, "lon": 121.526148, "lift": false },
+      { "ref": "3", "lat": 25.062476, "lon": 121.527114, "lift": false },
+      { "ref": "4", "lat": 25.062835, "lon": 121.526835, "lift": true }
+    ]
+  },
+  {
+    "name": "民權西路",
+    "ids": ["trtc:O11_DN", "trtc:O11_UP", "trtc:R13_DN", "trtc:R13_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.062641, "lon": 121.519454, "lift": false },
+      { "ref": "10", "lat": 25.063063, "lon": 121.519791, "lift": true },
+      { "ref": "2", "lat": 25.061865, "lon": 121.519611, "lift": false },
+      { "ref": "3", "lat": 25.061704, "lon": 121.51983, "lift": false },
+      { "ref": "4", "lat": 25.061936, "lon": 121.519867, "lift": false },
+      { "ref": "5", "lat": 25.063122, "lon": 121.518558, "lift": false },
+      { "ref": "6", "lat": 25.062693, "lon": 121.51853, "lift": false },
+      { "ref": "7", "lat": 25.06267, "lon": 121.520092, "lift": false },
+      { "ref": "8", "lat": 25.06266, "lon": 121.520602, "lift": false },
+      { "ref": "9", "lat": 25.063027, "lon": 121.520744, "lift": false }
+    ]
+  },
+  {
+    "name": "大橋頭",
+    "ids": ["trtc:O12_DN", "trtc:O12_UP"],
+    "exits": [
+      { "ref": "", "lat": 25.063366, "lon": 121.511598, "lift": false },
+      { "ref": "1", "lat": 25.06318, "lon": 121.512319, "lift": true },
+      { "ref": "2", "lat": 25.063195, "lon": 121.513258, "lift": false },
+      { "ref": "3", "lat": 25.063739, "lon": 121.51344, "lift": false }
+    ]
+  },
+  {
+    "name": "台北橋",
+    "ids": ["trtc:O13_DN", "trtc:O13_UP"],
+    "exits": [{ "ref": "", "lat": 25.062966, "lon": 121.500281, "lift": true }]
+  },
+  {
+    "name": "菜寮",
+    "ids": ["trtc:O14_DN", "trtc:O14_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.05971, "lon": 121.490673, "lift": false },
+      { "ref": "2", "lat": 25.059287, "lon": 121.491106, "lift": true },
+      { "ref": "3", "lat": 25.060556, "lon": 121.492111, "lift": false }
+    ]
+  },
+  {
+    "name": "三重",
+    "ids": ["trtc:O15_DN", "trtc:O15_UP", "tw:TYMC_A2"],
+    "exits": [
+      { "ref": "1", "lat": 25.055264, "lon": 121.48318, "lift": true },
+      { "ref": "2", "lat": 25.055524, "lon": 121.484513, "lift": false },
+      { "ref": "3", "lat": 25.056101, "lon": 121.484933, "lift": false },
+      { "ref": "1A", "lat": 25.05489, "lon": 121.48256, "lift": false }
+    ]
+  },
+  {
+    "name": "先嗇宮",
+    "ids": ["trtc:O16_DN", "trtc:O16_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.046497, "lon": 121.471319, "lift": true },
+      { "ref": "2", "lat": 25.046094, "lon": 121.471372, "lift": false },
+      { "ref": "3", "lat": 25.046239, "lon": 121.471801, "lift": false }
+    ]
+  },
+  {
+    "name": "頭前庄",
+    "ids": ["trtc:O17_DN", "trtc:O17_UP", "tw:NTMC_Y18"],
+    "exits": [
+      { "ref": "1", "lat": 25.039586, "lon": 121.460798, "lift": false },
+      { "ref": "2", "lat": 25.039068, "lon": 121.460931, "lift": false },
+      { "ref": "3", "lat": 25.039853, "lon": 121.462247, "lift": false },
+      { "ref": "4", "lat": 25.040334, "lon": 121.462321, "lift": false },
+      { "ref": "4", "lat": 25.03986, "lon": 121.46037, "lift": false }
+    ]
+  },
+  {
+    "name": "新莊",
+    "ids": ["trtc:O18_DN", "trtc:O18_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.036314, "lon": 121.452461, "lift": true },
+      { "ref": "2", "lat": 25.036014, "lon": 121.4525, "lift": true }
+    ]
+  },
+  {
+    "name": "輔大",
+    "ids": ["trtc:O19_DN", "trtc:O19_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.032932, "lon": 121.435264, "lift": true },
+      { "ref": "2", "lat": 25.032315, "lon": 121.435277, "lift": true },
+      { "ref": "3", "lat": 25.032776, "lon": 121.436541, "lift": false },
+      { "ref": "4", "lat": 25.033016, "lon": 121.436534, "lift": false }
+    ]
+  },
+  {
+    "name": "丹鳳",
+    "ids": ["trtc:O20_DN", "trtc:O20_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.028962, "lon": 121.422182, "lift": false },
+      { "ref": "2", "lat": 25.028742, "lon": 121.422615, "lift": true }
+    ]
+  },
+  {
+    "name": "迴龍",
+    "ids": ["trtc:O21_DN", "trtc:O21_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.021829, "lon": 121.411195, "lift": true },
+      { "ref": "2", "lat": 25.021032, "lon": 121.41094, "lift": false },
+      { "ref": "3", "lat": 25.022479, "lon": 121.412455, "lift": false }
+    ]
+  },
+  {
+    "name": "三重國小",
+    "ids": ["trtc:O50_DN", "trtc:O50_UP"],
+    "exits": [{ "ref": "", "lat": 25.070668, "lon": 121.496785, "lift": true }]
+  },
+  {
+    "name": "三和國中",
+    "ids": ["trtc:O51_DN", "trtc:O51_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.076586, "lon": 121.486398, "lift": true },
+      { "ref": "2", "lat": 25.076984, "lon": 121.486484, "lift": false }
+    ]
+  },
+  {
+    "name": "徐匯中學",
+    "ids": ["trtc:O52_DN", "trtc:O52_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.080303, "lon": 121.47988, "lift": false },
+      { "ref": "2", "lat": 25.080332, "lon": 121.480583, "lift": true }
+    ]
+  },
+  {
+    "name": "三民高中",
+    "ids": ["trtc:O53_DN", "trtc:O53_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.085494, "lon": 121.472542, "lift": true },
+      { "ref": "2", "lat": 25.085791, "lon": 121.473739, "lift": false }
+    ]
+  },
+  {
+    "name": "蘆洲",
+    "ids": ["trtc:O54_DN", "trtc:O54_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.091327, "lon": 121.464733, "lift": false },
+      { "ref": "2", "lat": 25.091684, "lon": 121.46489, "lift": true },
+      { "ref": "3", "lat": 25.09187, "lon": 121.464262, "lift": false }
+    ]
+  },
+  {
+    "name": "廣慈/奉天宮",
+    "ids": ["trtc:R01_DN", "trtc:R01_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.037434, "lon": 121.581772, "lift": true },
+      { "ref": "2", "lat": 25.038349, "lon": 121.583362, "lift": true }
+    ]
+  },
+  {
+    "name": "象山",
+    "ids": ["trtc:R02_DN", "trtc:R02_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033025, "lon": 121.569394, "lift": true },
+      { "ref": "2", "lat": 25.032271, "lon": 121.56995, "lift": true },
+      { "ref": "3", "lat": 25.03302, "lon": 121.570408, "lift": false }
+    ]
+  },
+  {
+    "name": "台北101/世貿",
+    "ids": ["trtc:R03_DN", "trtc:R03_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033107, "lon": 121.561671, "lift": false },
+      { "ref": "2", "lat": 25.033259, "lon": 121.562324, "lift": false },
+      { "ref": "3", "lat": 25.032742, "lon": 121.563646, "lift": true },
+      { "ref": "4", "lat": 25.033267, "lon": 121.564272, "lift": true },
+      { "ref": "5", "lat": 25.033102, "lon": 121.563292, "lift": true }
+    ]
+  },
+  {
+    "name": "信義安和",
+    "ids": ["trtc:R04_DN", "trtc:R04_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033377, "lon": 121.552602, "lift": false },
+      { "ref": "2", "lat": 25.033032, "lon": 121.552332, "lift": false },
+      { "ref": "2A", "lat": 25.03284, "lon": 121.552582, "lift": true },
+      { "ref": "3", "lat": 25.033022, "lon": 121.553282, "lift": false },
+      { "ref": "4", "lat": 25.033027, "lon": 121.553507, "lift": false },
+      { "ref": "5", "lat": 25.033326, "lon": 121.553526, "lift": true }
+    ]
+  },
+  {
+    "name": "大安森林公園",
+    "ids": ["trtc:R06_DN", "trtc:R06_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.033853, "lon": 121.534446, "lift": false },
+      { "ref": "2", "lat": 25.033391, "lon": 121.534487, "lift": false },
+      { "ref": "3", "lat": 25.033396, "lon": 121.534882, "lift": false },
+      { "ref": "4", "lat": 25.033391, "lon": 121.535292, "lift": true },
+      { "ref": "5", "lat": 25.033369, "lon": 121.535989, "lift": true },
+      { "ref": "6", "lat": 25.033894, "lon": 121.536034, "lift": true }
+    ]
+  },
+  {
+    "name": "台大醫院",
+    "ids": ["trtc:R09_DN", "trtc:R09_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.040913, "lon": 121.515731, "lift": true },
+      { "ref": "2", "lat": 25.041224, "lon": 121.516589, "lift": true },
+      { "ref": "3", "lat": 25.042808, "lon": 121.516632, "lift": true },
+      { "ref": "4", "lat": 25.042876, "lon": 121.516299, "lift": false }
+    ]
+  },
+  {
+    "name": "雙連",
+    "ids": ["trtc:R12_DN", "trtc:R12_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.057499, "lon": 121.520588, "lift": false },
+      { "ref": "2", "lat": 25.057825, "lon": 121.520615, "lift": true }
+    ]
+  },
+  {
+    "name": "圓山",
+    "ids": ["trtc:R14_DN", "trtc:R14_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.070785, "lon": 121.520033, "lift": false },
+      { "ref": "2", "lat": 25.071776, "lon": 121.520108, "lift": false }
+    ]
+  },
+  {
+    "name": "劍潭",
+    "ids": ["trtc:R15_DN", "trtc:R15_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.08503, "lon": 121.525175, "lift": false },
+      { "ref": "2", "lat": 25.083273, "lon": 121.524751, "lift": false },
+      { "ref": "3", "lat": 25.084467, "lon": 121.524978, "lift": false }
+    ]
+  },
+  {
+    "name": "士林",
+    "ids": ["trtc:R16_DN", "trtc:R16_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.094106, "lon": 121.525966, "lift": false },
+      { "ref": "2", "lat": 25.092914, "lon": 121.526543, "lift": false }
+    ]
+  },
+  {
+    "name": "芝山",
+    "ids": ["trtc:R17_DN", "trtc:R17_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.102046, "lon": 121.522636, "lift": false },
+      { "ref": "2", "lat": 25.103801, "lon": 121.522242, "lift": false }
+    ]
+  },
+  {
+    "name": "明德",
+    "ids": ["trtc:R18_DN", "trtc:R18_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.109298, "lon": 121.519153, "lift": false },
+      { "ref": "2", "lat": 25.110008, "lon": 121.518728, "lift": false },
+      { "ref": "3", "lat": 25.109964, "lon": 121.518538, "lift": false }
+    ]
+  },
+  {
+    "name": "石牌",
+    "ids": ["trtc:R19_DN", "trtc:R19_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.114963, "lon": 121.515254, "lift": false },
+      { "ref": "2", "lat": 25.11352, "lon": 121.51625, "lift": false }
+    ]
+  },
+  {
+    "name": "唭哩岸",
+    "ids": ["trtc:R20_DN", "trtc:R20_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.120843, "lon": 121.506192, "lift": false },
+      { "ref": "2", "lat": 25.120854, "lon": 121.50589, "lift": false }
+    ]
+  },
+  {
+    "name": "奇岩",
+    "ids": ["trtc:R21_DN", "trtc:R21_UP"],
+    "exits": [{ "ref": "", "lat": 25.126169, "lon": 121.50096, "lift": false }]
+  },
+  {
+    "name": "新北投",
+    "ids": ["trtc:R22A_DN"],
+    "exits": [
+      { "ref": "1", "lat": 25.136968, "lon": 121.503524, "lift": false },
+      { "ref": "2", "lat": 25.136834, "lon": 121.502455, "lift": false }
+    ]
+  },
+  {
+    "name": "北投",
+    "ids": ["trtc:R22_DN", "trtc:R22_UP", "trtc:R22_UPA"],
+    "exits": [
+      { "ref": "1", "lat": 25.132327, "lon": 121.498119, "lift": false },
+      { "ref": "2", "lat": 25.131025, "lon": 121.499194, "lift": false }
+    ]
+  },
+  {
+    "name": "復興崗",
+    "ids": ["trtc:R23_DN", "trtc:R23_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.137665, "lon": 121.485373, "lift": false },
+      { "ref": "2", "lat": 25.13737, "lon": 121.485232, "lift": false }
+    ]
+  },
+  {
+    "name": "忠義",
+    "ids": ["trtc:R24_DN", "trtc:R24_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.131056, "lon": 121.473169, "lift": false },
+      { "ref": "2", "lat": 25.130985, "lon": 121.473646, "lift": false }
+    ]
+  },
+  {
+    "name": "關渡",
+    "ids": ["trtc:R25_DN", "trtc:R25_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.125431, "lon": 121.467215, "lift": false },
+      { "ref": "2", "lat": 25.12547, "lon": 121.466861, "lift": false }
+    ]
+  },
+  {
+    "name": "竹圍",
+    "ids": ["trtc:R26_DN", "trtc:R26_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.136949, "lon": 121.459713, "lift": false },
+      { "ref": "2", "lat": 25.136854, "lon": 121.459383, "lift": false }
+    ]
+  },
+  {
+    "name": "紅樹林",
+    "ids": ["trtc:R27_DN", "trtc:R27_UP", "tw:NTDLRT_V01"],
+    "exits": [
+      { "ref": "1", "lat": 25.154137, "lon": 121.459039, "lift": false },
+      { "ref": "2", "lat": 25.153328, "lon": 121.458719, "lift": false }
+    ]
+  },
+  {
+    "name": "淡水",
+    "ids": ["trtc:R28_DN", "trtc:R28_UP"],
+    "exits": [
+      { "ref": "1", "lat": 25.168306, "lon": 121.445361, "lift": false },
+      { "ref": "2", "lat": 25.167731, "lon": 121.445797, "lift": false },
+      { "ref": "3", "lat": 25.167464, "lon": 121.445737, "lift": false }
+    ]
+  },
+  {
+    "name": "十四張",
+    "ids": ["tw:NTALRT_K09", "tw:NTMC_Y08"],
+    "exits": [{ "ref": "", "lat": 24.984467, "lon": 121.527701, "lift": true }]
+  },
+  {
+    "name": "媽祖田",
+    "ids": ["tw:NTMC_LB02"],
+    "exits": [
+      { "ref": "1", "lat": 24.953516, "lon": 121.411889, "lift": true },
+      { "ref": "2", "lat": 24.953765, "lon": 121.412454, "lift": true }
+    ]
+  },
+  {
+    "name": "長壽山",
+    "ids": ["tw:NTMC_LB03"],
+    "exits": [
+      { "ref": "1", "lat": 24.944754, "lon": 121.403217, "lift": true },
+      { "ref": "2", "lat": 24.944195, "lon": 121.402836, "lift": true }
+    ]
+  },
+  {
+    "name": "橫溪",
+    "ids": ["tw:NTMC_LB04"],
+    "exits": [{ "ref": "1", "lat": 24.937707, "lon": 121.391584, "lift": true }]
+  },
+  {
+    "name": "龍埔",
+    "ids": ["tw:NTMC_LB05"],
+    "exits": [{ "ref": "1", "lat": 24.93981, "lon": 121.38443, "lift": true }]
+  },
+  {
+    "name": "三峽",
+    "ids": ["tw:NTMC_LB06"],
+    "exits": [
+      { "ref": "1", "lat": 24.939029, "lon": 121.376603, "lift": true },
+      { "ref": "2", "lat": 24.938416, "lon": 121.376725, "lift": true }
+    ]
+  },
+  {
+    "name": "台北大學",
+    "ids": ["tw:NTMC_LB07"],
+    "exits": [
+      { "ref": "1", "lat": 24.939276, "lon": 121.367233, "lift": true },
+      { "ref": "2", "lat": 24.938628, "lon": 121.367129, "lift": true }
+    ]
+  },
+  {
+    "name": "鶯歌車站",
+    "ids": ["tw:NTMC_LB08"],
+    "exits": [
+      { "ref": "1", "lat": 24.953189, "lon": 121.356141, "lift": true },
+      { "ref": "2", "lat": 24.952769, "lon": 121.355853, "lift": true },
+      { "ref": "3", "lat": 24.952671, "lon": 121.356477, "lift": true },
+      { "ref": "4", "lat": 24.95312, "lon": 121.356537, "lift": true }
+    ]
+  },
+  {
+    "name": "陶瓷老街",
+    "ids": ["tw:NTMC_LB09"],
+    "exits": [
+      { "ref": "1", "lat": 24.952489, "lon": 121.350033, "lift": true },
+      { "ref": "2", "lat": 24.952741, "lon": 121.349172, "lift": true }
+    ]
+  },
+  {
+    "name": "國華",
+    "ids": ["tw:NTMC_LB10"],
+    "exits": [
+      { "ref": "1", "lat": 24.95485, "lon": 121.34245, "lift": true },
+      { "ref": "2", "lat": 24.954407, "lon": 121.342622, "lift": true }
+    ]
+  },
+  {
+    "name": "永吉公園",
+    "ids": ["tw:NTMC_LB11"],
+    "exits": [
+      { "ref": "1", "lat": 24.960746, "lon": 121.33436, "lift": true },
+      { "ref": "2", "lat": 24.96078, "lon": 121.334713, "lift": true }
+    ]
+  },
+  {
+    "name": "鶯桃福德",
+    "ids": ["tw:NTMC_LB12"],
+    "exits": [
+      { "ref": "1", "lat": 24.9669, "lon": 121.330188, "lift": true },
+      { "ref": "2", "lat": 24.966687, "lon": 121.329686, "lift": true }
+    ]
+  },
+  {
+    "name": "秀朗橋",
+    "ids": ["tw:NTMC_Y09"],
+    "exits": [
+      { "ref": "1", "lat": 24.990499, "lon": 121.525287, "lift": false },
+      { "ref": "2", "lat": 24.990549, "lon": 121.525051, "lift": true }
+    ]
+  },
+  {
+    "name": "景平",
+    "ids": ["tw:NTMC_Y10"],
+    "exits": [{ "ref": "", "lat": 24.991975, "lon": 121.516359, "lift": true }]
+  },
+  {
+    "name": "中和",
+    "ids": ["tw:NTMC_Y12"],
+    "exits": [{ "ref": "", "lat": 25.002385, "lon": 121.496251, "lift": true }]
+  },
+  {
+    "name": "橋和",
+    "ids": ["tw:NTMC_Y13"],
+    "exits": [{ "ref": "", "lat": 25.004413, "lon": 121.490461, "lift": true }]
+  },
+  {
+    "name": "中原",
+    "ids": ["tw:NTMC_Y14"],
+    "exits": [{ "ref": "", "lat": 25.00841, "lon": 121.484159, "lift": true }]
+  },
+  {
+    "name": "板新",
+    "ids": ["tw:NTMC_Y15"],
+    "exits": [{ "ref": "", "lat": 25.014491, "lon": 121.472212, "lift": true }]
+  },
+  {
+    "name": "新埔民生",
+    "ids": ["tw:NTMC_Y17"],
+    "exits": [{ "ref": "", "lat": 25.026125, "lon": 121.466839, "lift": true }]
+  },
+  {
+    "name": "幸福",
+    "ids": ["tw:NTMC_Y19"],
+    "exits": [
+      { "ref": "1", "lat": 25.050126, "lon": 121.460146, "lift": true },
+      { "ref": "2", "lat": 25.049545, "lon": 121.460593, "lift": false }
+    ]
+  },
+  {
+    "name": "新北產業園區",
+    "ids": ["tw:NTMC_Y20", "tw:TYMC_A3"],
+    "exits": [
+      { "ref": "", "lat": 25.06132, "lon": 121.45976, "lift": true },
+      { "ref": "1", "lat": 25.06153, "lon": 121.45949, "lift": false },
+      { "ref": "2", "lat": 25.06156, "lon": 121.45951, "lift": true }
+    ]
+  },
+  {
+    "name": "南港",
+    "ids": ["tw:THSR_0990"],
+    "exits": [
+      { "ref": "North Exit", "lat": 25.05348, "lon": 121.60706, "lift": true },
+      { "ref": "South Exit", "lat": 25.052899, "lon": 121.607151, "lift": true }
+    ]
+  },
+  {
+    "name": "台北",
+    "ids": ["tw:THSR_1000"],
+    "exits": [
+      { "ref": "East 1", "lat": 25.048069, "lon": 121.517995, "lift": true },
+      { "ref": "East 2", "lat": 25.047669, "lon": 121.517905, "lift": true },
+      { "ref": "East 3", "lat": 25.047269, "lon": 121.517815, "lift": true },
+      { "ref": "North 1", "lat": 25.048189, "lon": 121.517725, "lift": true },
+      { "ref": "North 2", "lat": 25.04831, "lon": 121.51724, "lift": true },
+      { "ref": "North 3", "lat": 25.04837, "lon": 121.51683, "lift": true },
+      { "ref": "South 1", "lat": 25.047069, "lon": 121.517505, "lift": true },
+      { "ref": "South 2", "lat": 25.047149, "lon": 121.517045, "lift": true },
+      { "ref": "South 3", "lat": 25.047219, "lon": 121.516586, "lift": true },
+      { "ref": "West 1", "lat": 25.048169, "lon": 121.516415, "lift": true },
+      { "ref": "West 2", "lat": 25.047839, "lon": 121.516356, "lift": true },
+      { "ref": "West 3", "lat": 25.047509, "lon": 121.516285, "lift": true }
+    ]
+  },
+  {
+    "name": "板橋",
+    "ids": ["tw:THSR_1010"],
+    "exits": [
+      { "ref": "East 1", "lat": 25.01484, "lon": 121.464466, "lift": true },
+      { "ref": "East 2", "lat": 25.014628, "lon": 121.46473, "lift": true },
+      { "ref": "North 1", "lat": 25.014913, "lon": 121.464079, "lift": true },
+      { "ref": "North 1A", "lat": 25.01469, "lon": 121.46352, "lift": true },
+      { "ref": "North 2", "lat": 25.01449, "lon": 121.46338, "lift": true },
+      { "ref": "North 2A", "lat": 25.01432, "lon": 121.46322, "lift": true },
+      { "ref": "North 3", "lat": 25.013671, "lon": 121.463078, "lift": true },
+      { "ref": "South 1", "lat": 25.014094, "lon": 121.464388, "lift": true },
+      { "ref": "South 2", "lat": 25.01393, "lon": 121.464099, "lift": true },
+      { "ref": "South 3", "lat": 25.013714, "lon": 121.463866, "lift": true },
+      { "ref": "West", "lat": 25.013483, "lon": 121.463225, "lift": true }
+    ]
+  },
+  {
+    "name": "桃園",
+    "ids": ["tw:THSR_1020"],
+    "exits": [
+      { "ref": "1", "lat": 25.013122, "lon": 121.215356, "lift": false },
+      { "ref": "2", "lat": 25.012916, "lon": 121.215299, "lift": false },
+      { "ref": "3", "lat": 25.01273, "lon": 121.21502, "lift": false },
+      { "ref": "4", "lat": 25.012654, "lon": 121.214824, "lift": false },
+      { "ref": "5", "lat": 25.012951, "lon": 121.214468, "lift": false },
+      { "ref": "6", "lat": 25.013136, "lon": 121.214535, "lift": false },
+      { "ref": "7", "lat": 25.013295, "lon": 121.214695, "lift": false },
+      { "ref": "8", "lat": 25.013495, "lon": 121.21493, "lift": false }
+    ]
+  },
+  {
+    "name": "新竹",
+    "ids": ["tw:THSR_1030"],
+    "exits": [
+      { "ref": "1", "lat": 24.807965, "lon": 121.039965, "lift": false },
+      { "ref": "2", "lat": 24.808303, "lon": 121.039895, "lift": false },
+      { "ref": "3", "lat": 24.808424, "lon": 121.040414, "lift": false },
+      { "ref": "4", "lat": 24.807944, "lon": 121.040373, "lift": false }
+    ]
+  },
+  {
+    "name": "山鼻",
+    "ids": ["tw:TYMC_A10"],
+    "exits": [{ "ref": "1", "lat": 25.08082, "lon": 121.28541, "lift": false }]
+  },
+  {
+    "name": "坑口",
+    "ids": ["tw:TYMC_A11"],
+    "exits": [{ "ref": "1", "lat": 25.08674, "lon": 121.26589, "lift": true }]
+  },
+  {
+    "name": "機場第一航廈",
+    "ids": ["tw:TYMC_A12"],
+    "exits": [
+      { "ref": "1", "lat": 25.08182, "lon": 121.23926, "lift": true },
+      { "ref": "2", "lat": 25.08159, "lon": 121.23899, "lift": true }
+    ]
+  },
+  {
+    "name": "機場第二航廈",
+    "ids": ["tw:TYMC_A13"],
+    "exits": [{ "ref": "1", "lat": 25.07746, "lon": 121.23226, "lift": false }]
+  },
+  {
+    "name": "機場旅館",
+    "ids": ["tw:TYMC_A14a"],
+    "exits": [{ "ref": "1", "lat": 25.0691, "lon": 121.2209, "lift": true }]
+  },
+  {
+    "name": "大園",
+    "ids": ["tw:TYMC_A15"],
+    "exits": [{ "ref": "1", "lat": 25.05618, "lon": 121.21034, "lift": false }]
+  },
+  {
+    "name": "橫山",
+    "ids": ["tw:TYMC_A16"],
+    "exits": [{ "ref": "1", "lat": 25.03634, "lon": 121.21586, "lift": false }]
+  },
+  {
+    "name": "領航",
+    "ids": ["tw:TYMC_A17"],
+    "exits": [{ "ref": "1", "lat": 25.02377, "lon": 121.22125, "lift": false }]
+  },
+  {
+    "name": "高鐵桃園",
+    "ids": ["tw:TYMC_A18"],
+    "exits": [
+      { "ref": "1", "lat": 25.0133, "lon": 121.2141, "lift": true },
+      { "ref": "2", "lat": 25.01361, "lon": 121.21368, "lift": true }
+    ]
+  },
+  {
+    "name": "桃園體育園區",
+    "ids": ["tw:TYMC_A19"],
+    "exits": [{ "ref": "1", "lat": 25.00205, "lon": 121.20333, "lift": true }]
+  },
+  { "name": "興南", "ids": ["tw:TYMC_A20"], "exits": [{ "ref": "1", "lat": 24.9801, "lon": 121.21602, "lift": true }] },
+  {
+    "name": "環北",
+    "ids": ["tw:TYMC_A21"],
+    "exits": [{ "ref": "1", "lat": 24.96708, "lon": 121.22104, "lift": true }]
+  },
+  {
+    "name": "老街溪",
+    "ids": ["tw:TYMC_A22"],
+    "exits": [
+      { "ref": "1", "lat": 24.95827, "lon": 121.2195, "lift": true },
+      { "ref": "2", "lat": 24.95954, "lon": 121.21932, "lift": true }
+    ]
+  },
+  {
+    "name": "新莊副都心",
+    "ids": ["tw:TYMC_A4"],
+    "exits": [
+      { "ref": "1", "lat": 25.05927, "lon": 121.44598, "lift": true },
+      { "ref": "2", "lat": 25.05909, "lon": 121.44657, "lift": true }
+    ]
+  },
+  {
+    "name": "泰山",
+    "ids": ["tw:TYMC_A5"],
+    "exits": [
+      { "ref": "1", "lat": 25.05292, "lon": 121.43973, "lift": true },
+      { "ref": "2", "lat": 25.05296, "lon": 121.44001, "lift": true },
+      { "ref": "3", "lat": 25.05268, "lon": 121.43979, "lift": true },
+      { "ref": "4", "lat": 25.05277, "lon": 121.43863, "lift": true }
+    ]
+  },
+  {
+    "name": "泰山貴和",
+    "ids": ["tw:TYMC_A6"],
+    "exits": [{ "ref": "1", "lat": 25.0332, "lon": 121.42221, "lift": true }]
+  },
+  {
+    "name": "體育大學",
+    "ids": ["tw:TYMC_A7"],
+    "exits": [
+      { "ref": "1", "lat": 25.04132, "lon": 121.38514, "lift": true },
+      { "ref": "2", "lat": 25.04124, "lon": 121.38563, "lift": true }
+    ]
+  },
+  {
+    "name": "長庚醫院",
+    "ids": ["tw:TYMC_A8"],
+    "exits": [{ "ref": "1", "lat": 25.06053, "lon": 121.37034, "lift": true }]
+  },
+  {
+    "name": "林口",
+    "ids": ["tw:TYMC_A9"],
+    "exits": [
+      { "ref": "1", "lat": 25.06596, "lon": 121.36146, "lift": true },
+      { "ref": "2", "lat": 25.06597, "lon": 121.36129, "lift": true }
+    ]
+  }
+]

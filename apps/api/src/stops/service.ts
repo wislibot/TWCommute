@@ -13,6 +13,29 @@ import type {
 import { mapMode } from "../plan/map";
 import { serviceAlert, silentFeeds } from "../plan/service-alert";
 import { meters } from "../vehicles/line";
+import stopBearings from "./bearings.json";
+import stationExits from "./exits.json";
+
+/**
+ * A station's exits by each of its platform ids, from TDX StationExit (Taipei, New Taipei and Taoyuan
+ * Metro, high-speed rail; TDX has none for TRA or light rail). 95% carry the same number within 50 m
+ * as OpenStreetMap's entrances.
+ * shortcut: a snapshot of 2026-11-30 built by hand, move it into the data refresh when exits change.
+ */
+const EXITS = new Map(stationExits.flatMap((s) => s.ids.map((id) => [id, s.exits] as const)));
+
+/**
+ * The way buses drive off from each pole (degrees from north, by TDX StopUID), from TDX's `Bearing`:
+ * it tells a pole from its twin across the road, which has the same name. 94% of our bus stops have one.
+ * shortcut: a snapshot of 2026-11-30 built by hand, move it into the data refresh with the exits.
+ */
+const BEARINGS = new Map(
+  Object.entries(stopBearings).flatMap(([degrees, ids]) => ids.split(",").map((id) => [id, Number(degrees)] as const)),
+);
+function heading(id: string): { bearing?: number } {
+  const bearing = BEARINGS.get(localId(id) ?? "");
+  return bearing === undefined ? {} : { bearing };
+}
 
 export interface StopDeps {
   otp: Pick<OtpClient, "query">;
@@ -43,6 +66,7 @@ function summary(s: OtpNearbyStop, distance?: number | null): StopSummary {
     lat: s.lat,
     lon: s.lon,
     ...(distance !== null && distance !== undefined ? { distanceMeters: distance } : {}),
+    ...heading(s.gtfsId),
     modes: s.vehicleMode ? [mapMode(s.vehicleMode)] : [],
   };
 }
@@ -339,9 +363,11 @@ export async function stopDepartures(stopId: string, deps: StopDeps): Promise<De
       ...(stop.code ? { code: stop.code } : {}),
       lat: stop.lat,
       lon: stop.lon,
+      ...heading(stop.gtfsId),
       modes: stop.vehicleMode ? [mapMode(stop.vehicleMode)] : [],
     },
     departures,
+    ...(EXITS.has(stop.gtfsId) ? { exits: EXITS.get(stop.gtfsId) } : {}),
   };
 }
 
