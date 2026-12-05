@@ -6,6 +6,7 @@ import {
   decodeLine,
   distanceMeters,
   MIN_STOP_ZOOM,
+  nearestExits,
   STOP_DOT_DP,
   stopArea,
   stopDots,
@@ -208,5 +209,21 @@ describe("stopDots", () => {
     // 新竹下站: four records on two poles about 20 m apart.
     expect(stopDots(square.slice(9), 15)).toHaveLength(1);
     expect(stopDots(square.slice(9), 18.5).length).toBeGreaterThan(1);
+  });
+});
+
+describe("nearestExits", () => {
+  // Three exits going east from the rider, about 100 m apart; only the farthest has a lift.
+  const exit = (ref: string, east: number, lift: boolean) => ({ ref, lat: 25.033, lon: 121.57 + east * 0.001, lift });
+  const here = { lat: 25.033, lon: 121.57 };
+  it("gives the nearest exit, and the nearest with a lift when that one has none", () => {
+    const exits = [exit("3", 3, true), exit("1", 1, false), exit("2", 2, false)];
+    expect(nearestExits(exits, here).map((x) => x.exit.ref)).toEqual(["1", "3"]);
+    expect(nearestExits([exit("1", 1, true), exit("2", 2, true)], here).map((x) => x.exit.ref)).toEqual(["1"]);
+    expect(nearestExits([exit("1", 1, false)], here).map((x) => x.exit.ref)).toEqual(["1"]);
+  });
+  it("says nothing from across town or without exits", () => {
+    expect(nearestExits([exit("1", 30, true)], here)).toEqual([]);
+    expect(nearestExits([], here)).toEqual([]);
   });
 });

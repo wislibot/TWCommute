@@ -180,7 +180,8 @@
     "code": "站碼 {{code}}",
     "startHere": "從這裡出發",
     "away": "距離 {{distance}}・步行約 {{minutes}} 分鐘",
-    "walkShort": "{{minutes}} 分"
+    "walkShort": "{{minutes}} 分",
+    "routes": "路線"
   },
   "settings": {
     "title": "設定",
@@ -501,7 +502,20 @@
   },
   "map": {
     "transit": "大眾運輸",
-    "allDepartures": "所有班次"
+    "exit": "出口 {{ref}}",
+    "exitOnly": "出口",
+    "exitLift": "有電梯",
+    "heading": "公車往{{way}}",
+    "way": {
+      "0": "北",
+      "45": "東北",
+      "90": "東",
+      "135": "東南",
+      "180": "南",
+      "225": "西南",
+      "270": "西",
+      "315": "西北"
+    }
   },
   "intro": {
     "skip": "略過",

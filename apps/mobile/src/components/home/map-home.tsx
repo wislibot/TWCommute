@@ -19,7 +19,7 @@ import { MapPill, PILL_H, useReading, useRise } from "@/components/home/rise";
 import { PlaceButtons } from "@/components/home/saved";
 import { measureSpot, useIntroFinder } from "@/components/home/spot";
 import { JourneyBanner } from "@/components/journey-banner";
-import { StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
+import { CARD_SHARE, ExitsLayer, pickView, StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
 import { dotPlace, openBike } from "@/components/nearby";
 import { ProfileButton } from "@/components/profile";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
@@ -109,6 +109,14 @@ export function MapHome() {
     setVehicleId(null);
     setPlace(placeFrom(group, target, here.nearby.data?.stops ?? []));
     setStop(0);
+    // Bring it into the map left above the card and the lowered sheet.
+    camera.current?.easeTo(
+      pickView(group, dot, rawZoom, {
+        height,
+        top: insets.top,
+        bottom: height * ((stops[0] as number) + CARD_SHARE),
+      }),
+    );
     missionDone("vehicle", { key: "intro.win.stop" });
   };
 
@@ -192,7 +200,8 @@ export function MapHome() {
         onPress={clear}
       >
         <MapGlyphs />
-        <StopsLayer dots={dots} onPress={pickPlace} />
+        <StopsLayer dots={dots} picked={place} onPress={pickPlace} />
+        {place && <ExitsLayer key={place.ids[0]} ids={place.ids} near={target} />}
         {filter === "bike" && bikes.data && (
           <BikesLayer
             stations={bikes.data.stations}
@@ -239,7 +248,7 @@ export function MapHome() {
           // A picked stop or vehicle sits right on the sheet, in place of the map buttons.
           place ? (
             <View style={styles.picked}>
-              <StopCard place={place} onClose={() => setPlace(null)} />
+              <StopCard place={place} here={target} onClose={() => setPlace(null)} />
             </View>
           ) : vehicle ? (
             <View style={styles.picked}>

@@ -50,6 +50,8 @@ export function useWalkPreview(target: Point | null) {
     ? aheadLine(path, path.distance / 2)[0]
     : first && last && [(first[0] + last[0]) / 2, (first[1] + last[1]) / 2];
   return {
+    /** Where the rider is, once known. */
+    pos,
     /** Close enough to draw the walk on the map. */
     shown: near !== null && line !== null,
     /** Close enough to guide the walk (the "Walk there" button). */

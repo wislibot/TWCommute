@@ -180,7 +180,8 @@
     "code": "정류장 번호 {{code}}",
     "startHere": "여기서 출발",
     "away": "{{distance}} 거리 · 걸어서 약 {{minutes}}분",
-    "walkShort": "{{minutes}}분"
+    "walkShort": "{{minutes}}분",
+    "routes": "경로"
   },
   "settings": {
     "title": "설정",
@@ -501,7 +502,20 @@
   },
   "map": {
     "transit": "대중교통",
-    "allDepartures": "모든 출발편"
+    "exit": "{{ref}}번 출구",
+    "exitOnly": "출구",
+    "exitLift": "엘리베이터 있음",
+    "heading": "버스는 {{way}} 방향",
+    "way": {
+      "0": "북쪽",
+      "45": "북동쪽",
+      "90": "동쪽",
+      "135": "남동쪽",
+      "180": "남쪽",
+      "225": "남서쪽",
+      "270": "서쪽",
+      "315": "북서쪽"
+    }
   },
   "intro": {
     "skip": "건너뛰기",

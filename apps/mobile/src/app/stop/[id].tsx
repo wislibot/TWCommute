@@ -1,24 +1,18 @@
-import { type CameraRef, GeoJSONSource, Marker, type PressEventWithFeatures } from "@maplibre/maplibre-react-native";
+import { type CameraRef, Marker } from "@maplibre/maplibre-react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ActivityIndicator,
-  type NativeSyntheticEvent,
-  Pressable,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { LiveDot } from "@/components/badges";
 import { DataCredit } from "@/components/data-credit";
 import { DepartureRow } from "@/components/departure-row";
 import { BackButton, ErrorState, PrimaryButton } from "@/components/form";
 import { Icon, modeIcon } from "@/components/icon";
+import { ExitsLayer } from "@/components/map-cards";
 import { RouteCard } from "@/components/route-card";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
-import { badgeKind, MapGlyphs, StopBadgeLayers } from "@/components/stop-badges";
+import { MapGlyphs } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TransitMap } from "@/components/transit-map";
@@ -55,7 +49,7 @@ export default function StopScreen() {
   const board = useDepartures(id);
   const now = useNow();
   const stop = board.data?.stop;
-  // Other stops around this one (the far side of the road, the next platform), to hop to.
+  // The stops around this one, for its other records; only this stop is drawn on its own screen.
   const nearby = useNearbyStops(stop ?? null);
   // TDX lists one pole once per route and operator (東門市場 is 15 records, some with no departures
   // of their own), so the board is every record of this place: same name, within 100 m.
@@ -101,7 +95,6 @@ export default function StopScreen() {
   const walkMeters = walk.meters ?? stop?.distanceMeters;
   const guide = () =>
     stop && router.push({ pathname: "/walk", params: { lat: stop.lat, lon: stop.lon, name: stop.name } });
-  const others = (nearby.data?.stops ?? []).filter((s) => s.id !== stop?.id && s.name !== stop?.name);
 
   // Frame the stop, and the walk once a GPS fix arrives, in the map left above the sheet.
   const camera = useRef<CameraRef>(null);
@@ -121,11 +114,6 @@ export default function StopScreen() {
     useDraft.getState().setPlace("from", { lat: stop.lat, lon: stop.lon, label: stop.name, stopId: stop.id });
     router.push("/plan");
   };
-  const openOther = (e: NativeSyntheticEvent<PressEventWithFeatures>) => {
-    const other = e.nativeEvent.features[0]?.id;
-    if (typeof other === "string") router.push({ pathname: "/stop/[id]", params: { id: other } });
-  };
-
   return (
     <ThemedView type="map" style={styles.flex}>
       <TransitMap
@@ -136,26 +124,6 @@ export default function StopScreen() {
         onReady={() => setMapReady(true)}
       >
         <MapGlyphs />
-        {others.length > 0 && (
-          <GeoJSONSource
-            id="others"
-            data={{
-              type: "FeatureCollection",
-              features: others.map((s) => ({
-                type: "Feature",
-                id: s.id,
-                properties: {
-                  color: legColor(s.modes[0] ?? "OTHER", undefined, dark),
-                  kind: badgeKind(s.modes, [s.id]),
-                },
-                geometry: { type: "Point", coordinates: [s.lon, s.lat] },
-              })),
-            }}
-            onPress={openOther}
-          >
-            <StopBadgeLayers id="others" radius={9} />
-          </GeoJSONSource>
-        )}
         <WalkPreviewLayers walk={walk} />
         <VehicleLayer vehicles={coming} selected={selectedId} onPress={(v) => setSelectedId(v.id)} />
         {stop && (
@@ -170,6 +138,7 @@ export default function StopScreen() {
             </View>
           </Marker>
         )}
+        {stop && <ExitsLayer key={stop.id} ids={place} near={walk.pos} />}
       </TransitMap>
 
       <SafeAreaView edges={["top"]} style={styles.top} pointerEvents="box-none">

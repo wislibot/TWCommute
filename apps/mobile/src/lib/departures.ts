@@ -11,6 +11,8 @@ export interface StopGroup {
   distanceMeters?: number;
   ids: string[];
   modes: StopSummary["modes"];
+  /** The way its buses drive off (degrees from north), when every pole of this name here agrees. */
+  bearing?: number;
 }
 
 /**
@@ -20,11 +22,20 @@ export interface StopGroup {
  */
 export function groupStopsByName(stops: readonly StopSummary[], maxIds: number, perPlace = maxIds): StopGroup[] {
   const groups: StopGroup[] = [];
+  // Places whose poles drive off different ways: both sides of a street under one name.
+  const mixed = new Set<StopGroup>();
   let ids = 0;
   for (const s of stops) {
     if (ids >= maxIds) break;
     const group = groups.find((g) => g.name === s.name);
     if (group) {
+      if (s.bearing !== undefined && !mixed.has(group)) {
+        if (group.bearing === undefined) group.bearing = s.bearing;
+        else if (group.bearing !== s.bearing) {
+          group.bearing = undefined;
+          mixed.add(group);
+        }
+      }
       if (group.ids.length >= perPlace) continue;
       group.ids.push(s.id);
       for (const m of s.modes) if (!group.modes.includes(m)) group.modes.push(m);
@@ -37,6 +48,7 @@ export function groupStopsByName(stops: readonly StopSummary[], maxIds: number, 
         distanceMeters: s.distanceMeters,
         ids: [s.id],
         modes: [...s.modes],
+        ...(s.bearing !== undefined && { bearing: s.bearing }),
       });
     }
     ids++;

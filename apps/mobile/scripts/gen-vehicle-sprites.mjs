@@ -356,6 +356,26 @@ for (const [name, shape] of Object.entries(GLYPHS)) {
   GLYPHS[name] = (x, y) => shape(x, y + down);
 }
 
+/**
+ * The pointer a picked bus stop wears to say which way its buses drive off: a small arrowhead near
+ * the top edge, so turning the picture about its middle carries it round the stop's badge.
+ */
+const heading = (x, y) => {
+  const pts = [
+    [48, 6],
+    [57, 19],
+    [39, 19],
+  ];
+  let [d, inside] = [Number.POSITIVE_INFINITY, true];
+  pts.forEach(([ax, ay], i) => {
+    const [bx, by] = pts[(i + 1) % 3];
+    d = Math.min(d, seg(ax, ay, bx, by, 0)(x, y));
+    if ((bx - ax) * (y - ay) - (by - ay) * (x - ax) < 0) inside = false;
+  });
+  // Rounded a little, like the glyphs.
+  return (inside ? -d : d) - 1.5;
+};
+
 /** The vehicles seen from above, for scripts that judge them (they draw with `paint`). */
 export const SPRITES = { bus, train, metro, hsr };
 export { paint, png, SIZE };
@@ -392,6 +412,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         ),
       );
   }
+  writeFileSync(new URL("heading-sdf.png", dir), png(sdf(heading)));
   for (const [name, v] of Object.entries({ bus, train, metro, hsr })) {
     writeFileSync(new URL(`${name}-sdf.png`, dir), png(sdf(v.body)));
     writeFileSync(new URL(`${name}-details.png`, dir), png(paint(v.details)));

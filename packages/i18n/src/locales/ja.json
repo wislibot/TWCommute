@@ -180,7 +180,8 @@
     "code": "停留所番号 {{code}}",
     "startHere": "ここから出発",
     "away": "ここから {{distance}}・徒歩約 {{minutes}} 分",
-    "walkShort": "{{minutes}}分"
+    "walkShort": "{{minutes}}分",
+    "routes": "ルート"
   },
   "settings": {
     "title": "設定",
@@ -501,7 +502,20 @@
   },
   "map": {
     "transit": "公共交通",
-    "allDepartures": "すべての便"
+    "exit": "出口 {{ref}}",
+    "exitOnly": "出口",
+    "exitLift": "エレベーターあり",
+    "heading": "バスは{{way}}方向",
+    "way": {
+      "0": "北",
+      "45": "北東",
+      "90": "東",
+      "135": "南東",
+      "180": "南",
+      "225": "南西",
+      "270": "西",
+      "315": "北西"
+    }
   },
   "intro": {
     "skip": "スキップ",

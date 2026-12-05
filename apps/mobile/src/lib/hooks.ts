@@ -166,6 +166,11 @@ export function useBoards(stopIds: readonly string[]) {
   });
 }
 
+/** A station's exits, from whichever of its platforms' boards carries them. */
+export function useExits(stopIds: readonly string[]) {
+  return useBoards(stopIds).find((b) => b.data?.exits)?.data?.exits;
+}
+
 export function useBikes(bbox: BBox | null) {
   return useQuery({
     queryKey: ["bikes", bbox],

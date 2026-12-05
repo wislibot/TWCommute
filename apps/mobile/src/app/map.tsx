@@ -2,14 +2,22 @@ import type { CameraRef } from "@maplibre/maplibre-react-native";
 import type { Vehicle } from "@twc/contracts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { BikesLayer } from "@/components/bike-layer";
 import { BikeOutageNotice } from "@/components/bike-outage";
 import { DataCredit } from "@/components/data-credit";
 import { BackButton } from "@/components/form";
 import { Icon } from "@/components/icon";
-import { Closable, StopCard, StopsLayer, VehiclePickCard } from "@/components/map-cards";
+import {
+  CARD_SHARE,
+  Closable,
+  ExitsLayer,
+  pickView,
+  StopCard,
+  StopsLayer,
+  VehiclePickCard,
+} from "@/components/map-cards";
 import { BikeCard, dotPlace, openBike } from "@/components/nearby";
 import { MapGlyphs } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
@@ -40,9 +48,13 @@ type Picked = { kind: "stop"; place: StopGroup } | { kind: "bike"; id: string };
  * vehicles on or off, Transit / YouBike, locate) and a card only for what was tapped: a stop's next
  * departures, a YouBike station, or a bus. Search, settings and the nearby list live on Home.
  */
+/** The Transit / YouBike row under a card, as a share of the screen's height. */
+const TABS_SHARE = 0.1;
+
 export default function MapScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const theme = useTheme();
   const camera = useRef<CameraRef>(null);
   const { pos, locate } = useCurrentPosition();
@@ -91,7 +103,16 @@ export default function MapScreen() {
   const pickStop = (id: string) => {
     const dot = dots.find((d) => d.ids.includes(id));
     const place = dot && dotPlace(dot.stops);
-    if (place) pick({ kind: "stop", place: placeFrom(place, target, stops) });
+    if (!dot || !place) return;
+    pick({ kind: "stop", place: placeFrom(place, target, stops) });
+    // Bring it into the map left above the card, which would otherwise cover a stop low on the screen.
+    camera.current?.easeTo(
+      pickView(place, dot, rawZoom, {
+        height,
+        top: insets.top + 56,
+        bottom: height * (CARD_SHARE + TABS_SHARE),
+      }),
+    );
   };
   const switchTab = (next: Tab) => {
     setTab(next);
@@ -108,12 +129,19 @@ export default function MapScreen() {
         onRegionDidChange={onRegionDidChange}
         onReady={() => setMapReady(true)}
         onPress={() => pick(null)}
+        covered={{
+          top: insets.top + 56,
+          bottom: height * (picked || selected ? CARD_SHARE + TABS_SHARE : TABS_SHARE),
+        }}
       >
         <MapGlyphs />
         {tab === "bikes" && bikes.data && (
           <BikesLayer stations={bikes.data.stations} onPress={(id) => pick({ kind: "bike", id })} />
         )}
-        {tab === "departures" && <StopsLayer dots={dots} onPress={pickStop} />}
+        {tab === "departures" && (
+          <StopsLayer dots={dots} picked={picked?.kind === "stop" ? picked.place : null} onPress={pickStop} />
+        )}
+        {picked?.kind === "stop" && <ExitsLayer key={picked.place.ids[0]} ids={picked.place.ids} near={target} />}
         {tab === "departures" && showVehicles && (
           <VehicleLayer
             vehicles={vehicles.vehicles}
@@ -152,7 +180,7 @@ export default function MapScreen() {
       </SafeAreaView>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 4 }]} pointerEvents="box-none">
-        {picked?.kind === "stop" && <StopCard place={picked.place} onClose={() => pick(null)} />}
+        {picked?.kind === "stop" && <StopCard place={picked.place} here={target} onClose={() => pick(null)} />}
         {tab === "departures" && showVehicles && selected && (
           <VehiclePickCard vehicle={selected} onClose={() => setSelectedId(null)} />
         )}

@@ -180,7 +180,8 @@
     "code": "Stop {{code}}",
     "startHere": "Start here",
     "away": "{{distance}} away · about {{minutes}} min walk",
-    "walkShort": "{{minutes}} min"
+    "walkShort": "{{minutes}} min",
+    "routes": "Routes"
   },
   "settings": {
     "title": "Settings",
@@ -501,7 +502,20 @@
   },
   "map": {
     "transit": "Transit",
-    "allDepartures": "All departures"
+    "exit": "Exit {{ref}}",
+    "exitOnly": "Exit",
+    "exitLift": "with elevator",
+    "heading": "Buses head {{way}}",
+    "way": {
+      "0": "north",
+      "45": "northeast",
+      "90": "east",
+      "135": "southeast",
+      "180": "south",
+      "225": "southwest",
+      "270": "west",
+      "315": "northwest"
+    }
   },
   "intro": {
     "skip": "Skip",

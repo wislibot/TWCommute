@@ -38,6 +38,31 @@ describe("nearby departures", () => {
     ]);
   });
 
+  it("says which way a place's buses drive off only when all its poles agree", () => {
+    const at = (id: string, name: string, bearing?: number) => ({ ...stop(id, name, 100), bearing });
+    const groups = groupStopsByName(
+      [
+        // One pole, a record per route, one of them with no bearing: east.
+        at("a1", "捷運忠孝敦化站", 90),
+        at("a2", "捷運忠孝敦化站"),
+        at("a3", "捷運忠孝敦化站", 90),
+        // Both sides of the road in one dot: no single way.
+        at("b1", "頂好市場", 90),
+        at("b2", "頂好市場", 270),
+        at("b3", "頂好市場", 90),
+        at("c1", "安和路口"),
+      ],
+      10,
+      // Past a place's board budget its poles still count: the third record is not kept, but is heard.
+      2,
+    );
+    expect(groups.map((g) => [g.name, g.bearing])).toEqual([
+      ["捷運忠孝敦化站", 90],
+      ["頂好市場", undefined],
+      ["安和路口", undefined],
+    ]);
+  });
+
   it("caps each place's stops, so a pole with a stop per route leaves room for the station beside it", () => {
     const pole = Array.from({ length: 8 }, (_, i) => stop(`bus${i}`, "臺北車站(忠孝)", 111));
     const groups = groupStopsByName(

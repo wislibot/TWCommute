@@ -119,6 +119,8 @@ export const MAP_GLYPHS = {
   "glyph-metro": { source: require("../../assets/images/glyph-metro-sdf.png"), sdf: true },
   "glyph-hsr": { source: require("../../assets/images/glyph-hsr-sdf.png"), sdf: true },
   "glyph-bike": { source: require("../../assets/images/glyph-bike-sdf.png"), sdf: true },
+  // The way a picked bus stop's buses drive off (not a kind of transport; it rides with the glyphs).
+  "glyph-heading": { source: require("../../assets/images/heading-sdf.png"), sdf: true },
 };
 const GLYPH_OF: Partial<Record<IconName, keyof typeof GLYPHS>> = {
   bus: "bus",

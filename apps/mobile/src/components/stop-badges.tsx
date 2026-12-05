@@ -44,23 +44,34 @@ export function useGlyphPass() {
   return pass;
 }
 
+/** How far the stops that were not picked fade while one is. */
+export const DIMMED = 0.4;
+
+/** One number when a feature's flag is set, another when not. */
+type When = ["case", ["==", ["get", string], number], number, number];
+
 /**
  * Stops on a map as round badges in their line's colour with the app's bus or train glyph, the same
  * picture the stop wears everywhere else. Features need `color` and `kind` (a `VehicleKind`);
  * `id` keeps two maps' layers apart. Goes inside a GeoJSONSource; needs <MapGlyphs /> in the map.
+ * With `focus`, features also say `sel` and `dim` (1 or 0): the picked stop grows, the rest fade.
  */
-export function StopBadgeLayers({ id, radius = 10 }: { id: string; radius?: number }) {
+export function StopBadgeLayers({ id, radius = 10, focus }: { id: string; radius?: number; focus?: boolean }) {
   const pass = useGlyphPass();
+  const size = (r: number): number | When => (focus ? ["case", ["==", ["get", "sel"], 1], r * 1.3, r] : r);
+  const opacity: number | When = focus ? ["case", ["==", ["get", "dim"], 1], DIMMED, 1] : 1;
   return (
     <>
       <Layer
         id={`${id}-badge`}
         type="circle"
         paint={{
-          "circle-radius": radius,
+          "circle-radius": size(radius),
           "circle-color": ["get", "color"],
           "circle-stroke-width": 2,
           "circle-stroke-color": "#FFFFFF",
+          "circle-opacity": opacity,
+          "circle-stroke-opacity": opacity,
         }}
       />
       <Layer
@@ -71,14 +82,14 @@ export function StopBadgeLayers({ id, radius = 10 }: { id: string; radius?: numb
         layout={{
           "icon-image": ["concat", "glyph-", ["get", "kind"]],
           // The glyphs are 96 px squares: about 1.3 radii across.
-          "icon-size": (radius * 1.3) / 96,
+          "icon-size": size((radius * 1.3) / 96),
           // Every badge shows, and holds its place: a name (a layer below this one) or one of the
           // map's own labels that would run into a badge is left out, not drawn half under it.
           // No icon-padding here: MapLibre RN 11.5 on Android takes only a list for it and crashes
           // on a number, which the types allow.
           "icon-allow-overlap": true,
         }}
-        paint={{ "icon-color": "#FFFFFF" }}
+        paint={{ "icon-color": "#FFFFFF", "icon-opacity": opacity }}
       />
     </>
   );

@@ -226,3 +226,18 @@ export function bikesGeoJson(stations: BikeStation[]): GeoJSON.FeatureCollection
     })),
   };
 }
+
+/**
+ * Which way into a station: the exit nearest the rider and, when that one has no lift, the nearest
+ * that has. Nothing from over 2 km away, where "nearest" says little.
+ */
+export function nearestExits<E extends { lat: number; lon: number; lift: boolean }>(
+  exits: readonly E[],
+  here: { lat: number; lon: number },
+): { exit: E; meters: number }[] {
+  const near = exits.map((exit) => ({ exit, meters: distanceMeters(here, exit) })).sort((a, b) => a.meters - b.meters);
+  const [first] = near;
+  if (!first || first.meters > 2000) return [];
+  const lift = first.exit.lift ? undefined : near.find((x) => x.exit.lift);
+  return lift ? [first, lift] : [first];
+}

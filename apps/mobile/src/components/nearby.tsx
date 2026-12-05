@@ -1,7 +1,7 @@
 import type { BikeStation, Departure, StopSummary } from "@twc/contracts";
 import { displayName } from "@twc/i18n";
 import { router } from "expo-router";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { LiveDot } from "@/components/badges";
@@ -44,7 +44,8 @@ export function dotPlace(stops: readonly StopSummary[]): StopGroup | undefined {
  * Each nearby place, then a card for each of its next routes with the vehicles coming toward you,
  * as on Home. Drawn straight on the sheet.
  */
-export function NearbyDepartures({ places }: { places: StopGroup[] }) {
+/** `under` goes below each place's header (the map card's exits). */
+export function NearbyDepartures({ places, under }: { places: StopGroup[]; under?: ReactNode }) {
   const { t } = useTranslation();
   const ids = places.flatMap((g) => g.ids);
   const boards = useBoards(ids);
@@ -66,6 +67,7 @@ export function NearbyDepartures({ places }: { places: StopGroup[] }) {
         return (
           <View key={g.name} style={styles.cards}>
             <PlaceHeader place={g} />
+            {under}
             {routes.map((same) => {
               const first = same[0] as Departure;
               const stop = all.find((x) => x.d === first)?.id;
@@ -102,7 +104,9 @@ function PlaceHeader({ place }: { place: StopGroup }) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => stopId && router.push({ pathname: "/stop/[id]", params: { id: stopId } })}
+      onPress={() =>
+        stopId && router.push({ pathname: "/stop/[id]", params: { id: stopId, ids: place.ids.join(",") } })
+      }
       style={({ pressed }) => [styles.placeHeader, pressed && { opacity: 0.6 }]}
     >
       {mode && <IconTile name={modeIcon(mode, stopId)} size={26} bg={legColor(mode, undefined, dark)} fg="#FFFFFF" />}
