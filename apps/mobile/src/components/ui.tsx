@@ -225,6 +225,8 @@ export function Segmented<T extends string>({
               themeColor={selected ? "text" : "textSecondary"}
               style={selected && styles.bold}
               numberOfLines={1}
+              // Four tabs share one row: past 135% their words would be cut.
+              maxFontSizeMultiplier={1.35}
             >
               {o.label}
             </ThemedText>
@@ -247,7 +249,7 @@ export function IconButton({
   icon?: IconName;
   onPress: () => void;
   accessibilityLabel: string;
-  size?: 44 | 52;
+  size?: 44 | 48 | 52;
   on?: boolean;
   children?: ReactNode;
 }) {
@@ -462,7 +464,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 2,
   },
-  segment: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: 10, paddingHorizontal: 4 },
+  // The control's whole height takes the tap (48 pt when tall), not only the thumb's 42.
+  segment: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    paddingHorizontal: 4,
+    marginVertical: -3,
+  },
   iconButton: { alignItems: "center", justifyContent: "center" },
   mapButton: {
     width: 44,

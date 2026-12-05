@@ -206,9 +206,9 @@ const styles = StyleSheet.create({
   buttonDetail: { fontSize: 15, lineHeight: 20, fontWeight: 500, opacity: 0.92, flexShrink: 1 },
   footer: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, borderTopWidth: StyleSheet.hairlineWidth },
   back: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: StyleSheet.hairlineWidth,

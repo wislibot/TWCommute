@@ -1,7 +1,7 @@
 import type { DockRisk, LegMode, Realtime, TpassCoverage } from "@twc/contracts";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { PixelRatio, StyleSheet, Text, View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -52,6 +52,8 @@ export function ModeChip({
       style={[
         styles.chip,
         { minHeight: size, borderRadius: spec.radius, minWidth: spec.minWidth, backgroundColor: bg },
+        // Larger text gets a wider chip, so a line's name is not cut where it fitted at the usual size.
+        { maxWidth: 170 * Math.max(1, PixelRatio.getFontScale()) },
       ]}
     >
       {icon && <Icon name={modeIcon(mode, id)} size={spec.icon} color={fg} />}

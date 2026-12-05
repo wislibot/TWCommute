@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   },
   trip: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   plates: { flexDirection: "row", gap: 4, minWidth: 44 },
-  again: { height: 36, paddingHorizontal: 14, borderRadius: 12, justifyContent: "center", minWidth: 44 },
+  again: { height: 48, paddingHorizontal: 14, borderRadius: 14, justifyContent: "center", minWidth: 48 },
 });

@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   input: { fontSize: 15, lineHeight: 20, maxHeight: 110, paddingVertical: 0, paddingHorizontal: 0 },
-  send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  send: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   micCol: { alignItems: "center", gap: 6 },
   mic: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center" },
   micSmall: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
