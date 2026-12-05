@@ -454,6 +454,19 @@ export default function ResultsScreen() {
               {rows.map((row, i) => (
                 <Fragment key={row.itinerary.id}>
                   <RouteOption row={row} lead={i === 0} onPress={() => open(row.itinerary)}>
+                    {/* A trip for later cannot start yet: its one button plays it as a film instead (app/film). */}
+                    {i === 0 && !startable && (
+                      <PrimaryButton
+                        icon="route"
+                        title={t("film.title")}
+                        onPress={() =>
+                          router.push({
+                            pathname: "/film",
+                            params: { index: String(itineraries.indexOf(row.itinerary)) },
+                          })
+                        }
+                      />
+                    )}
                     {i === 0 && startable && (
                       <TapInButton
                         title={t("journey.start")}

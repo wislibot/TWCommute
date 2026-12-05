@@ -684,5 +684,15 @@
     "keep": "いつもに設定",
     "notNow": "今はしない",
     "missing": "いつものルートは今の候補にありません。"
+  },
+  "film": {
+    "title": "ルートの下見",
+    "board": "{{place}}から{{line}} · {{time}}",
+    "offAtStop": "{{place}}で下車 · {{stop}} 駅目",
+    "stopOf": "{{n}} / {{total}} 駅",
+    "whole": "全行程",
+    "step": "ステップ {{n}} / {{total}}",
+    "play": "再生",
+    "pause": "一時停止"
   }
 }

@@ -73,6 +73,7 @@ export default function RootLayout() {
             <Stack.Screen name="pick" options={{ title: t("common.chooseOnMap") }} />
             <Stack.Screen name="results" options={{ title: t("results.title") }} />
             <Stack.Screen name="itinerary/[index]" options={{ title: t("results.details") }} />
+            <Stack.Screen name="film" options={{ title: t("film.title") }} />
             <Stack.Screen name="walk" options={{ title: t("walk.go"), gestureEnabled: false }} />
             <Stack.Screen name="journey" options={{ title: t("journey.title"), gestureEnabled: false }} />
             <Stack.Screen name="stop/[id]" options={{ title: t("stop.departures") }} />

@@ -1,0 +1,194 @@
+{
+  "id": "museum",
+  "start": "2026-12-19T08:29:00+08:00",
+  "end": "2026-12-19T09:24:28+08:00",
+  "durationSeconds": 3328,
+  "transfers": 0,
+  "walkDistanceMeters": 1416.39,
+  "legs": [
+    {
+      "mode": "WALK",
+      "from": { "name": "Taipei Main Station", "lat": 25.0478, "lon": 121.517 },
+      "to": { "name": "Taipei Main Sta. (Zhengzhou)", "lat": 25.0484972, "lon": 121.5171976, "stopId": "tw:TPE39066" },
+      "start": { "scheduled": "2026-12-19T08:29:00+08:00" },
+      "end": { "scheduled": "2026-12-19T08:32:37+08:00" },
+      "durationSeconds": 217,
+      "distanceMeters": 218.5,
+      "geometry": "sc{wC{xtdVa@Es@IYlCGAGA[CEATeCA?",
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "BUS",
+      "from": {
+        "name": "Taipei Main Sta. (Zhengzhou)",
+        "lat": 25.0484972,
+        "lon": 121.5171976,
+        "stopId": "tw:TPE39066"
+      },
+      "to": { "name": "Lingtou", "lat": 25.1020154, "lon": 121.5403187, "stopId": "tw:TPE39084" },
+      "start": { "scheduled": "2026-12-19T08:37:30+08:00" },
+      "end": { "scheduled": "2026-12-19T09:08:18+08:00" },
+      "durationSeconds": 1848,
+      "distanceMeters": 9242,
+      "geometry": "eh{wCoytdVTcCV_DFyAj@iGPgAu@Y_Bm@cCgAeC{@eBq@CA{Ae@iBe@c@Om@KkAKoAEoDKkCGyBGoBCyBG_@?qACqCEwBGkCE}BCuBEsCEo@?{@BcAHI@w@HaBVu@JmARg@FsAPgBR[BUBsADc@@eAA_A?m@EkAGs@Gc@Go@IwAUq@OKCUEsB[y@Mw@Ou@MaCc@qAU}AYS@_C_@sCg@g@KcEs@]U]]_@{@{AsCSu@a@iA[o@a@i@_@S]IoAGk@BoANkAj@aAbEYl@OHkAXcBVaARkB\\aDl@QL}AXw@@CAaASYMgBmAsA}@_@MiAc@w@YQC{@GWBaADa@@m@@[G[CcAK{@K}@EY@i@H]Ek@SiAg@a@Y_@Y}@u@AA_BmAa@W_@OuAo@y@Sc@Iq@I_@Cm@?q@@u@Bq@Da@Bk@?YCaBQOA}@KsBSsBSuBSqBSwAQm@Cm@EE@{@HyB\\KG_@mDuA_NQaBQgAKa@o@eA{AoCoC_FaDoFYw@_@q@_@a@k@a@}AaAsCeBo@g@g@Oa@?eALYBi@F_@Hs@^k@V]Nq@P_B^QDkAVk@Jg@DoADUDWHwAt@u@b@a@TeAf@YXu@`AiAtA]d@QVc@\\MDa@DSA[KQOQi@Yw@m@cBSy@A]Fk@Ta@ZWp@c@l@a@TKZCp@DfAJ??z@F`@Af@Mt@q@d@a@ZOl@Wl@Uj@Q^K\\Kb@[z@c@JC\\Mh@Ul@[n@c@`@[b@WTOl@UbA_@b@O^WNq@?UI[OQM]",
+      "route": {
+        "id": "tw:TPE155896_1",
+        "shortName": "260往陽明山",
+        "longName": "260(to Yangmingshan)",
+        "agencyName": "大都會客運"
+      },
+      "tripId": "tw:TPE155896_00_1_T_100000384399_54Sh_00000010_090000",
+      "stops": [
+        {
+          "stopId": "tw:TPE39066",
+          "name": "Taipei Main Sta. (Zhengzhou)",
+          "lat": 25.0484972,
+          "lon": 121.5171976,
+          "time": "2026-12-19T08:37:30+08:00"
+        },
+        {
+          "stopId": "tw:TPE39067",
+          "name": "Zhongshan Market",
+          "lat": 25.050519,
+          "lon": 121.522081,
+          "time": "2026-12-19T08:41:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39068",
+          "name": "The Ambassador Hotel",
+          "lat": 25.0562423,
+          "lon": 121.5229699,
+          "time": "2026-12-19T08:43:42+08:00"
+        },
+        {
+          "stopId": "tw:TPE39069",
+          "name": "Taini Building (Mackay Memorial Hospital)",
+          "lat": 25.0615815,
+          "lon": 121.5230341,
+          "time": "2026-12-19T08:46:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39070",
+          "name": "Tatung Company (Qingguang Market)",
+          "lat": 25.0642887,
+          "lon": 121.5224722,
+          "time": "2026-12-19T08:48:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39071",
+          "name": "Tatung U.",
+          "lat": 25.0677008,
+          "lon": 121.5228199,
+          "time": "2026-12-19T08:49:42+08:00"
+        },
+        {
+          "stopId": "tw:TPE39072",
+          "name": "Taipei Fine Arts Museum",
+          "lat": 25.0722249,
+          "lon": 121.5240266,
+          "time": "2026-12-19T08:51:06+08:00"
+        },
+        {
+          "stopId": "tw:TPE39073",
+          "name": "Jiantan",
+          "lat": 25.0805889,
+          "lon": 121.5243819,
+          "time": "2026-12-19T08:54:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39074",
+          "name": "Mingchuan U.",
+          "lat": 25.08697,
+          "lon": 121.52663,
+          "time": "2026-12-19T08:56:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39075",
+          "name": "Taiwan Power Company North Taipei District Office",
+          "lat": 25.091209,
+          "lon": 121.527703,
+          "time": "2026-12-19T08:58:18+08:00"
+        },
+        {
+          "stopId": "tw:TPE39076",
+          "name": "Chiang Kai-Shek Shilin Residence (Zhongshan)",
+          "lat": 25.0947775,
+          "lon": 121.5283198,
+          "time": "2026-12-19T09:00:00+08:00"
+        },
+        {
+          "stopId": "tw:TPE39077",
+          "name": "Fulin Elementary School",
+          "lat": 25.0958333,
+          "lon": 121.5290055,
+          "time": "2026-12-19T09:00:36+08:00"
+        },
+        {
+          "stopId": "tw:TPE39078",
+          "name": "Chiang Kai-Shek Shilin Residence (Zhongzheng)",
+          "lat": 25.096324,
+          "lon": 121.531395,
+          "time": "2026-12-19T09:01:36+08:00"
+        },
+        {
+          "stopId": "tw:TPE39079",
+          "name": "Taibei High School",
+          "lat": 25.0972848,
+          "lon": 121.5334819,
+          "time": "2026-12-19T09:02:06+08:00"
+        },
+        {
+          "stopId": "tw:TPE39080",
+          "name": "Yanshan Village",
+          "lat": 25.1017792,
+          "lon": 121.5377087,
+          "time": "2026-12-19T09:05:00+08:00"
+        },
+        {
+          "stopId": "tw:TPE39081",
+          "name": "Yanshan Village 1",
+          "lat": 25.1035131,
+          "lon": 121.5370243,
+          "time": "2026-12-19T09:05:30+08:00"
+        },
+        {
+          "stopId": "tw:TPE39082",
+          "name": "Zhilan New Village",
+          "lat": 25.1069424,
+          "lon": 121.5369035,
+          "time": "2026-12-19T09:07:06+08:00"
+        },
+        {
+          "stopId": "tw:TPE39083",
+          "name": "Huaxing High School",
+          "lat": 25.1041014,
+          "lon": 121.5381247,
+          "time": "2026-12-19T09:07:36+08:00"
+        },
+        {
+          "stopId": "tw:TPE39084",
+          "name": "Lingtou",
+          "lat": 25.1020154,
+          "lon": 121.5403187,
+          "time": "2026-12-19T09:08:18+08:00"
+        }
+      ],
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "WALK",
+      "from": { "name": "Lingtou", "lat": 25.1020154, "lon": 121.5403187, "stopId": "tw:TPE39084" },
+      "to": { "name": "National Palace Museum", "lat": 25.1041, "lon": 121.5497 },
+      "start": { "scheduled": "2026-12-19T09:08:18+08:00" },
+      "end": { "scheduled": "2026-12-19T09:24:28+08:00" },
+      "durationSeconds": 970,
+      "distanceMeters": 1197.89,
+      "geometry": "qvexC}iydVEBFLDHHXJh@?H?NJGJ[Fk@@gA?i@AMCMCOKUMQKKKQU}@Uw@Qg@CY@UPe@BCTu@BONa@@u@A}@EaBLAJGFA?MAa@?k@QSc@m@i@[m@q@KKMM]YQa@EYYqAGgAOgAa@_@WuAa@mBMkA[eAUKQmAI]?_@AG",
+      "realtime": "scheduled",
+      "rentedBike": false
+    }
+  ],
+  "basis": "Planner answer for Sat 19 Dec (route and stops); bus minutes are the recorded buses' medians, Taipei, Sat-Sun 21-22 Nov 2026, 08-10h (n 4); leave time by the 5-minute margin rule."
+}

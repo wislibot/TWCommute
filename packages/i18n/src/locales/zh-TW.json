@@ -684,5 +684,15 @@
     "keep": "設為平常",
     "notNow": "先不要",
     "missing": "平常路線目前不在路線中。"
+  },
+  "film": {
+    "title": "行程預演",
+    "board": "在{{place}}搭{{line}} · {{time}}",
+    "offAtStop": "在{{place}}下車 · 第 {{stop}} 站",
+    "stopOf": "第 {{n}} 站，共 {{total}} 站",
+    "whole": "整段行程",
+    "step": "第 {{n}} 步，共 {{total}} 步",
+    "play": "播放",
+    "pause": "暫停"
   }
 }

@@ -1,0 +1,369 @@
+{
+  "id": "every",
+  "start": "2026-12-12T09:00:51+08:00",
+  "end": "2026-12-12T10:24:23+08:00",
+  "durationSeconds": 5012,
+  "transfers": 2,
+  "walkDistanceMeters": 1835.27,
+  "legs": [
+    {
+      "mode": "WALK",
+      "from": { "name": "A", "lat": 25.0064, "lon": 121.2046 },
+      "to": {
+        "name": "Gaotie S. Rd. & Yongxin Rd. Intersection",
+        "lat": 25.00703,
+        "lon": 121.20835,
+        "bikeStation": {
+          "stationId": "youbike2:TAO500304155",
+          "name": "Gaotie S. Rd. & Yongxin Rd. Intersection",
+          "lat": 25.00703,
+          "lon": 121.20835,
+          "bikesAvailable": 7,
+          "docksAvailable": 10
+        }
+      },
+      "start": { "scheduled": "2026-12-12T09:00:51+08:00" },
+      "end": { "scheduled": "2026-12-12T09:09:15+08:00" },
+      "durationSeconds": 504,
+      "distanceMeters": 535.68,
+      "geometry": "y`swC{wwbVWYKMw@aA}BqCHKJKIQNO`@i@x@gArBgCHKNC@KGIKIsCsC",
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "BICYCLE",
+      "from": {
+        "name": "Gaotie S. Rd. & Yongxin Rd. Intersection",
+        "lat": 25.00703,
+        "lon": 121.20835,
+        "bikeStation": {
+          "stationId": "youbike2:TAO500304155",
+          "name": "Gaotie S. Rd. & Yongxin Rd. Intersection",
+          "lat": 25.00703,
+          "lon": 121.20835,
+          "bikesAvailable": 7,
+          "docksAvailable": 10
+        }
+      },
+      "to": {
+        "name": "MRT HSR Taoyuan Station (A18)",
+        "lat": 25.01378,
+        "lon": 121.21393,
+        "bikeStation": {
+          "stationId": "youbike2:TAO500304034",
+          "name": "MRT HSR Taoyuan Station (A18)",
+          "lat": 25.01378,
+          "lon": 121.21393,
+          "bikesAvailable": 7,
+          "docksAvailable": 53
+        }
+      },
+      "start": { "scheduled": "2026-12-12T09:09:15+08:00" },
+      "end": { "scheduled": "2026-12-12T09:16:45+08:00" },
+      "durationSeconds": 450,
+      "distanceMeters": 1288.85,
+      "geometry": "sdswCooxbVrCrCJHTYZa@IIoEsEi@g@SUyBuBc@a@KMg@e@_B}A}A_BGGOOGG]_@q@g@c@Ue@OiASk@?m@?kA[k@UCAOMUSOMkCoCwBwB_A_A]d@EDEFFH",
+      "realtime": "scheduled",
+      "rentedBike": true,
+      "dockRisk": { "level": "low", "reasons": [] }
+    },
+    {
+      "mode": "WALK",
+      "from": {
+        "name": "MRT HSR Taoyuan Station (A18)",
+        "lat": 25.01378,
+        "lon": 121.21393,
+        "bikeStation": {
+          "stationId": "youbike2:TAO500304034",
+          "name": "MRT HSR Taoyuan Station (A18)",
+          "lat": 25.01378,
+          "lon": 121.21393,
+          "bikesAvailable": 7,
+          "docksAvailable": 53
+        }
+      },
+      "to": { "name": "Taoyuan HSR", "lat": 25.012861, "lon": 121.214729, "stopId": "tw:THSR_1020" },
+      "start": { "scheduled": "2026-12-12T09:16:45+08:00" },
+      "end": { "scheduled": "2026-12-12T09:20:00+08:00" },
+      "durationSeconds": 195,
+      "distanceMeters": 207.91,
+      "geometry": "_otwCcrybVGIKLEFDBBEDiA????bCS??A?AAAAIIFIDGBAFKLLPSJOBE?@",
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "RAIL",
+      "from": { "name": "Taoyuan HSR", "lat": 25.012861, "lon": 121.214729, "stopId": "tw:THSR_1020" },
+      "to": { "name": "Taipei HSR", "lat": 25.04767, "lon": 121.516983, "stopId": "tw:THSR_1000" },
+      "start": { "scheduled": "2026-12-12T09:20:00+08:00" },
+      "end": { "scheduled": "2026-12-12T09:39:00+08:00" },
+      "durationSeconds": 1140,
+      "distanceMeters": 36358,
+      "geometry": "kitwC_wybV??EEaAaAaAaAcAcAaAaAaAcAcAaAaAcAaAaAaAcAcAaAaAaAaAcAcAaAaAcAaAaAcAcAaAaAaAcAaAaAcAcAaAaAaAaAcAcAaAaAaAcAaAaAcAcAaAaAaAcAcAaAaAcAaAaAaAcAcAaAaAaAaAcAcAaAaAcAaAaAcAcAaAaAMMY[YYOOQOOQOOQQQOOQOOOOOOOQQOOQOOQQOOOOOQQOOQOOOQQOOQOOOQQOOOOQOOOQQOOQOOOQOQQOOQOOOQOOQQOOOQOOOQOQOOQQOOOQOOOQOQOOOQQOOQOQOOOQOQOOOQOQOOOQQQOOOQOQOOOQOQOOOQOQOOOQOQQQMQOOOQOOOQOQOQc@g@[]_AeA_AeA_AeA_AeA_AeA_AeA_AcA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA_AeA}@eA_AeA_AeA_AeA_AeAWYg@k@_@c@_@a@UWUUSWOQOQOOOQMMKMKMMMKMIKKKIKIKKKIIIKIKKKIKIKIKIIGIIIGIIIGIIIGIIKGIIIGIIIGIGIGGGIGGEIGGGIGGGIGGEIGGGIGIGGGIEGGIGGGIGGEIGIGGGIGIEGGIGGGIEIGGGIGIEGGIGGEIGIGGGIEIGIGGEIGIGGEIGIGGEIGIGIEGGIEIGIGGEIGIGIEGGIEIGIGGEIGIEIGIEGGIGIEIGIEIGGEIGIEIGIEIGGEIGIEIGIEIGIEIGGEIGIEIEIGIEIGIEIGIEIEGGIEIGIEIEIGIEIGIEIEIGIEIEIGIEIEIGIEIEIGIEIEIEIGIEIEIGIEIEIEIGIEKEIEIGIEIEIEIGIEIEIEIEIGKEIEIEIEIEIGIEIEKEIEIEIEIGIEIEKEIEIEIEIEKEIEIGIEIEKEIEIEIEIEKEIEIEIEKEIEIEIEIEKEIEIEKEIEIEIEKEIEIEIEKCIEIEKEIEIEKEIEIEKEICIEKEIEIEKEIEICKEIEIEKEIEICKEIEKEIEICKEIEKEICIEKEIEKCIEIEKCIEKEIEKCIEIEKCIEKEICKEIEKCIEKEICKEIEICKEICKEIEKCIEKCIEKCKEIEKCIEKCIEKCIEKCIEKCIEKCIEKCKEICKEICKEICKEKCICKEICKEKCICKEICKEKCICKEICKEKCICKEKCICKEKCICKEICKCKCIEKCKCIEKCKCICKEKCKCICKEKCICKCKCIEKCKCICKCKCKEICKCKCKCICKEKCICKCKCKCICKCKCKCIEKCKCKCKCICKCKCKCICKCKCKCKCICKCKCKCKCICKCKCKCKCICKAKCKCKCKCICKCKCKCKCKAICKCKCKCKCKCIAKCKCKCKCKAKCKCICKCKAKCKCKCKAKCICKCKAKCKCKAKCKCKCKAKCICKAKCKCKAKCKCKAKCKAKCKCKAKCIAKCKCKAKCKAKCKAKCKAKCKCKAKCKAKCKAKCKAKAKCKAKCKAKCKAKCKAKCKAKAKCKAKCKAKAKCKAKAKCKAKCKAKAKCKAKAKAKCKAKAKCKAKAKAKCKAKAKAKCKAKAKAKCKAKAKAMAKCKAKAKAKAKAKCKAKAKAKAKAKAKAMCKAKAKAKAKAKAKAKAKAKAKAMAKAKAKAKAKAKAKAKAKAKAMAKAKAKAKAKAKAKAKAMAK?KAKAKAKAKAKAKAM?KAKAKAKAKAK?KAMAKAKAK?KAKAKAM?KAKAKAK?KAKAMAK?KAKAK?KAKAM?KAKAK?KAKAM?KAKAK?KAK?KAMAK?KAK?KAKAM?KAK?KAK?KAM?KAK?KAK?KAM?KAK?KAK?KAM?KAK?K?KAM?KAK?K?KAK?MAK?K?KAK?K?MAK?K?KAK?M?KAK?K?KAM?K?K?KAK?K?M?KAK?K?K?MAK?K?K?K?MAK?K?K?K?M?KAK?K?K?K?M?K?K?K?KAM?K?K?K?K?M?K?K?K?K?M?K?K?K?K?M?K?K?K?K?M?K?K?K?K?K?M?K?K?K@K?M?K?K?K?K?M?K@K?K?K?M?K?K?K@K?M?K?K?K@K?M?K?K@K?K?K?M@K?K?K?K@M?K?K@K?K?K@M?K?K@K?K?M@K?K?K@K?K@M?K?K@K?K@M?K@K?K?K@K?M@K?K@K?K@K?M@K?K@K?K@K?M@K@K?K@K?K@M?K@K@K?K@K?M@K@K?K@K?K@M@K?K@K@K?K@K@M@K?K@K@K?K@K@M@K?K@K@K@K?K@M@K@K?K@K@K@K@M@K?K@K@K@K@K@K?M@K@K@K@K@K@K@K@K@M?K@K@K@K@K@K@K@K@M@K@K@K@K@K@K@K@K@K@K@M@K@K@K@KBK@K@K@K@K@K@K@M@K@KBK@K@K@K@K@K@KBK@K@K@K@KBK@K@M@KBK@K@K@K@KBK@K@KBK@K@K@KBK@K@KBK@K@KBK@K@KBK@K@KBK@KBK@K@KBK@KBK@K@KBK@KBK@KBK@KBK@KBK@K@KBK@KBKBK@KBK@KBK@KBK@KBK@KBKBI@KBK@KBKBK@KBK@KBKBK@KBKBK@KBIBK@KBKBK@KBKBKBK@KBIBK@KBKBKBKBK@KBKBIBK@KBKBKBKBK@KBIBKBKBKBKBK@KBIBKBKBKBKBKBI@KBKBKBKBKBIBKBKBKBKBIBKBKBKBKBIBKBKBKBKBIBKBKBKBIBKBKBKBKBIBKBKDKBIBKBKBKBIBKBKDIBKBKBKBIBKBKDKBIBKBKBIDKBKBIBKDKBKBIBKBKDIBKBKDIBKBKBIDKBKBIDKBKBIDKBIBKDKBIBKDKBIBKDIBKDKBIBKDIBKDKBIDKBIBKDKBIDKBIDKBIDKBKDIBKDIBKDIBKDIBKDKBIDKBIDKDIBKDIBKDIBKDIDKBIDKBIDKDIBKDIDKBIDIDKBIDKDIBKDIDKDIBKDKDIDKDIBIBIDIDKDIBKDIDIDKDIBKDIDIDKBIDKDIDIDKDIBIDKDIDIDKDKDKFKDKDKDKFKDKDMFKDKDKFKDKFMFMFMFMDMFMHQHOFQHOHQJSJUJSJUL[N[N[Vi@Vi@h@kADGl@uAn@sAn@sAn@sAl@sAn@sAn@sAl@uAn@sAn@sAn@sAl@sAn@sAn@uAl@sAn@sAn@sAn@sAl@sAn@uAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAl@sARa@Zq@n@sAn@uAl@sAn@sAn@sAl@sAn@sAn@sAn@uAl@sAn@sAn@sAl@sAn@sAn@uAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAl@sAn@sAn@sAn@uAl@sAn@sAn@sAn@sAl@sAn@sAn@uAl@sAn@sAn@sAn@sAl@sAn@uAn@sAl@sAn@sAn@sAn@sAl@sAn@uAn@sAn@sAl@sAn@sAn@sAl@sAn@uAn@sAn@sAl@sAn@sAn@sAn@uAl@sAn@sAn@sAl@sAn@sAn@sAn@uAl@sAn@sAn@sAn@sAl@sAn@sAn@uAl@sAn@sAn@sAn@sAl@sAn@sAn@uAn@sAl@sAn@sAn@sAl@sAn@sAn@uAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAn@sAl@sAn@sAn@sAn@sAl@uAn@sAn@sAl@sAj@mABEVi@Vi@N[N[N[JUJUHSJUJSJUJSJUHOFQHOHQHODMFMFMFMFMFMFOFMFMDMFMFMDKFKDKDKFKDKDMDKFKDKDKDKFKDKDKDIBIDKDIDKDIBIDKDKDIDKDKDIDKBEBKDIDKDIBKDIDIBKDIDKBIDKDIDIBKDIDKBIDKDIBKDIBKDIDKBIDKDIBKDIBKDIDKBIDKBIDKBIDKDIBKDIBKDIBKDIBKDIBKDKBIDKBIDKBIDKBIDKBKDIBKBIDKBIDKBKDIBKBIDKBKDIBKBKDIBKBIDKBKDIBKBKDIBKBIDKBKBIBKDKBIBKDKBIBKBKDIBKBKBIDKBKBIBKDKBKBIBKBKDIBKBKBIBKDKBKBIBKBKBKBIDKBKBIBKBKBKBIBKBKDKBIBKBKBKBIBKBKBKBKBIBKBKBKBIBKBKBKBKBIBKBKBKBKBIBKBKBKBKBIBKBK@KBKBKBIBKBKBKBKBK@IBKBKBKBKBKBK@IBKBKBKBK@KBKBIBKBK@KBKBKBK@KBKBIBK@KBKBKBK@KBKBK@IBKBKBK@KBKBK@KBK@KBKBK@IBKBK@KBK@KBKBK@KBK@KBKBK@KBK@KBK@KBI@KBK@KBK@KBK@KBK@KBK@KBK@KBK@KBK@KBK@K@KBK@KBK@K@KBK@KBK@K@KBK@K@KBK@KBK@K@K@KBK@K@KBK@K@KBK@K@K@KBK@K@K@MBK@K@K@KBK@K@K@K@K@IBK@K@I@K@I@I@I@I@K@M@K@K@KBK@K@K@M@MBM@M@M@M@MBK@M@M@M@MBM@M@M@M@M@MBM@M@M@OBO@O@OBQ@O@O@OBO@O@O@QBQBS@SBS@QBYBWBW@WDa@B_@D_@Fq@Do@Hw@Di@LaBNaBL_BLaBNaBLaBLaBNaBLaBN_BLaBLaBNaBLaBNaBLaBLaB@ID]B[B[@Q@OBO@O@O@O@K@M@K@K@K@K?K@K@I@I?I@I@I?I@G@I?I@I@I?G@I?G@G?I@G?I@G?I@G?G@G?G@I?I@G?I@G?I@I?G@I?G@I?G?I@G?I@G?I?G@I?G?I@G?I@G?I?G@I?G?I?G@I?G?I@G?I?G?I@G?I?G@I?G?I?G?I@G?I?G?I?G@I?G?I?G?I?G@I?G?I?G?I?G?I?G?I@G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?G?I?GAI?G?I?G?I?G?I?GAI?G?I?G?I?GAI?G?I?G?IAG?I?G?I?GAI?G?I?GAI?G?IAG?I?G?IAG?I?GAG?I?GAI?G?IAG?IAG?I?GAI?GAI?G?IAG?IAG?IAG?I?GAI?GAI?GAG?IAG?IAG?IAGAI?GAI?GAI?GAG?IAGAI?GAI?GAIAG?IAGAG?IAIAG?IAIAGAI?IAGAG?EAIAG?IAGAG?IAGAIAG?IAGAKAKAKCKAKAKAMAKE_@CUCUCSAKAKAMAKAKAKAKAKAG?GAGAGAG?GAGAG?GAGAI?GAE?GAGAG?EAG?GAG?EAG?GAG?GAE?EAG?EAG?EAG?E?GAE?GAE?G?GAE?GAG?GAG?E?GAG?G?EAG?G?GAG?E?GAG?G?EAG?G?G???E?CAE?E?G?E?EAE?G?E?E?GAE?E?E?E?C?C?E?G?EAE?G?E?E?G?E?E?E?G?E?E?G?E?E?G?E?E?E?G?E?E?E?E?C?C?G?E?E?E?G?E?E?G@E?E?G?E?E?E?G?E@E?G?E?E?G?E@E?E?I?I?I@I?I?I@I?I?S@K?G@S?S@Q?S@S?S@S@S?S@S?S@Q?S@S@S?O?C@S?I?I@I?I?I@I?G?I@I?I?G?E@E?G?G?C?E@G?E?E@G?E?E?E@G?E?E?G@E?E?E@G?E?E@G?E?E?C@G?G@E?E?G@I?I@I?G@I?I@I@I?I@I@S?A@Q@Q@S@S@SBS@S?E@K@S@I?I@I?I@I?I@I?I@G?I@G?E?E@G?E?E@E?G?E@E?G?E@E?E?G?E@E?G?E@E?E?G?E@E?G?E?E@E?G?E?E@G?E?E?E@G?E?E?G?E@E?G?E?E?E?G@E?E?E?E?G?G@E?E?I?I?I@I?I?I?I?I@I?I?Q?K?G@S?S@S?S?S@S?S?S@Q?K?G?S@I?I?I?I???I?I@I?I?I?I@I?I?I?I?G@I?I?I?I@I?I?I?G@E?E?I?I?I@I?S?C@O?Q@S@S?S@S?S@S?S@S?Q@S?S@S@S?S@S?S@S?Q@S?S@S@S?S@S?S@S?Q@S?S@S@S?S@S?S@S?Q@S?S@S@S?S@S?S@S?Q@S?K?G@E?G?E?E?C?E?C@C?E?C?E?C?C?C?C?C?C?C?C?C?C?A?C@C?A?C?C?AAC?C?C?C???C?C?A?C?C?A?C?C?A?C?C?AAC?C?A?C?C?A?CAA?C?C?A?C?CAA?C?C?A?CAA?C?C?AAC?C?A?CAA?C?C?AAC?C?AAC?A?C?CAA?C?CAA?C?AAC?CAA?C?AAC?CAA?C?AAC?AAC?C?AAC?AAC?CAA?CAA?CAA?CAA?CAC?AAC?AAC?AAC?AAC?AACAC?AAC?AACAA?CAA?CAAAC?AACAA?CAA?CAAAC?AACAA?CAAAAAC?AACAA?CAAACAA?AACAAAC?AACAAAA?CAAACAAAA?CAAACAAAAAC?AACAAAAACAAAA?CAAAAACAAAAACAAAA?CAAAAACAAAAAAACAAAAACAAAAAAACAAAAAAACAAAAAAAAACAAAAAAACAAAAAAAAAAACAAAAAAAAAAACCAAAAAAAAAAAAAACAACAAAACCAAACCAAAACAACCAACCACCCCAACCCACCEECCECEEAAMKMKMKMMMKMKMKMKMMMKMKMKMMMKOKMKMKMMMKMKMKMKMMMKMKMKMKMMMKMKMKMKMMMKMKMKMMMKMKMKMKMMOKMKMKMKMMMKMKMKMKMMMKEEGEMKMKEEGGMKMKKKA?MKMMMI?AMKMKOKMKMMMKMKMKMKMMMKMKMKMKMKMMMKMKMKOKMKMMMKMKMKMKMMMKMKMKMKMKEEGGGEEEECCCCCECCCCCECCCCCCCCCCAACCACCCCAACAAAACCAACCACCAACCCCAACCCCAACCCCAACCCCAACCCCACCACCACCAACCCCCAACCACCCCAACCCACCACCACCCACCAACCCACCCAACCCCACCCAACCACCCACCCACCAACCCACACCCCCACACCAACCCACACAAAAACCCCCCEAECCCECCCECECCCGEGCEEEACIOKMIOKOKOIOKMIOACIKEGCGEGEGAACECECECECCCECEACCECCCEACCECEEGEGCGEGACGKKOIOKOIOIOKOIMKOIOIOKOIOIOKOIOKOIOIOKOIOKOIOIOKOIOKMIOIOKOIOKOGMAAEGCGEGEGACCECEEGEGCGEGEGEGCGEEEGEG?ACGEEEGEGGKACKOIMKOIOKOKOIMKOIOKOIOKMIOKOKOIOKMIOKOIOKOIOKMKOIOKOEGCGEEEGCECEACAACEEGCECCAEEECGAACCAECEEGEGCEEIKMIOIOKOEICEEGEGCEACCEAACEEGCCAECECCCECCCGEGGKCCIOKOIOKMKOIOKOIOKMIOKOIOKOIOKMIOKOKOIOKOACGIEGEGEGCGCCGKEGCGEEEGEGEGEICEEGEGIMGICEKOIOKMIOKOKOIMKOKOIOKOIMKOKOIOKMKOIOKOIMKOKOIOKMIOKOKOIMKOKOIOKMIOKOKOIMKOIOKOKMIOKOKOIOKMIOKOKOIMKOIOKOKMIO??EGEGEGEGCEEGCECECCCEACCECECCCEACCCACACCCACACCCACACCCACACCCACACCCACACACCCACACCCACAAAC?AACA?ACACAAAC?CAAACACAAACACAAACACAAACACAAACACAC?AACACACAAACACAAAC?CACAAACACAC?AACACACAAAC?CACACAAAC?CACAAACAC?CACAAAC?CACACAA?CACAC?CAAACAC?CACAC?AACAC?CACAC?AACAC?CACAC?CAAAC?CAC?CACAC?CAA?CAC?CACAC?CAC?AAC?CAC?CACAC?CAC?AAC?CAC?CAC?CAC?C?CAC?AAE?AAC?CAC?CAE?CAE?CAE?CAC?EAC?EAC?CAE?CAE?C?EAC?CAE?CAE?C?EAGAE?EAE?GAE?EAE?GAE?EAIAI?IAIACAOAQCSASCSAQCSASASCSAQCSASCSAQCSASCSASCQASCSASCQASCSASCQASCSASAQ?AAGAIAI?IAE?GAE?EAEAG?EAE?EAE?C?EAC?EAC?CAE?C?EAC?EAC?CAE?CAC?C?CAC?CAC?C?CAC?CAC?AAC?CAC?C?CAC?CAA?A?CAC?AAC?CAC?CACAC?CAC?CAA?CAC?CACAC?CAC?AACAC?CACAC?CAA?CACAC?CACAA?CACACAC?CAAAC?CACACAA?CACACAC?AACACAC?CAAACACACAC?AACACACAAAC?CACAAACACAAAC?CACAAACACACAAACACAAACACAAAC?CAAACACAAACACAAACACAAACACAAACCAACACAAACACAAACAAACAAACACAAACAAAAACAAAAACAAACCAACAAACAAACAACCAAACAAACCCACCAACCCACCCACCAACCCACCCCCAACCCECCCCCECCCECCCCCECCECCEEEEGEGEEMMKMKMKMMMKMKOMMKMKMMMKMKMMMKMKMKMMOKMKMMMKMKMMMKMKMMMKMKOMMKMKMKMMMKMKMMMKMKMMMKOKMMMKMKMKMGGEECCCECCCCACCCAACCACCCCAACAAACCAACAAACAACCAAACAAACCAAAACAAAAACAAAAAAAC?AAAAAACAAAAACAAAAACAA?AAAAAAA?AACAAAA?AACAAAA?AAAAA?AACAA?AAAAA?CAAAA?AACAA?AAA?AACAA?AAA?CAAAA?AAC?AAAAC?AAA?AAC?AAA?CAA?AAA?CAA?AAC?AAA?CAA?AAC?A?AAC?AAA?CAA?A?CAA?A?CAA?AAC?A?CAA?A?CAA?A?CAA?C?A?AAC???A?CAA?A?C?AAA?C?A?C?AAA?C?A?CAA?C?C?A?CAC?A?C?A?C?CAA?C?C?A?C?C?AAC?C?A?C?A?C?C?CAC?C?C?C?C?C?C?E?C?E?C?E?C?E?C?EAC?E?C?E?G?E?I?G?A?S?S?S?Q?S?S?S?S?S?C?G?G?E?G?E?E?E?G?C?E?CAE?A?E?E?E?C?C?E?C?E?C?E?CAE?C?E?C?E?C?EAC?E?C?E?C?EAG?E?IAI?E?MASAQ?SASASAS?K?GAI?I?E?EAG?E?E?EAG?E?A?CAE?C?E?C?EAC?E?CAC?E?C?EAC?C?C?C?CAC?E?CAC?G?EAE?GAE?EAM?ECSASAQCSASASASCQAQ?A?EAG?EAE?GAE?C?EAC?E?CAC?A?C?CAC?C?CAC?C?CAA?C?C?AAC?A?CAC?A?CAC?A?CAA?C?CAA?CAA?A?CAA?A?C?AAA?A?AAA?C?AAA?CAA?A?CAA?AAC?AAA?CAA?A?CAA?AAA?CAA?AAC?AAA?CAA?AAC?AAAAA?CAA?AAA?CAAAA?AAC?AAAAC?AAA?AAAAC?AAAAA?CAAAA?AAAAC?AAAAAAC?AAAAA?AAAAA?CAAAAAA?AAAACAA?AAAAAAAAA?AACAAAAAA?AAAAAAAAAAA?AAAACAAAAAAAAAA?AAAAAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAA?AAAAAAAAAAA?AAAAAACAA?AAAAAAA?AAAAAAA?AACAAAA?AAAAA?AAAAAAC?AAAAA?AAA?AACAA?AAAAA?AACAA?AAA?AAA?CAAAA?AAA?CAA?AAA?AAC?AAAAC?AAC?AAA?CAA?CAAAC?AAA?CAA?CAA?CAC?AAC?CAAAC?CAC?AAC?CAC?AAC?CAEAC?CAEAE?EAEACAEAIAGAIAGAGCIAGAGAIAGCIAGAGAIAGCGAIAGAIAGCGAIAGAGCIAGAIAGCC?MCOEQCQEQCOEQCQEQCOEQCQEOCQEQCQEOCQEQCQEOCQEQCQEOCQEQCOEQCQEQCOEQCQEQCOEQCQEQCOEQCQEQCOEQCQEOCQEQCQEOCQEQEQCOEQCQEQCOEQCQEOCQEQCQEOCQEQCQEOCQEQCQEOCQEQCOEQCQEQCOEQCQEQCOEA?GAGAEAEAEAC?CAEAC?CAEAEAE?EAEAEAE?EAEAEAE?EAEACAE?EAEAE?EAEAE?EAEAGAIAA?GAGAEAE?CAE?CAC?CAE?CACAC?CAC?AAC?C?CAA?CAC?CAA?CAA?AAC?AAC?A?CAA?CAA?AAA?CAA?AAA?CAA?A?AAA?CAA?AAA?AAA?AAA?AAA?AAC?AAA?AAA?CAAAA?AAA?AACAA?AAA?AAAAA?CAAAA?AAAAA?AACAA?AAAAAAA?AAAAAAA?CAAAAAA?AAAAAAAAA?AAAAAAAAA?AACAAAAAAAA?AAAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAAAAAAAAAAAAAA?AAAAAAAAAAAAAAA?AAAAAAAAAAAAA?AACAAAAAA?AAAAAAAAA?AACAAAA?AAAAAAA?CAAAAAA?AAAACAA?AAAAA?CAAAA?AAAAC?AAAAA?CAAAA?AAA?CAAAA?AAC?AAAAC?AAA?AAC?AAA?AACAA?AAC?AAA?CAA?AAA?CAA?A?CAA?AAC?AAA?CAA?A?CAA?AAC?A?AAC?A?CAA?A?CAA?A?CAA?A?CAA?C?AAA?C?A?CAA?A?C?AAA?C?A?CAA?A?C?A?CAA?A?C?A?C?AAA?C?A?C?A?A?C?AAC?A?C?A?A?C?A?C?A?A?C?A?C?A?C?A?A?C?A?A?C?A?A?A?C?A?A?A?C?A?C?A?C?A?C@A?C?C?A?C?C?A@C?A?C?C?A?C@C?A?C?C?C@A?C?C@C?C?C?C@C?C?E@C?C@E?C?E@C?E@E?E@E@K@G@SBSBQ@SBSBS@QBSBS@QBSBSBS@QBSBS@SBQBS@SBSBQBS@SBQBS@SBSBQ@SBSBSBQ@SBSBS@QBS",
+      "route": {
+        "id": "tw:THSR_0806_1",
+        "shortName": "左營-南港",
+        "longName": "Zuoying-Nangang",
+        "agencyName": "臺灣高速鐵路股份有限公司"
+      },
+      "tripId": "tw:THSR_0806_1_20261212_072500",
+      "stops": [
+        {
+          "stopId": "tw:THSR_1020",
+          "name": "Taoyuan HSR",
+          "lat": 25.012861,
+          "lon": 121.214729,
+          "time": "2026-12-12T09:18:00+08:00"
+        },
+        {
+          "stopId": "tw:THSR_1010",
+          "name": "Banqiao HSR",
+          "lat": 25.014214,
+          "lon": 121.4638,
+          "time": "2026-12-12T09:31:00+08:00"
+        },
+        {
+          "stopId": "tw:THSR_1000",
+          "name": "Taipei HSR",
+          "lat": 25.04767,
+          "lon": 121.516983,
+          "time": "2026-12-12T09:39:00+08:00"
+        }
+      ],
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "WALK",
+      "from": { "name": "Taipei HSR", "lat": 25.04767, "lon": 121.516983, "stopId": "tw:THSR_1000" },
+      "to": {
+        "name": "Taipei Main Station",
+        "lat": 25.04631,
+        "lon": 121.517415,
+        "stopId": "trtc:R10_UP",
+        "stopCode": "R10"
+      },
+      "start": { "scheduled": "2026-12-12T09:39:00+08:00" },
+      "end": { "scheduled": "2026-12-12T09:46:22+08:00" },
+      "durationSeconds": 442,
+      "distanceMeters": 459.59,
+      "geometry": "}b{wCcxtdVBQfALUdCC?cBuCrCD?@@?D@RD^FDS?G@EXDf@JB?D@Ly@BM@K@CBQL@EZC?",
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "SUBWAY",
+      "from": {
+        "name": "Taipei Main Station",
+        "lat": 25.04631,
+        "lon": 121.517415,
+        "stopId": "trtc:R10_UP",
+        "stopCode": "R10"
+      },
+      "to": { "name": "Jiantan", "lat": 25.0842015, "lon": 121.5249545, "stopId": "trtc:R15_UP", "stopCode": "R15" },
+      "start": { "scheduled": "2026-12-12T09:51:16+08:00" },
+      "end": { "scheduled": "2026-12-12T09:59:48+08:00" },
+      "durationSeconds": 512,
+      "distanceMeters": 4370,
+      "geometry": "mzzwCyztdVmf@mQ}]_A{\\zEqw@aB_oAo]",
+      "route": {
+        "id": "trtc:Red",
+        "shortName": "淡水信義線",
+        "shortNameEn": "Tamsui-Xinyi Line",
+        "color": "#E3002C",
+        "textColor": "#FFFFFF",
+        "agencyName": "臺北大眾捷運股份有限公司"
+      },
+      "headsign": "Beitou",
+      "tripId": "trtc:501_2048_UP",
+      "stops": [
+        {
+          "stopId": "trtc:R10_UP",
+          "name": "Taipei Main Station",
+          "lat": 25.04631,
+          "lon": 121.517415,
+          "time": "2026-12-12T09:50:31+08:00"
+        },
+        {
+          "stopId": "trtc:R11_UP",
+          "name": "Zhongshan",
+          "lat": 25.052621,
+          "lon": 121.520364,
+          "time": "2026-12-12T09:52:23+08:00"
+        },
+        {
+          "stopId": "trtc:R12_UP",
+          "name": "Shuanglian",
+          "lat": 25.057575,
+          "lon": 121.520685,
+          "time": "2026-12-12T09:53:58+08:00"
+        },
+        {
+          "stopId": "trtc:R13_UP",
+          "name": "Minquan W. Rd.",
+          "lat": 25.06235,
+          "lon": 121.519585,
+          "time": "2026-12-12T09:55:21+08:00"
+        },
+        {
+          "stopId": "trtc:R14_UP",
+          "name": "Yuanshan",
+          "lat": 25.0714085,
+          "lon": 121.520074,
+          "time": "2026-12-12T09:57:23+08:00"
+        },
+        {
+          "stopId": "trtc:R15_UP",
+          "name": "Jiantan",
+          "lat": 25.0842015,
+          "lon": 121.5249545,
+          "time": "2026-12-12T09:59:48+08:00"
+        }
+      ],
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "WALK",
+      "from": { "name": "Jiantan", "lat": 25.0842015, "lon": 121.5249545, "stopId": "trtc:R15_UP", "stopCode": "R15" },
+      "to": {
+        "name": "MRT Jiantan Sta. (Taipei Performing Arts Center)",
+        "lat": 25.084952,
+        "lon": 121.525031,
+        "stopId": "tw:TPE42556"
+      },
+      "start": { "scheduled": "2026-12-12T09:59:48+08:00" },
+      "end": { "scheduled": "2026-12-12T10:03:17+08:00" },
+      "durationSeconds": 209,
+      "distanceMeters": 87.66,
+      "geometry": "ggbxC}ivdVKA?@ALADSEYEwAW??",
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "BUS",
+      "from": {
+        "name": "MRT Jiantan Sta. (Taipei Performing Arts Center)",
+        "lat": 25.084952,
+        "lon": 121.525031,
+        "stopId": "tw:TPE42556"
+      },
+      "to": { "name": "National Palace Museum", "lat": 25.1002045, "lon": 121.5505164, "stopId": "tw:TPE42568" },
+      "start": { "scheduled": "2026-12-12T10:10:00+08:00" },
+      "end": { "scheduled": "2026-12-12T10:16:12+08:00" },
+      "durationSeconds": 372,
+      "distanceMeters": 4327,
+      "geometry": "}kbxCijvdVwCa@uCy@sCiAs@W}B}@yIeDUC[Ek@Zq@zECFSHGF?X@HHJN@RMBCHMIUGG??OCSFEFEC{@NcFbA[mBCWiBlAiCdBcAd@uARyBb@KIiBmM]{Bm@iGuA_NO{AW}AuCgFsCgFeDwFg@eAYk@hDuDr@{@`@e@DSLo@|AaIFkAJ_CLuENcFHuFaEcLeAoC_BaEiBiEcA_BqByD",
+      "route": { "id": "tw:TPE112170_0", "shortName": "市民小巴1", "longName": "M1", "agencyName": "首都客運" },
+      "tripId": "tw:TPE112170_00_0_T_100352_54Sh_00000010_101000",
+      "stops": [
+        {
+          "stopId": "tw:TPE42556",
+          "name": "MRT Jiantan Sta. (Taipei Performing Arts Center)",
+          "lat": 25.084952,
+          "lon": 121.525031,
+          "time": "2026-12-12T10:10:00+08:00"
+        },
+        {
+          "stopId": "tw:TPE42557",
+          "name": "Yangming Theater",
+          "lat": 25.0874398,
+          "lon": 121.5260219,
+          "time": "2026-12-12T10:10:31+08:00"
+        },
+        {
+          "stopId": "tw:TPE42558",
+          "name": "Shilin Police Precinct",
+          "lat": 25.09049,
+          "lon": 121.525833,
+          "time": "2026-12-12T10:11:02+08:00"
+        },
+        {
+          "stopId": "tw:TPE58442",
+          "name": "Shilin Farmers Assn.",
+          "lat": 25.0928638,
+          "lon": 121.5256716,
+          "time": "2026-12-12T10:11:33+08:00"
+        },
+        {
+          "stopId": "tw:TPE42560",
+          "name": "MRT Shilin Sta. (Zhongzheng)",
+          "lat": 25.0955041,
+          "lon": 121.5270438,
+          "time": "2026-12-12T10:12:04+08:00"
+        },
+        {
+          "stopId": "tw:TPE42561",
+          "name": "Fulin Elementary School",
+          "lat": 25.0958333,
+          "lon": 121.5290055,
+          "time": "2026-12-12T10:12:35+08:00"
+        },
+        {
+          "stopId": "tw:TPE42562",
+          "name": "Chiang Kai-Shek Shilin Residence (Zhongzheng)",
+          "lat": 25.096324,
+          "lon": 121.531395,
+          "time": "2026-12-12T10:13:06+08:00"
+        },
+        {
+          "stopId": "tw:TPE42563",
+          "name": "Taibei High School",
+          "lat": 25.0972848,
+          "lon": 121.5334819,
+          "time": "2026-12-12T10:13:37+08:00"
+        },
+        {
+          "stopId": "tw:TPE42564",
+          "name": "Shuangxi Park",
+          "lat": 25.097779,
+          "lon": 121.53792,
+          "time": "2026-12-12T10:14:08+08:00"
+        },
+        {
+          "stopId": "tw:TPE42565",
+          "name": "Meilin New Village",
+          "lat": 25.0972329,
+          "lon": 121.5401759,
+          "time": "2026-12-12T10:14:39+08:00"
+        },
+        {
+          "stopId": "tw:TPE42566",
+          "name": "Soochow University",
+          "lat": 25.097131,
+          "lon": 121.541888,
+          "time": "2026-12-12T10:15:10+08:00"
+        },
+        {
+          "stopId": "tw:TPE42567",
+          "name": "Waishuangxi",
+          "lat": 25.0982967,
+          "lon": 121.5471093,
+          "time": "2026-12-12T10:15:41+08:00"
+        },
+        {
+          "stopId": "tw:TPE42568",
+          "name": "National Palace Museum",
+          "lat": 25.1002045,
+          "lon": 121.5505164,
+          "time": "2026-12-12T10:16:12+08:00"
+        }
+      ],
+      "realtime": "scheduled",
+      "rentedBike": false
+    },
+    {
+      "mode": "WALK",
+      "from": { "name": "National Palace Museum", "lat": 25.1002045, "lon": 121.5505164, "stopId": "tw:TPE42568" },
+      "to": { "name": "B", "lat": 25.1024, "lon": 121.5485 },
+      "start": { "scheduled": "2026-12-12T10:16:12+08:00" },
+      "end": { "scheduled": "2026-12-12T10:24:23+08:00" },
+      "durationSeconds": 491,
+      "distanceMeters": 544.43,
+      "geometry": "gkexCui{dVIFd@x@KHEBABSLS_@MGKAIAKGSKc@YOEQEIAM@I@QDSFKBe@Rc@P_@H[DU?IAo@IQCOACBC@CDDHAFENCTH`@LV\\TLDDB@DDVo@XTz@",
+      "realtime": "scheduled",
+      "rentedBike": false
+    }
+  ],
+  "basis": "Planner answer for Sat 12 Dec 2026 09:00, YouBike on, asked 5 Dec. The bus's 6 minutes are the timetable's."
+}

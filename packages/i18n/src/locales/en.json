@@ -684,5 +684,15 @@
     "keep": "Keep as usual",
     "notNow": "Not now",
     "missing": "Your usual way is not in the routes right now."
+  },
+  "film": {
+    "title": "Rehearse",
+    "board": "{{line}} from {{place}} · {{time}}",
+    "offAtStop": "Get off at {{place}} · stop {{stop}}",
+    "stopOf": "stop {{n}} of {{total}}",
+    "whole": "The whole trip",
+    "step": "Step {{n}} of {{total}}",
+    "play": "Play",
+    "pause": "Pause"
   }
 }

@@ -74,7 +74,11 @@ export default function ItineraryScreen() {
           </SafeAreaView>
         </View>
       ) : (
-        <TripHeader itinerary={itinerary} onMap={() => setShowMap(true)} />
+        <TripHeader
+          itinerary={itinerary}
+          onMap={() => setShowMap(true)}
+          onFilm={() => router.push({ pathname: "/film", params: { index } })}
+        />
       )}
       <ScrollView contentContainerStyle={[styles.sheetContent, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.summary}>
@@ -108,7 +112,17 @@ const INK_TEXT = "#C9D4E5";
 const NEXT = "#FFB547";
 
 /** A pill button on the ink header (or, `light`, over the map). */
-function InkButton({ label, onPress, light }: { label: string; onPress: () => void; light?: boolean }) {
+function InkButton({
+  label,
+  onPress,
+  light,
+  icon = "map",
+}: {
+  label: string;
+  onPress: () => void;
+  light?: boolean;
+  icon?: "map" | "route";
+}) {
   const theme = useTheme();
   return (
     <Pressable
@@ -120,7 +134,7 @@ function InkButton({ label, onPress, light }: { label: string; onPress: () => vo
         down && { opacity: 0.7 },
       ]}
     >
-      <Icon name="map" size={16} color={light ? theme.text : "#FFFFFF"} />
+      <Icon name={icon} size={16} color={light ? theme.text : "#FFFFFF"} />
       <ThemedText type="small" style={[styles.bold, { color: light ? theme.text : "#FFFFFF" }]}>
         {label}
       </ThemedText>
@@ -133,7 +147,7 @@ function InkButton({ label, onPress, light }: { label: string; onPress: () => vo
  * where to board in big type with the minutes until it leaves, then the whole trip as a line of the
  * places where you board, change and get off, with their times.
  */
-function TripHeader({ itinerary, onMap }: { itinerary: Itinerary; onMap: () => void }) {
+function TripHeader({ itinerary, onMap, onFilm }: { itinerary: Itinerary; onMap: () => void; onFilm: () => void }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const dark = useColorScheme() === "dark";
@@ -155,6 +169,8 @@ function TripHeader({ itinerary, onMap }: { itinerary: Itinerary; onMap: () => v
       <View style={styles.inkTop}>
         <BackButton />
         <View style={styles.flex} />
+        {/* The trip played as a short film on the map (app/film). */}
+        <InkButton icon="route" label={t("film.title")} onPress={onFilm} />
         <InkButton label={t("home.map")} onPress={onMap} />
       </View>
       {first && (
@@ -255,7 +271,7 @@ const styles = StyleSheet.create({
   onInk: { color: "#FFFFFF" },
   inline: { flexDirection: "row", alignItems: "center", gap: 8 },
   ink: { backgroundColor: INK, paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
-  inkTop: { flexDirection: "row", alignItems: "center" },
+  inkTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   inkButton: {
     flexDirection: "row",
     alignItems: "center",
