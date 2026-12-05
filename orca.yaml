@@ -1,0 +1,5 @@
+# Orca reads this from the branch a new worktree starts from, so it must be committed there.
+scripts:
+  # A new worktree has no node_modules. pnpm links packages from its store, so this is quick and small.
+  setup: |
+    pnpm install --frozen-lockfile --prefer-offline
