@@ -111,6 +111,8 @@ export function pitchFor(tilt: number): number {
  */
 export interface Look {
   lift: Lift;
+  /** The camera turns with the phone: it is lifted, or the look view was asked for (the map's locate button). */
+  following: boolean;
   heading: number;
   pitch: number;
   at: number;
@@ -120,6 +122,7 @@ export interface Look {
 
 export const LOWERED: Look = {
   lift: { lifted: false, since: -1 },
+  following: false,
   heading: 0,
   pitch: 0,
   at: 0,
@@ -135,20 +138,30 @@ export interface LookEvent {
   ms: number;
 }
 
-/** One sensor reading through the look camera. */
-export function lookStep(look: Look, pose: Pose, now: number, tiltFollow: boolean): [Look, LookEvent | null] {
+/**
+ * One sensor reading through the look camera. With `always` the camera follows however the phone
+ * is held (the look view asked for on the map), and "lift" and "drop" mark where that starts and ends.
+ */
+export function lookStep(
+  look: Look,
+  pose: Pose,
+  now: number,
+  tiltFollow: boolean,
+  always = false,
+): [Look, LookEvent | null] {
   "worklet";
   const lift = nextLift(look.lift, pose, now);
+  const following = lift.lifted || always;
   const target = tiltFollow ? pitchFor(pose.tilt) : LOOK_PITCH;
-  if (lift.lifted !== look.lift.lifted) {
+  if (following !== look.following) {
     const sent = { heading: pose.heading, pitch: target, at: now };
-    const kind = lift.lifted ? "lift" : "drop";
+    const kind = following ? "lift" : "drop";
     return [
-      { lift, heading: pose.heading, pitch: target, at: now, sent, turning: null },
+      { lift, following, heading: pose.heading, pitch: target, at: now, sent, turning: null },
       { kind, ...sent, ms: 0 },
     ];
   }
-  if (!lift.lifted) return [lift === look.lift ? look : { ...look, lift }, null];
+  if (!following) return [lift === look.lift ? look : { ...look, lift }, null];
   const k = 1 - Math.exp(-Math.max(0, now - look.at) / TAU_MS);
   const heading = (look.heading + k * turnBetween(look.heading, pose.heading) + 360) % 360;
   const pitch = look.pitch + k * (target - look.pitch);

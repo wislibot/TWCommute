@@ -515,7 +515,9 @@
       "225": "southwest",
       "270": "west",
       "315": "northwest"
-    }
+    },
+    "look": "Look around in 3D",
+    "flat": "Back to the flat map"
   },
   "intro": {
     "skip": "Skip",

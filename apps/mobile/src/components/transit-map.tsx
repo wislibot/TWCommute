@@ -97,6 +97,11 @@ interface Props {
   /** For that view: meters to the next turn, and the points of the map's top and bottom the screen covers. */
   ahead?: number;
   covered?: { top: number; bottom: number };
+  /**
+   * The same view asked for (the map's locate button), however the phone is held and whatever
+   * Settings say, until a gesture hands the camera back; "soon" only gets its buildings ready.
+   */
+  look?: boolean | "soon";
   children?: ReactNode;
 }
 
@@ -117,13 +122,14 @@ export function TransitMap({
   lift = false,
   ahead,
   covered,
+  look: asked = false,
   children,
 }: Props) {
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
   const [loads, setLoads] = useState(0);
   const ownCamera = useRef<CameraRef>(null);
   const camera = cameraRef ?? ownCamera;
-  const look = useLook(lift, camera, { follow, onFollowChange, ahead, covered });
+  const look = useLook(lift, camera, { follow, onFollowChange, ahead, covered, look: asked });
   // Resting: following the rider's heading, but they stand still, so the camera stays put.
   const turning = useTurning(follow === "heading");
   const resting = follow === "heading" && !turning;
@@ -222,6 +228,12 @@ function useTurning(on: boolean) {
 
 type LookView = "map" | "look" | "held" | "back";
 
+/** Whether this phone can show the look view: Android only (its sensor's axes are checked on a phone; iOS reports another reference frame), and not with reduced motion. */
+export function useCanLook() {
+  const reduce = useReducedMotion();
+  return Platform.OS === "android" && !reduce;
+}
+
 /**
  * Lift to look's camera (lib/lift). On a walk the phone's rotation sensor is read about 60 times a
  * second; held upright, the camera tilts, zooms in and turns with the phone, with the rider low on
@@ -231,15 +243,21 @@ type LookView = "map" | "look" | "held" | "back";
 function useLook(
   enabled: boolean,
   cameraRef: RefObject<CameraRef | null>,
-  { follow, onFollowChange, ahead, covered }: Pick<Props, "follow" | "onFollowChange" | "ahead" | "covered">,
+  {
+    follow,
+    onFollowChange,
+    ahead,
+    covered,
+    look: asked,
+  }: Pick<Props, "follow" | "onFollowChange" | "ahead" | "covered" | "look">,
 ) {
   const chosen = useSettings((s) => s.lift);
   const buildings = useSettings((s) => s.liftBuildings);
   const tiltFollow = useSettings((s) => s.liftTilt);
-  const reduce = useReducedMotion();
+  const can = useCanLook();
   const active = useAppActive();
-  // Android only: its sensor's axes are checked on a phone; iOS reports another reference frame.
-  const on = enabled && chosen && Platform.OS === "android" && !reduce && active;
+  // By lifting the phone where the screen and Settings allow it, or asked for outright.
+  const on = ((enabled && chosen) || asked === true) && can && active;
   const { height } = useWindowDimensions();
   const position = useCurrentPosition({ enabled: on });
   const [lifted, setLifted] = useState(false);
@@ -349,6 +367,8 @@ function useLook(
   }, [move]);
 
   const hand = useCallback(() => {
+    // Set here too: when the screen stops asking for the view in the same breath, "held" never gets its effect.
+    now.current.held = true;
     if (now.current.view === "look") setView("held");
     onFollowChange?.(null);
   }, [onFollowChange]);
@@ -358,16 +378,21 @@ function useLook(
     now.current.bearing = bearing;
   }, []);
 
-  const sensor = on ? <LiftSensor tiltFollow={tiltFollow} onEvent={onEvent} /> : null;
-  return { view, sensor, buildings: on && buildings, hand, seen };
+  // Asked for, the view keeps its own tilt: a phone held low to read would lay it flat.
+  const sensor = on ? (
+    <LiftSensor tiltFollow={tiltFollow && asked !== true} always={asked === true} onEvent={onEvent} />
+  ) : null;
+  return { view, sensor, buildings: (on || (asked === "soon" && can)) && buildings, hand, seen };
 }
 
 /** The rotation sensor, mounted only while the map may lift: it reads the phone about 60 times a second. */
 function LiftSensor({
   tiltFollow,
+  always,
   onEvent,
 }: {
   tiltFollow: boolean;
+  always: boolean;
   onEvent: (kind: LookEvent["kind"], heading: number, pitch: number, ms: number) => void;
 }) {
   const rotation = useAnimatedSensor(SensorType.ROTATION, { interval: 16, adjustToInterfaceOrientation: false });
@@ -375,11 +400,13 @@ function LiftSensor({
   useAnimatedReaction(
     () => rotation.sensor.value,
     (v) => {
-      const [next, e] = lookStep(look.value, androidPose(v.qx, v.qy, v.qz, v.qw), Date.now(), tiltFollow);
+      // Before the sensor's first reading the value is all zeros, which would read as facing north.
+      if (v.qw === 0 && v.qx === 0 && v.qy === 0 && v.qz === 0) return;
+      const [next, e] = lookStep(look.value, androidPose(v.qx, v.qy, v.qz, v.qw), Date.now(), tiltFollow, always);
       look.value = next;
       if (e) scheduleOnRN(onEvent, e.kind, e.heading, e.pitch, e.ms);
     },
-    [tiltFollow, onEvent],
+    [tiltFollow, always, onEvent],
   );
   return null;
 }

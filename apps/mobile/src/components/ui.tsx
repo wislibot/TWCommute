@@ -285,10 +285,13 @@ export function MapButton({
   icon,
   onPress,
   accessibilityLabel,
+  on,
 }: {
   icon: IconName;
   onPress: () => void;
   accessibilityLabel: string;
+  /** Filled: what the button turns on is on now. */
+  on?: boolean;
 }) {
   const theme = useTheme();
   return (
@@ -299,10 +302,15 @@ export function MapButton({
       style={({ pressed: down }) => [
         styles.mapButton,
         { backgroundColor: theme.sheet, shadowColor: theme.shadow, borderColor: theme.cardEdge },
+        on && { backgroundColor: theme.tint, borderColor: theme.tint },
         down && pressed,
       ]}
     >
-      <Icon name={icon} size={20} color={icon === "locate" ? theme.tint : theme.text} />
+      <Icon
+        name={icon}
+        size={20}
+        color={on ? "#FFFFFF" : icon === "locate" || icon === "navigate" ? theme.tint : theme.text}
+      />
     </Pressable>
   );
 }

@@ -197,6 +197,24 @@ describe("lookStep", () => {
     const { events } = play(start, 400, () => 0, 20);
     expect(events.map((e) => e.kind)).toEqual(["drop"]);
   });
+
+  it("follows a phone held low when the view was asked for, from the first reading", () => {
+    // Held at a reading tilt of 30°, facing east: never lifted.
+    let look: Look = { ...LOWERED, at: 1000 };
+    const events: LookEvent[] = [];
+    for (let t = 1000; t <= 4000; t += 16) {
+      const facing = t < 2000 ? 90 : Math.min(180, 90 + ((t - 2000) / 1000) * 90);
+      const [next, e] = lookStep(look, pose(facing, 30), t, false, true);
+      look = next;
+      if (e) events.push(e);
+    }
+    expect(events[0]).toMatchObject({ kind: "lift", pitch: LOOK_PITCH });
+    expect(events[0].heading).toBeCloseTo(trueBearing(90), 6);
+    expect(events.filter((e) => e.kind === "move").length).toBeGreaterThan(10);
+    expect(Math.abs(turnBetween(look.heading, trueBearing(180)))).toBeLessThan(1);
+    // Asked for no longer, and not lifted: it drops.
+    expect(lookStep(look, pose(180, 30), 4016, false, false)[1]).toMatchObject({ kind: "drop" });
+  });
 });
 
 describe("enterMs", () => {

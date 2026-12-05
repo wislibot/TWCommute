@@ -21,7 +21,7 @@ import {
 import { BikeCard, dotPlace, openBike } from "@/components/nearby";
 import { MapGlyphs } from "@/components/stop-badges";
 import { ThemedText } from "@/components/themed-text";
-import { TransitMap } from "@/components/transit-map";
+import { TransitMap, useCanLook } from "@/components/transit-map";
 import { MapButton, pressed, Segmented } from "@/components/ui";
 import { VehicleLayer } from "@/components/vehicle-layer";
 import { useTheme } from "@/hooks/use-theme";
@@ -68,6 +68,10 @@ export default function MapScreen() {
   // The tapped vehicle as the latest answer has it, so its card stays current.
   const selected: Vehicle | undefined = vehicles.vehicles.find((v) => v.id === selectedId);
   const [picked, setPicked] = useState<Picked | null>(null);
+  // The locate button: a tap centers on the rider; from there another turns the map to the tilted
+  // view that follows the phone (TransitMap's look), and one more lays it flat again. A gesture frees it.
+  const canLook = useCanLook();
+  const [locating, setLocating] = useState<"free" | "centered" | "look">("free");
   const lastPosition = useSettings((s) => s.lastPosition);
   // Until the phone's location arrives, start where the user was last seen rather than on Taipei.
   const target = pos ?? lastPosition;
@@ -105,6 +109,9 @@ export default function MapScreen() {
     const place = dot && dotPlace(dot.stops);
     if (!dot || !place) return;
     pick({ kind: "stop", place: placeFrom(place, target, stops) });
+    // The look view keeps its camera on the rider.
+    if (locating === "look") return;
+    setLocating("free");
     // Bring it into the map left above the card, which would otherwise cover a stop low on the screen.
     camera.current?.easeTo(
       pickView(place, dot, rawZoom, {
@@ -127,8 +134,12 @@ export default function MapScreen() {
         cameraRef={camera}
         showUser
         onRegionDidChange={onRegionDidChange}
+        onRegionWillChange={(e) => {
+          if (e.nativeEvent.userInteraction) setLocating("free");
+        }}
         onReady={() => setMapReady(true)}
         onPress={() => pick(null)}
+        look={locating === "look" ? true : locating === "centered" && canLook ? "soon" : false}
         covered={{
           top: insets.top + 56,
           bottom: height * (picked || selected ? CARD_SHARE + TABS_SHARE : TABS_SHARE),
@@ -205,12 +216,22 @@ export default function MapScreen() {
             />
           </View>
           <MapButton
-            icon="locate"
+            icon={locating !== "free" && canLook ? "navigate" : "locate"}
+            on={locating === "look"}
             onPress={() => {
+              if (locating === "look") return setLocating("centered");
+              if (locating === "centered" && canLook) return setLocating("look");
               recenter();
               if (!pos) locate();
+              if (target) setLocating("centered");
             }}
-            accessibilityLabel={t("home.locate")}
+            accessibilityLabel={
+              locating === "look"
+                ? t("map.flat")
+                : locating === "centered" && canLook
+                  ? t("map.look")
+                  : t("home.locate")
+            }
           />
         </View>
         {/* The TDX licence wants the credit wherever its data shows; kept small and clear of MapLibre's ⓘ. */}
