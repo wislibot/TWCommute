@@ -1,22 +1,21 @@
 import { MAX_VIAS } from "@twc/contracts";
 import { TPASS_PASSES } from "@twc/fares";
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Footer, PrimaryButton, ScreenHeader, Stepper } from "@/components/form";
 import { Icon } from "@/components/icon";
+import { BikeShareRow } from "@/components/options-sheet";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { Group, IconButton, Row, Segmented } from "@/components/ui";
+import { TimeSheet, useWhenWords } from "@/components/time-sheet";
+import { Group, IconButton, Row } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
-import { formatTime } from "@/lib/format";
-import { useCurrentPosition, useLocale } from "@/lib/hooks";
+import { useCurrentPosition, useLocale, useNow } from "@/lib/hooks";
 import { addStopOrPro } from "@/lib/pro";
 import { type DraftVia, draftToRequest, FREE_STOPS, type PlaceTarget, useDraft, useSettings } from "@/lib/store";
-import { toTaipeiIso } from "@/lib/time";
-
-type When = "now" | "depart" | "arrive";
+import type { When } from "@/lib/when";
 
 /**
  * The day as a line: each place sits on one ink line, like a stop on a metro map. A ring for where
@@ -165,16 +164,14 @@ export default function PlanScreen() {
   const request = draftToRequest(draft, current, { locale, tpassId });
 
   const pick = (target: PlaceTarget) => router.push({ pathname: "/search", params: { target } });
-  const when: When = draft.time === null ? "now" : draft.arriveBy ? "arrive" : "depart";
-  const setWhen = (w: When) => {
-    if (w === "now") draft.setTime(null);
-    else if (draft.time === null) draft.setTime(toTaipeiIso(new Date()));
-    draft.setArriveBy(w === "arrive");
-  };
-  const shiftTime = (minutes: number) => {
-    const base = draft.time ? Date.parse(draft.time) : Date.now();
-    draft.setTime(toTaipeiIso(new Date(base + minutes * 60_000)));
-  };
+  // When to go: the same sheet as on the routes (components/time-sheet).
+  const now = useNow();
+  const [timing, setTiming] = useState(false);
+  const when: When =
+    draft.time === null
+      ? { kind: "now" }
+      : { kind: draft.last ? "last" : draft.arriveBy ? "arrive" : "depart", time: draft.time };
+  const words = useWhenWords(when, now);
 
   return (
     <ThemedView style={styles.flex}>
@@ -235,59 +232,40 @@ export default function PlanScreen() {
             </OnLine>
           </View>
           <View style={styles.swap}>
-            <IconButton icon="swap" onPress={draft.swap} accessibilityLabel={t("plan.swap")} />
+            <IconButton icon="swap" size={48} onPress={draft.swap} accessibilityLabel={t("plan.swap")} />
           </View>
         </View>
 
         <Group header={t("plan.when")} plain>
-          <Segmented<When>
-            tall
-            value={when}
-            onChange={setWhen}
-            options={[
-              { value: "now", label: t("common.now") },
-              { value: "depart", label: t("plan.departAt") },
-              { value: "arrive", label: t("plan.arriveBy") },
-            ]}
-          />
-          <View style={[styles.time, styles.timeGap, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}>
+          <Pressable
+            onPress={() => setTiming(true)}
+            accessibilityRole="button"
+            accessibilityLabel={words.day ? `${words.label}, ${words.day}` : words.label}
+            style={[styles.time, { backgroundColor: theme.surface, borderColor: theme.cardEdge }]}
+          >
             <Icon name="clock" size={20} color={theme.onFill} />
-            <ThemedText type="smallBold" style={{ color: theme.onFill }}>
-              {t("plan.today")}
-            </ThemedText>
-            <ThemedText type="numCount" style={[styles.flex, styles.timeText]}>
-              {formatTime(draft.time ?? new Date().toISOString(), locale)}
-            </ThemedText>
-            <Stepper
-              minusLabel={t("plan.earlier")}
-              plusLabel={t("plan.later")}
-              onMinus={() => shiftTime(-15)}
-              onPlus={() => shiftTime(15)}
-            />
-          </View>
+            <View style={styles.flex}>
+              <ThemedText type="smallBold" numberOfLines={1}>
+                {words.label}
+              </ThemedText>
+              {words.day && (
+                <ThemedText type="caption" themeColor="textSecondary" numberOfLines={1}>
+                  {words.day}
+                </ThemedText>
+              )}
+            </View>
+            <Icon name="chevronDown" size={20} color={theme.onFill} />
+          </Pressable>
         </Group>
 
         <Group header={t("plan.options")}>
-          <Row
-            first
-            icon="bike"
-            iconBg="#FFB400"
-            iconColor="#1A1300"
-            title={<ThemedText type="smallBold">{t("plan.useYouBike")}</ThemedText>}
-            trailing={
-              <Switch
-                value={draft.bikeShare}
-                onValueChange={draft.setBikeShare}
-                trackColor={{ true: theme.tint, false: theme.fill }}
-                thumbColor="#FFFFFF"
-                accessibilityLabel={t("plan.useYouBike")}
-              />
-            }
-          />
+          <BikeShareRow value={draft.bikeShare} onChange={draft.setBikeShare} />
           <Row
             leading={
               <View style={[styles.tpassTile, { backgroundColor: theme.fill }]}>
-                <ThemedText style={styles.tpassMark}>TPASS</ThemedText>
+                <ThemedText allowFontScaling={false} style={styles.tpassMark}>
+                  TPASS
+                </ThemedText>
               </View>
             }
             title={
@@ -306,14 +284,27 @@ export default function PlanScreen() {
         <PrimaryButton
           title={t("plan.go")}
           icon="search"
-          disabled={!request}
+          // Without a start (no location yet) the routes screen asks where from: never a dead button.
+          disabled={!draft.to}
           onPress={() => {
-            if (!request) return;
             draft.submit(request);
-            router.push("/results");
+            // Opened from the routes (their pencil): back to them, not a second copy on top.
+            router.dismissTo("/results");
           }}
         />
       </Footer>
+      {timing && (
+        <TimeSheet
+          value={when}
+          now={now}
+          applyLabel={t("common.done")}
+          onApply={(next) => {
+            setTiming(false);
+            draft.setWhen(next);
+          }}
+          onClose={() => setTiming(false)}
+        />
+      )}
     </ThemedView>
   );
 }
@@ -366,13 +357,11 @@ const styles = StyleSheet.create({
     gap: 10,
     minHeight: 60,
     paddingLeft: 16,
-    paddingRight: 8,
+    paddingRight: 12,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1.5,
   },
-  timeGap: { marginTop: 8 },
-  timeText: { fontSize: 24, lineHeight: 28 },
   tpassTile: { width: 36, height: 36, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   tpassMark: { fontSize: 8, lineHeight: 10, fontWeight: 900, fontStyle: "italic", color: "#0E1424" },
 });

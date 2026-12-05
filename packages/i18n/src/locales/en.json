@@ -42,7 +42,14 @@
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "Stop {{n}}",
     "titleStops": "Your day as a line",
-    "lineHint": "Tap a place to change it · add stops along the way"
+    "lineHint": "Tap a place to change it · add stops along the way",
+    "tomorrow": "Tomorrow",
+    "last": "Last",
+    "leavingNow": "Leaving now",
+    "lastTonight": "The last way there tonight",
+    "day": "Day",
+    "hour": "Hour",
+    "minute": "Minute"
   },
   "results": {
     "title": "Routes",
@@ -59,7 +66,15 @@
     "total": "Total",
     "direct": "Direct",
     "leaveNow": "Leave now",
-    "leaveWithin": "Leave within {{minutes}} min"
+    "leaveWithin": "Leave within {{minutes}} min",
+    "editTrip": "Edit trip",
+    "showRoutes": "Show routes",
+    "lastTrip": "Last trip",
+    "firstBus": "The first bus leaves at {{time}}.",
+    "firstRide": "The first ride leaves at {{time}}.",
+    "pickTime": "Pick another time",
+    "noRoutesTime": "No routes for this time",
+    "turnOnLocation": "Turn on location"
   },
   "leg": {
     "WALK": "Walk",
@@ -276,7 +291,8 @@
     "tryOther": "Try the English name, or the name on the stop sign.",
     "clear": "Clear",
     "inGoogleMaps": "Search in Google Maps",
-    "shareBack": "Pick the place there, then tap Share and choose TWCommute."
+    "shareBack": "Pick the place there, then tap Share and choose TWCommute.",
+    "recent": "Recent"
   },
   "line": {
     "you": "You",
@@ -636,5 +652,21 @@
     "clear": "Clear trip history",
     "clearConfirm": "Clear all trips?",
     "clearBody": "They are only on this phone, so they cannot be brought back."
+  },
+  "routes": {
+    "arrivesFirst": "Arrives first",
+    "leavesLatest": "Leaves latest",
+    "shortest": "Shortest",
+    "leastWalking": "Least walking",
+    "usual": "Your usual",
+    "firstTrip": "First trip"
+  },
+  "usual": {
+    "sooner_one": "{{count}} min sooner than usual",
+    "sooner_other": "{{count}} min sooner than usual",
+    "keepQ": "You took this way to {{place}} {{count}} times. Keep it as your usual?",
+    "keep": "Keep as usual",
+    "notNow": "Not now",
+    "missing": "Your usual way is not in the routes right now."
   }
 }

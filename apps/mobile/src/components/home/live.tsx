@@ -239,19 +239,17 @@ export function LiveList({ here }: { here: ReturnType<typeof useHere> }) {
   );
 }
 
-/** Search (with Plan a day inside it) and the mic, side by side. */
+/** Search and the mic, side by side. "Where to?" opens the search in a sheet: a new trip, from here, leaving now. */
 export function SearchBar() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const planWithStops = () => {
-    const draft = useDraft.getState();
-    if (draft.vias.length === 0) draft.addVia();
-    router.push("/plan");
-  };
   return (
     <View style={styles.searchRow}>
       <Pressable
-        onPress={() => router.push("/plan")}
+        onPress={() => {
+          useDraft.setState({ from: null, to: null, vias: [], time: null, arriveBy: false, last: false });
+          router.push({ pathname: "/search", params: { target: "to", then: "routes" } });
+        }}
         accessibilityRole="search"
         style={({ pressed: down }) => [styles.whereTo, { backgroundColor: theme.fill }, down && pressed]}
       >
@@ -259,15 +257,6 @@ export function SearchBar() {
         <ThemedText type="headline" themeColor="textSecondary" style={styles.flex} numberOfLines={1}>
           {t("home.whereTo")}
         </ThemedText>
-        <Pressable
-          onPress={planWithStops}
-          accessibilityRole="button"
-          style={({ pressed: down }) => [styles.planDay, { backgroundColor: theme.brandTint }, down && pressed]}
-        >
-          <ThemedText type="caption" style={[styles.bold, { color: theme.brandOnTint }]} numberOfLines={1}>
-            {t("home.planDay")}
-          </ThemedText>
-        </Pressable>
       </Pressable>
       <Pressable
         onPress={() => router.push("/ask")}
@@ -322,7 +311,6 @@ export function CornerButton({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
-  bold: { fontWeight: 700 },
   gap: { gap: 10 },
   placeName: { fontSize: 26, lineHeight: 32 },
   placeRow: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -338,10 +326,8 @@ const styles = StyleSheet.create({
     gap: 12,
     height: 56,
     borderRadius: 28,
-    paddingLeft: 20,
-    paddingRight: 8,
+    paddingHorizontal: 20,
   },
-  planDay: { height: 40, borderRadius: 20, paddingHorizontal: 14, justifyContent: "center" },
   mic: { width: 56, height: 56, borderRadius: 28, alignItems: "center", justifyContent: "center" },
   corner: {
     width: 44,

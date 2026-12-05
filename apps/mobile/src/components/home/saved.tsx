@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useCardSpot } from "@/components/home/spot";
-import { Icon, type IconName } from "@/components/icon";
+import { Icon, type IconName, modeIcon } from "@/components/icon";
 import { ThemedText } from "@/components/themed-text";
 import { pressed } from "@/components/ui";
 import { useTheme } from "@/hooks/use-theme";
@@ -13,6 +13,7 @@ import { useLocale, useNow, usePlan } from "@/lib/hooks";
 import { deviceLocale } from "@/lib/i18n";
 import { missionDone, type Win } from "@/lib/intro";
 import { draftToRequest, FREE_PLACES, type SavedPlace, useDraft, useSettings } from "@/lib/store";
+import { orderRoutes, usualFor } from "@/lib/usual";
 
 /** Taipei's hour of the day, for which trip is likely next. */
 const taipeiHour = (now: number) =>
@@ -29,15 +30,22 @@ function useFrom(here: { lat: number; lon: number } | null): PlaceInput | null {
   };
 }
 
-/** The soonest way from here to a saved place, leaving now. */
-function useTrip(place: PlaceInput | undefined, from: PlaceInput | null) {
+/**
+ * The way from here to a saved place, leaving now: the soonest one, and the one the routes screen
+ * would lead with (the usual way while it is about as good, lib/usual), so the two agree.
+ */
+function useTrip(place: SavedPlace | undefined, from: PlaceInput | null) {
   const locale = useLocale();
   const tpassId = useSettings((s) => s.tpassId);
+  const usuals = useSettings((s) => s.usuals);
   const bikeShare = useDraft((s) => s.bikeShare);
   const now = useNow(30_000);
   const req = place && from ? tripTo(place, from, { locale, tpassId, bikeShare }) : null;
   const plan = usePlan(req);
-  return { soon: leaveSoon(plan.data?.itineraries ?? [], now), loading: plan.isLoading, now };
+  const itineraries = plan.data?.itineraries ?? [];
+  const usual = place && from ? usualFor(usuals, place.id, from) : undefined;
+  const lead = orderRoutes(itineraries, { now, usualWay: usual?.way, furtherId: plan.data?.usualFurther }).rows[0];
+  return { soon: leaveSoon(itineraries, now), lead, loading: plan.isLoading, now };
 }
 
 /**
@@ -54,7 +62,7 @@ export function goTo(place: PlaceInput, currentLabel: string, savedId?: string) 
   const { lastPosition, tpassId, locale } = useSettings.getState();
   const current = lastPosition ? { ...lastPosition, label: currentLabel } : null;
   const req = draftToRequest(useDraft.getState(), current, { locale: locale ?? deviceLocale(), tpassId });
-  if (!req) return router.push("/plan");
+  // With no start known (no location yet) the routes screen asks where from.
   useDraft.getState().submit(req);
   router.push("/results");
 }
@@ -135,8 +143,10 @@ export function PlaceButtons({
 function PlaceButton({ place, from, before }: { place: SavedPlace; from: PlaceInput | null; before?: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { soon, now } = useTrip(place, from);
-  const minutes = soon ? Math.max(1, Math.round((Date.parse(soon.arrive) - now) / 60_000)) : null;
+  const { lead, now } = useTrip(place, from);
+  const minutes = lead ? Math.max(1, Math.round((Date.parse(lead.itinerary.end) - now) / 60_000)) : null;
+  // The usual way's first ride, as a sign beside the minutes, while the usual way is what leads.
+  const ride = lead?.tag === "usual" ? lead.itinerary.legs.find((l) => l.mode !== "WALK") : undefined;
   return (
     <RoundPlace
       initial={initial(place.name)}
@@ -149,7 +159,12 @@ function PlaceButton({ place, from, before }: { place: SavedPlace; from: PlaceIn
             : { key: "intro.win.place", values: { minutes, place: place.name } };
         if (missionDone("place", win)) return;
         before?.();
-        goTo(place, t("common.currentLocation"), place.id);
+        // Under the name the rider gave it, which is what the routes screen shows.
+        goTo(
+          { lat: place.lat, lon: place.lon, stopId: place.stopId, label: place.name },
+          t("common.currentLocation"),
+          place.id,
+        );
       }}
       onLongPress={() => {
         before?.();
@@ -157,9 +172,12 @@ function PlaceButton({ place, from, before }: { place: SavedPlace; from: PlaceIn
       }}
       a11y={t("home.goTo", { place: place.name })}
     >
-      <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
-        {minutes === null ? " " : t("home.minutes", { count: minutes })}
-      </ThemedText>
+      <View style={styles.minutes}>
+        {ride && <Icon name={modeIcon(ride.mode, ride.route?.id)} size={14} color={theme.success} />}
+        <ThemedText type="caption" style={[styles.bold, { color: theme.success }]}>
+          {minutes === null ? " " : t("home.minutes", { count: minutes })}
+        </ThemedText>
+      </View>
     </RoundPlace>
   );
 }
@@ -379,6 +397,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: 700 },
   onInk: { color: "#FFFFFF" },
   buttons: { flexDirection: "row", justifyContent: "space-between" },
+  minutes: { flexDirection: "row", alignItems: "center", gap: 3 },
   // With one or no places the buttons sit together on the left instead of spreading apart.
   buttonsStart: { justifyContent: "flex-start", gap: 16 },
   // On the map's sheet, while there is room for another place, they sit together in the middle.

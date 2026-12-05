@@ -1,4 +1,4 @@
-import { GeoJSONSource, Layer, Marker } from "@maplibre/maplibre-react-native";
+import { Marker } from "@maplibre/maplibre-react-native";
 import type { Itinerary } from "@twc/contracts";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
@@ -12,6 +12,7 @@ import { Icon } from "@/components/icon";
 import { DurationText, TripFacts } from "@/components/itinerary-card";
 import { LegList } from "@/components/leg-list";
 import { RoutePlate } from "@/components/route-card";
+import { RouteLayers } from "@/components/route-layers";
 import { TapInButton } from "@/components/tap-in-button";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -22,10 +23,9 @@ import { DEFAULT_CENTER } from "@/lib/config";
 import { formatTime, routeName } from "@/lib/format";
 import { boundsOf, itineraryGeoJson } from "@/lib/geo";
 import { useLocale, useNow, usePlan } from "@/lib/hooks";
-import { prepare, startJourney } from "@/lib/journey";
 import { legColor } from "@/lib/modes";
-import { useDraft, useJourney, useSettings } from "@/lib/store";
-import { pastTrip } from "@/lib/trips";
+import { useDraft } from "@/lib/store";
+import { startTrip } from "@/lib/trip";
 
 /** One route: the map with the route and a destination flag, then a sheet with the summary and timeline. */
 export default function ItineraryScreen() {
@@ -56,29 +56,7 @@ export default function ItineraryScreen() {
       {showMap ? (
         <View style={styles.map}>
           <TransitMap center={DEFAULT_CENTER} bounds={bounds} showUser>
-            <GeoJSONSource id="route" data={geojson}>
-              <Layer
-                id="route-casing"
-                type="line"
-                filter={["!", ["get", "dashed"]]}
-                layout={{ "line-cap": "round", "line-join": "round" }}
-                paint={{ "line-color": theme.sheet, "line-width": 9 }}
-              />
-              <Layer
-                id="route-line"
-                type="line"
-                filter={["!", ["get", "dashed"]]}
-                layout={{ "line-cap": "round", "line-join": "round" }}
-                paint={{ "line-color": ["get", "color"], "line-width": 6 }}
-              />
-              <Layer
-                id="route-walk"
-                type="line"
-                filter={["get", "dashed"]}
-                layout={{ "line-cap": "round", "line-join": "round" }}
-                paint={{ "line-color": theme.tint, "line-width": 4.5, "line-dasharray": [0.1, 1.8] }}
-              />
-            </GeoJSONSource>
+            <RouteLayers data={geojson} />
             {end && (
               <Marker lngLat={[end.lon, end.lat]} anchor="bottom" offset={[0, -6]}>
                 <View style={[styles.flag, { backgroundColor: theme.tint, shadowColor: theme.tint }]}>
@@ -116,11 +94,7 @@ export default function ItineraryScreen() {
         <TapInButton
           title={t("journey.start")}
           done={t("journey.tappedIn")}
-          onStart={() => {
-            // A copy: a later plan (the results refresh) must not change the trip being followed.
-            useJourney.getState().start(itinerary, startJourney(prepare(itinerary), Date.now()));
-            useSettings.getState().addPastTrip(pastTrip(itinerary, useDraft.getState().to));
-          }}
+          onStart={() => startTrip(itinerary)}
           onDone={() => router.push("/journey")}
         />
       </Footer>

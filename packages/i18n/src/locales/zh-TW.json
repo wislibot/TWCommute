@@ -42,7 +42,14 @@
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "停留點 {{n}}",
     "titleStops": "你的一天路線",
-    "lineHint": "點地點可更換 · 可在途中加站"
+    "lineHint": "點地點可更換 · 可在途中加站",
+    "tomorrow": "明天",
+    "last": "末班車",
+    "leavingNow": "現在出發",
+    "lastTonight": "今晚末班",
+    "day": "日期",
+    "hour": "時",
+    "minute": "分"
   },
   "results": {
     "title": "路線",
@@ -59,7 +66,15 @@
     "total": "全程",
     "direct": "直達",
     "leaveNow": "現在出發",
-    "leaveWithin": "{{minutes}} 分內出發"
+    "leaveWithin": "{{minutes}} 分內出發",
+    "editTrip": "編輯行程",
+    "showRoutes": "顯示路線",
+    "lastTrip": "末班車",
+    "firstBus": "首班公車 {{time}} 發車。",
+    "firstRide": "首班車 {{time}} 發車。",
+    "pickTime": "選擇其他時間",
+    "noRoutesTime": "這個時間沒有路線",
+    "turnOnLocation": "開啟定位"
   },
   "leg": {
     "WALK": "步行",
@@ -276,7 +291,8 @@
     "tryOther": "試試英文名稱，或站牌上的名稱。",
     "clear": "清除",
     "inGoogleMaps": "在 Google 地圖搜尋",
-    "shareBack": "在那裡選好地點後，點「分享」並選擇 TWCommute。"
+    "shareBack": "在那裡選好地點後，點「分享」並選擇 TWCommute。",
+    "recent": "最近"
   },
   "line": {
     "you": "你在這",
@@ -636,5 +652,21 @@
     "clear": "清除行程紀錄",
     "clearConfirm": "要清除所有行程嗎？",
     "clearBody": "行程只存在這支手機上，清除後無法復原。"
+  },
+  "routes": {
+    "arrivesFirst": "最早抵達",
+    "leavesLatest": "最晚出發",
+    "shortest": "時間最短",
+    "leastWalking": "步行最少",
+    "usual": "平常路線",
+    "firstTrip": "首班車"
+  },
+  "usual": {
+    "sooner_one": "比平常快 {{count}} 分鐘",
+    "sooner_other": "比平常快 {{count}} 分鐘",
+    "keepQ": "你已用這條路線去{{place}} {{count}} 次。要設為平常路線嗎？",
+    "keep": "設為平常",
+    "notNow": "先不要",
+    "missing": "平常路線目前不在路線中。"
   }
 }

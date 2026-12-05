@@ -80,7 +80,7 @@ export function TripFacts({ itinerary }: { itinerary: Itinerary }) {
 }
 
 /** Warnings an option carries: may not run, dock risk with its backup station. */
-function Warnings({ itinerary }: { itinerary: Itinerary }) {
+export function Warnings({ itinerary }: { itinerary: Itinerary }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const risk = itinerary.legs.find((l) => l.dockRisk && l.dockRisk.level !== "low")?.dockRisk;

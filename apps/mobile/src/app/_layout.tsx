@@ -60,7 +60,16 @@ export default function RootLayout() {
             <Stack.Screen name="ask" options={{ title: t("ask.title") }} />
             <Stack.Screen name="shared" options={{ title: t("shared.title") }} />
             <Stack.Screen name="plan" options={{ title: t("plan.title") }} />
-            <Stack.Screen name="search" options={{ title: t("common.search") }} />
+            {/* Search is a sheet over the screen it was opened from, which stays in view above it. */}
+            <Stack.Screen
+              name="search"
+              options={{
+                title: t("common.search"),
+                presentation: "transparentModal",
+                animation: "fade",
+                contentStyle: { backgroundColor: "transparent" },
+              }}
+            />
             <Stack.Screen name="pick" options={{ title: t("common.chooseOnMap") }} />
             <Stack.Screen name="results" options={{ title: t("results.title") }} />
             <Stack.Screen name="itinerary/[index]" options={{ title: t("results.details") }} />

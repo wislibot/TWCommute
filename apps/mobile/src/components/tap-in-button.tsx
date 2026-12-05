@@ -40,11 +40,14 @@ const TAPPED = "#0A7A3D";
  */
 export function TapInButton({
   title,
+  detail,
   done,
   onStart,
   onDone,
 }: {
   title: string;
+  /** Quieter text after the title: when to leave. */
+  detail?: string;
   done: string;
   onStart: () => void;
   onDone: () => void;
@@ -149,12 +152,17 @@ export function TapInButton({
           press.value = withSpring(1, spring(250, 0.3));
         }}
         accessibilityRole="button"
-        accessibilityLabel={tapped ? done : title}
+        accessibilityLabel={tapped ? done : detail ? `${title}, ${detail}` : title}
       >
         <Animated.View style={[styles.button, styles.shadow, { shadowColor: theme.tint }, body]}>
           <Animated.View style={[styles.label, startLabel]}>
             <Icon name="navigate" size={20} color="#FFFFFF" />
             <ThemedText style={styles.text}>{title}</ThemedText>
+            {detail && (
+              <ThemedText style={styles.detail} numberOfLines={1}>
+                {detail}
+              </ThemedText>
+            )}
           </Animated.View>
           <Animated.View style={[styles.label, styles.over, doneLabel]}>
             <Icon name="check" size={20} color="#FFFFFF" />
@@ -173,4 +181,5 @@ const styles = StyleSheet.create({
   label: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16 },
   over: { position: "absolute" },
   text: { color: "#FFFFFF", fontSize: 17, lineHeight: 22, fontWeight: 700 },
+  detail: { color: "#FFFFFF", fontSize: 15, lineHeight: 20, fontWeight: 500, opacity: 0.92, flexShrink: 1 },
 });

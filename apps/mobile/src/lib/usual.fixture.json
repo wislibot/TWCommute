@@ -1,0 +1,714 @@
+[
+  {
+    "name": "banqiao-neihu_thu_am_0740",
+    "note": "a bus is 23 min sooner by its timetable alone, and one answer has its ride missing",
+    "now": "2026-12-03T07:40:00+08:00",
+    "usualWay": "SUBWAY:trtc:Blue@trtc:BL08_UP>BUS:tw:TPE157820_0@tw:TPE55213",
+    "itineraries": [
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDJUMjM6MDA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wMlQyMzo1MzoxMFp8MjAyNi0xMi0wM1QwMDozOToyOFp8MXw0ODg1fDI3NTExfA==-0",
+        "start": "2026-12-03T07:46:18+08:00",
+        "end": "2026-12-03T08:16:14+08:00",
+        "durationSeconds": 1796,
+        "transfers": 1,
+        "walkDistanceMeters": 823.07,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.0262, "lon": 121.4685 },
+            "to": { "name": "New Taipei City Council", "lat": 25.027135, "lon": 121.470516, "stopId": "tw:TPE15411" },
+            "start": { "scheduled": "2026-12-03T07:46:18+08:00" },
+            "end": { "scheduled": "2026-12-03T07:50:40+08:00" },
+            "durationSeconds": 262,
+            "distanceMeters": 312.23,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": { "name": "New Taipei City Council", "lat": 25.027135, "lon": 121.470516, "stopId": "tw:TPE15411" },
+            "to": { "name": "Jiantan", "lat": 25.0805889, "lon": 121.5243819, "stopId": "tw:TPE15429" },
+            "start": { "scheduled": "2026-12-03T07:50:40+08:00" },
+            "end": { "scheduled": "2026-12-03T08:02:40+08:00" },
+            "durationSeconds": 720,
+            "distanceMeters": 10700,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE16112_0", "shortName": "310" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Jiantan", "lat": 25.0805889, "lon": 121.5243819, "stopId": "tw:TPE15429" },
+            "to": { "name": "Jiantan", "lat": 25.0817595, "lon": 121.5247122, "stopId": "tw:TPE185729" },
+            "start": { "scheduled": "2026-12-03T08:02:40+08:00" },
+            "end": { "scheduled": "2026-12-03T08:07:35+08:00" },
+            "durationSeconds": 295,
+            "distanceMeters": 319.38,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": { "name": "Jiantan", "lat": 25.0817595, "lon": 121.5247122, "stopId": "tw:TPE185729" },
+            "to": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE54791"
+            },
+            "start": { "scheduled": "2026-12-03T08:10:08+08:00" },
+            "end": { "scheduled": "2026-12-03T08:13:11+08:00" },
+            "durationSeconds": 183,
+            "distanceMeters": 6116,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE155841_0", "shortName": "內科17(士林-內科)" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE54791"
+            },
+            "to": { "name": "B", "lat": 25.0775, "lon": 121.5735 },
+            "start": { "scheduled": "2026-12-03T08:13:11+08:00" },
+            "end": { "scheduled": "2026-12-03T08:16:14+08:00" },
+            "durationSeconds": 183,
+            "distanceMeters": 191.46,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDJUMjM6MDA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wMlQyMzo1MzoxMFp8MjAyNi0xMi0wM1QwMDozOToyOFp8MXw0ODg1fDI3NTExfA==-1",
+        "start": "2026-12-03T07:46:18+08:00",
+        "end": "2026-12-03T08:17:43+08:00",
+        "durationSeconds": 1885,
+        "transfers": 1,
+        "walkDistanceMeters": 658.83,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.0262, "lon": 121.4685 },
+            "to": { "name": "New Taipei City Council", "lat": 25.027135, "lon": 121.470516, "stopId": "tw:TPE15411" },
+            "start": { "scheduled": "2026-12-03T07:46:18+08:00" },
+            "end": { "scheduled": "2026-12-03T07:50:40+08:00" },
+            "durationSeconds": 262,
+            "distanceMeters": 312.23,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": { "name": "New Taipei City Council", "lat": 25.027135, "lon": 121.470516, "stopId": "tw:TPE15411" },
+            "to": { "name": "Taipei Fine Arts Museum", "lat": 25.0722249, "lon": 121.5240266, "stopId": "tw:TPE15428" },
+            "start": { "scheduled": "2026-12-03T07:50:40+08:00" },
+            "end": { "scheduled": "2026-12-03T08:02:00+08:00" },
+            "durationSeconds": 680,
+            "distanceMeters": 9532,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE16112_0", "shortName": "310" }
+          },
+          {
+            "mode": "BUS",
+            "from": {
+              "name": "Taipei Fine Arts Museum",
+              "lat": 25.0722249,
+              "lon": 121.5240266,
+              "stopId": "tw:TPE203502"
+            },
+            "to": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.078319,
+              "lon": 121.570459,
+              "stopId": "tw:TPE223842"
+            },
+            "start": { "scheduled": "2026-12-03T08:05:49+08:00" },
+            "end": { "scheduled": "2026-12-03T08:12:21+08:00" },
+            "durationSeconds": 392,
+            "distanceMeters": 5496,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE102530_0", "shortName": "內科22(上午)" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.078319,
+              "lon": 121.570459,
+              "stopId": "tw:TPE223842"
+            },
+            "to": { "name": "B", "lat": 25.0775, "lon": 121.5735 },
+            "start": { "scheduled": "2026-12-03T08:12:21+08:00" },
+            "end": { "scheduled": "2026-12-03T08:17:43+08:00" },
+            "durationSeconds": 322,
+            "distanceMeters": 346.6,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDJUMjM6MDA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wMlQyMzo1MzoxMFp8MjAyNi0xMi0wM1QwMDozOToyOFp8MXw0ODg1fDI3NTExfA==-2",
+        "start": "2026-12-03T07:48:50+08:00",
+        "end": "2026-12-03T08:33:48+08:00",
+        "durationSeconds": 2698,
+        "transfers": 1,
+        "walkDistanceMeters": 749.01,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.0262, "lon": 121.4685 },
+            "to": { "name": "Xinpu", "lat": 25.02327, "lon": 121.468055, "stopId": "trtc:BL08_UP" },
+            "start": { "scheduled": "2026-12-03T07:48:50+08:00" },
+            "end": { "scheduled": "2026-12-03T07:57:14+08:00" },
+            "durationSeconds": 504,
+            "distanceMeters": 430.64,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "SUBWAY",
+            "from": { "name": "Xinpu", "lat": 25.02327, "lon": 121.468055, "stopId": "trtc:BL08_UP" },
+            "to": { "name": "Taipei City Hall", "lat": 25.041135, "lon": 121.565685, "stopId": "trtc:BL18_UP" },
+            "start": { "scheduled": "2026-12-03T07:57:14+08:00" },
+            "end": { "scheduled": "2026-12-03T08:18:37+08:00" },
+            "durationSeconds": 1283,
+            "distanceMeters": 10811,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "trtc:Blue", "shortName": "板南線" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Taipei City Hall", "lat": 25.041135, "lon": 121.565685, "stopId": "trtc:BL18_UP" },
+            "to": { "name": "MRT Taipei City Hall Sta.", "lat": 25.040991, "lon": 121.565249, "stopId": "tw:TPE55213" },
+            "start": { "scheduled": "2026-12-03T08:18:37+08:00" },
+            "end": { "scheduled": "2026-12-03T08:22:56+08:00" },
+            "durationSeconds": 259,
+            "distanceMeters": 126.91,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": {
+              "name": "MRT Taipei City Hall Sta.",
+              "lat": 25.040991,
+              "lon": 121.565249,
+              "stopId": "tw:TPE55213"
+            },
+            "to": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55218"
+            },
+            "start": { "scheduled": "2026-12-03T08:25:00+08:00" },
+            "end": { "scheduled": "2026-12-03T08:30:45+08:00" },
+            "durationSeconds": 345,
+            "distanceMeters": 6944,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE155824_0", "shortName": "內快2(上午)(三重)" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55218"
+            },
+            "to": { "name": "B", "lat": 25.0775, "lon": 121.5735 },
+            "start": { "scheduled": "2026-12-03T08:30:45+08:00" },
+            "end": { "scheduled": "2026-12-03T08:33:48+08:00" },
+            "durationSeconds": 183,
+            "distanceMeters": 191.46,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDJUMjM6MDA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wMlQyMzo1MzoxMFp8MjAyNi0xMi0wM1QwMDozOToyOFp8MXw0ODg1fDI3NTExfA==-3",
+        "start": "2026-12-03T07:51:00+08:00",
+        "end": "2026-12-03T08:37:42+08:00",
+        "durationSeconds": 2802,
+        "transfers": 2,
+        "walkDistanceMeters": 782.59,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.0262, "lon": 121.4685 },
+            "to": { "name": "New Taipei City Council", "lat": 25.027135, "lon": 121.470516, "stopId": "tw:NWT15848" },
+            "start": { "scheduled": "2026-12-03T07:51:00+08:00" },
+            "end": { "scheduled": "2026-12-03T07:55:22+08:00" },
+            "durationSeconds": 262,
+            "distanceMeters": 312.23,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "MRT NTU Hospital Station",
+              "lat": 25.0419358,
+              "lon": 121.5161482,
+              "stopId": "tw:NWT15874"
+            },
+            "to": { "name": "NTU Hospital", "lat": 25.041399, "lon": 121.51602, "stopId": "trtc:R09_UP" },
+            "start": { "scheduled": "2026-12-03T08:10:10+08:00" },
+            "end": { "scheduled": "2026-12-03T08:12:59+08:00" },
+            "durationSeconds": 169,
+            "distanceMeters": 61.03,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "SUBWAY",
+            "from": { "name": "NTU Hospital", "lat": 25.041399, "lon": 121.51602, "stopId": "trtc:R09_UP" },
+            "to": { "name": "Yuanshan", "lat": 25.0714085, "lon": 121.520074, "stopId": "trtc:R14_UP" },
+            "start": { "scheduled": "2026-12-03T08:15:51+08:00" },
+            "end": { "scheduled": "2026-12-03T08:23:53+08:00" },
+            "durationSeconds": 482,
+            "distanceMeters": 3428,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "trtc:Red", "shortName": "淡水信義線" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Yuanshan", "lat": 25.0714085, "lon": 121.520074, "stopId": "trtc:R14_UP" },
+            "to": { "name": "MRT Yuanshan Sta.", "lat": 25.069744, "lon": 121.520216, "stopId": "tw:TPE55626" },
+            "start": { "scheduled": "2026-12-03T08:23:53+08:00" },
+            "end": { "scheduled": "2026-12-03T08:28:56+08:00" },
+            "durationSeconds": 303,
+            "distanceMeters": 217.87,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": { "name": "MRT Yuanshan Sta.", "lat": 25.069744, "lon": 121.520216, "stopId": "tw:TPE55626" },
+            "to": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55631"
+            },
+            "start": { "scheduled": "2026-12-03T08:31:00+08:00" },
+            "end": { "scheduled": "2026-12-03T08:34:39+08:00" },
+            "durationSeconds": 219,
+            "distanceMeters": 6614,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE157709_0", "shortName": "內快1往內科(大都會)" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55631"
+            },
+            "to": { "name": "B", "lat": 25.0775, "lon": 121.5735 },
+            "start": { "scheduled": "2026-12-03T08:34:39+08:00" },
+            "end": { "scheduled": "2026-12-03T08:37:42+08:00" },
+            "durationSeconds": 183,
+            "distanceMeters": 191.46,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDJUMjM6MDA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wMlQyMzo1MzoxMFp8MjAyNi0xMi0wM1QwMDozOToyOFp8MXw0ODg1fDI3NTExfA==-4",
+        "start": "2026-12-03T07:53:10+08:00",
+        "end": "2026-12-03T08:39:28+08:00",
+        "durationSeconds": 2778,
+        "transfers": 1,
+        "walkDistanceMeters": 749.01,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.0262, "lon": 121.4685 },
+            "to": { "name": "Xinpu", "lat": 25.02327, "lon": 121.468055, "stopId": "trtc:BL08_UP" },
+            "start": { "scheduled": "2026-12-03T07:53:10+08:00" },
+            "end": { "scheduled": "2026-12-03T08:01:34+08:00" },
+            "durationSeconds": 504,
+            "distanceMeters": 430.64,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "SUBWAY",
+            "from": { "name": "Xinpu", "lat": 25.02327, "lon": 121.468055, "stopId": "trtc:BL08_UP" },
+            "to": { "name": "Taipei City Hall", "lat": 25.041135, "lon": 121.565685, "stopId": "trtc:BL18_UP" },
+            "start": { "scheduled": "2026-12-03T08:01:34+08:00" },
+            "end": { "scheduled": "2026-12-03T08:22:57+08:00" },
+            "durationSeconds": 1283,
+            "distanceMeters": 10811,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "trtc:Blue", "shortName": "板南線" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Taipei City Hall", "lat": 25.041135, "lon": 121.565685, "stopId": "trtc:BL18_UP" },
+            "to": { "name": "MRT Taipei City Hall Sta.", "lat": 25.040991, "lon": 121.565249, "stopId": "tw:TPE55213" },
+            "start": { "scheduled": "2026-12-03T08:22:57+08:00" },
+            "end": { "scheduled": "2026-12-03T08:27:16+08:00" },
+            "durationSeconds": 259,
+            "distanceMeters": 126.91,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": {
+              "name": "MRT Taipei City Hall Sta.",
+              "lat": 25.040991,
+              "lon": 121.565249,
+              "stopId": "tw:TPE55213"
+            },
+            "to": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55218"
+            },
+            "start": { "scheduled": "2026-12-03T08:30:00+08:00" },
+            "end": { "scheduled": "2026-12-03T08:36:25+08:00" },
+            "durationSeconds": 385,
+            "distanceMeters": 6944,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE157820_0", "shortName": "內快2(上午)(光華、中興)" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Ruiguang & Gangqian Intersection",
+              "lat": 25.077753,
+              "lon": 121.571868,
+              "stopId": "tw:TPE55218"
+            },
+            "to": { "name": "B", "lat": 25.0775, "lon": 121.5735 },
+            "start": { "scheduled": "2026-12-03T08:36:25+08:00" },
+            "end": { "scheduled": "2026-12-03T08:39:28+08:00" },
+            "durationSeconds": 183,
+            "distanceMeters": 191.46,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dorm-work_thu_pm_1800",
+    "note": "a route on rails is 5 min sooner than the usual way",
+    "now": "2026-12-03T18:00:00+08:00",
+    "usualWay": "BUS:tw:TPE159442_0@tw:TPE197498>RAIL:tra@tw:TRA_0990",
+    "itineraries": [
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDNUMDk6MjA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wM1QxMDoxMTozNlp8MjAyNi0xMi0wM1QxMDozMzowM1p8MXwyODcxfDExMTQ4fA==-0",
+        "start": "2026-12-03T18:00:42+08:00",
+        "end": "2026-12-03T18:28:03+08:00",
+        "durationSeconds": 1641,
+        "transfers": 0,
+        "walkDistanceMeters": 686.35,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.033, "lon": 121.5654 },
+            "to": {
+              "name": "Taipei 101/World Trade Center",
+              "lat": 25.032865,
+              "lon": 121.563667,
+              "stopId": "trtc:R03_UP"
+            },
+            "start": { "scheduled": "2026-12-03T18:00:42+08:00" },
+            "end": { "scheduled": "2026-12-03T18:05:41+08:00" },
+            "durationSeconds": 299,
+            "distanceMeters": 212.23,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "SUBWAY",
+            "from": {
+              "name": "Taipei 101/World Trade Center",
+              "lat": 25.032865,
+              "lon": 121.563667,
+              "stopId": "trtc:R03_UP"
+            },
+            "to": { "name": "Taipei Main Station", "lat": 25.04631, "lon": 121.517415, "stopId": "trtc:R10_UP" },
+            "start": { "scheduled": "2026-12-03T18:05:41+08:00" },
+            "end": { "scheduled": "2026-12-03T18:20:29+08:00" },
+            "durationSeconds": 888,
+            "distanceMeters": 6136,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "trtc:Red", "shortName": "淡水信義線" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Taipei Main Station", "lat": 25.04631, "lon": 121.517415, "stopId": "trtc:R10_UP" },
+            "to": { "name": "B", "lat": 25.0478, "lon": 121.517 },
+            "start": { "scheduled": "2026-12-03T18:20:29+08:00" },
+            "end": { "scheduled": "2026-12-03T18:28:03+08:00" },
+            "durationSeconds": 454,
+            "distanceMeters": 474.12,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDNUMDk6MjA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wM1QxMDoxMTozNlp8MjAyNi0xMi0wM1QxMDozMzowM1p8MXwyODcxfDExMTQ4fA==-1",
+        "start": "2026-12-03T18:04:00+08:00",
+        "end": "2026-12-03T18:30:10+08:00",
+        "durationSeconds": 1570,
+        "transfers": 1,
+        "walkDistanceMeters": 670.35,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.033, "lon": 121.5654 },
+            "to": {
+              "name": "MRT Taipei 101 / World Trade Center Sta. (XinYi)",
+              "lat": 25.0332421,
+              "lon": 121.5645985,
+              "stopId": "tw:TPE29427"
+            },
+            "start": { "scheduled": "2026-12-03T18:04:00+08:00" },
+            "end": { "scheduled": "2026-12-03T18:05:40+08:00" },
+            "durationSeconds": 100,
+            "distanceMeters": 94.9,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": {
+              "name": "XinYi & Daan Intersection",
+              "lat": 25.0333837,
+              "lon": 121.5461666,
+              "stopId": "tw:TPE22806"
+            },
+            "to": {
+              "name": "Taipei Main Sta. (Zhongxiao)",
+              "lat": 25.0465635,
+              "lon": 121.5156894,
+              "stopId": "tw:TPE22818"
+            },
+            "start": { "scheduled": "2026-12-03T18:17:30+08:00" },
+            "end": { "scheduled": "2026-12-03T18:23:33+08:00" },
+            "durationSeconds": 363,
+            "distanceMeters": 4298,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE108410_0", "shortName": "0東" }
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "Taipei Main Sta. (Zhongxiao)",
+              "lat": 25.0465635,
+              "lon": 121.5156894,
+              "stopId": "tw:TPE22818"
+            },
+            "to": { "name": "B", "lat": 25.0478, "lon": 121.517 },
+            "start": { "scheduled": "2026-12-03T18:23:33+08:00" },
+            "end": { "scheduled": "2026-12-03T18:30:10+08:00" },
+            "durationSeconds": 397,
+            "distanceMeters": 575.45,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDNUMDk6MjA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wM1QxMDoxMTozNlp8MjAyNi0xMi0wM1QxMDozMzowM1p8MXwyODcxfDExMTQ4fA==-2",
+        "start": "2026-12-03T18:01:00+08:00",
+        "end": "2026-12-03T18:31:05+08:00",
+        "durationSeconds": 1805,
+        "transfers": 0,
+        "walkDistanceMeters": 1033.43,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.033, "lon": 121.5654 },
+            "to": {
+              "name": "MRT Taipei 101 / World Trade Center Sta. (XinYi)",
+              "lat": 25.0332421,
+              "lon": 121.5645985,
+              "stopId": "tw:TPE29427"
+            },
+            "start": { "scheduled": "2026-12-03T18:01:00+08:00" },
+            "end": { "scheduled": "2026-12-03T18:02:40+08:00" },
+            "durationSeconds": 100,
+            "distanceMeters": 94.9,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "WALK",
+            "from": {
+              "name": "MRT NTU Hospital Station",
+              "lat": 25.0419272,
+              "lon": 121.5163535,
+              "stopId": "tw:TPE29439"
+            },
+            "to": { "name": "B", "lat": 25.0478, "lon": 121.517 },
+            "start": { "scheduled": "2026-12-03T18:17:23+08:00" },
+            "end": { "scheduled": "2026-12-03T18:31:05+08:00" },
+            "durationSeconds": 822,
+            "distanceMeters": 938.53,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDNUMDk6MjA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wM1QxMDoxMTozNlp8MjAyNi0xMi0wM1QxMDozMzowM1p8MXwyODcxfDExMTQ4fA==-3",
+        "start": "2026-12-03T18:03:52+08:00",
+        "end": "2026-12-03T18:31:13+08:00",
+        "durationSeconds": 1641,
+        "transfers": 0,
+        "walkDistanceMeters": 686.35,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.033, "lon": 121.5654 },
+            "to": {
+              "name": "Taipei 101/World Trade Center",
+              "lat": 25.032865,
+              "lon": 121.563667,
+              "stopId": "trtc:R03_UP"
+            },
+            "start": { "scheduled": "2026-12-03T18:03:52+08:00" },
+            "end": { "scheduled": "2026-12-03T18:08:51+08:00" },
+            "durationSeconds": 299,
+            "distanceMeters": 212.23,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "SUBWAY",
+            "from": {
+              "name": "Taipei 101/World Trade Center",
+              "lat": 25.032865,
+              "lon": 121.563667,
+              "stopId": "trtc:R03_UP"
+            },
+            "to": { "name": "Taipei Main Station", "lat": 25.04631, "lon": 121.517415, "stopId": "trtc:R10_UP" },
+            "start": { "scheduled": "2026-12-03T18:08:51+08:00" },
+            "end": { "scheduled": "2026-12-03T18:23:39+08:00" },
+            "durationSeconds": 888,
+            "distanceMeters": 6136,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "trtc:Red", "shortName": "淡水信義線" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Taipei Main Station", "lat": 25.04631, "lon": 121.517415, "stopId": "trtc:R10_UP" },
+            "to": { "name": "B", "lat": 25.0478, "lon": 121.517 },
+            "start": { "scheduled": "2026-12-03T18:23:39+08:00" },
+            "end": { "scheduled": "2026-12-03T18:31:13+08:00" },
+            "durationSeconds": 454,
+            "distanceMeters": 474.12,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      },
+      {
+        "id": "MnxQUkVWSU9VU19QQUdFfDIwMjYtMTItMDNUMDk6MjA6MDBafHw0MG18U1RSRUVUX0FORF9BUlJJVkFMX1RJTUV8ZmFsc2V8MjAyNi0xMi0wM1QxMDoxMTozNlp8MjAyNi0xMi0wM1QxMDozMzowM1p8MXwyODcxfDExMTQ4fA==-4",
+        "start": "2026-12-03T18:11:36+08:00",
+        "end": "2026-12-03T18:33:03+08:00",
+        "durationSeconds": 1287,
+        "transfers": 1,
+        "walkDistanceMeters": 358.33000000000004,
+        "legs": [
+          {
+            "mode": "WALK",
+            "from": { "name": "A", "lat": 25.033, "lon": 121.5654 },
+            "to": {
+              "name": "Xinyi and Songren Intersection (Xinyi)",
+              "lat": 25.0329498,
+              "lon": 121.5666877,
+              "stopId": "tw:TPE197498"
+            },
+            "start": { "scheduled": "2026-12-03T18:11:36+08:00" },
+            "end": { "scheduled": "2026-12-03T18:14:00+08:00" },
+            "durationSeconds": 144,
+            "distanceMeters": 147.36,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "BUS",
+            "from": {
+              "name": "Xinyi and Songren Intersection (Xinyi)",
+              "lat": 25.0329498,
+              "lon": 121.5666877,
+              "stopId": "tw:TPE197498"
+            },
+            "to": { "name": "Songshan Rail Sta.", "lat": 25.0498062, "lon": 121.5782061, "stopId": "tw:TPE197509" },
+            "start": { "scheduled": "2026-12-03T18:14:00+08:00" },
+            "end": { "scheduled": "2026-12-03T18:20:03+08:00" },
+            "durationSeconds": 363,
+            "distanceMeters": 3304,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TPE159442_0", "shortName": "66" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Songshan Rail Sta.", "lat": 25.0498062, "lon": 121.5782061, "stopId": "tw:TPE197509" },
+            "to": { "name": "Songshan", "lat": 25.04927, "lon": 121.57906, "stopId": "tw:TRA_0990" },
+            "start": { "scheduled": "2026-12-03T18:20:03+08:00" },
+            "end": { "scheduled": "2026-12-03T18:23:21+08:00" },
+            "durationSeconds": 198,
+            "distanceMeters": 207.46,
+            "realtime": "scheduled",
+            "rentedBike": false
+          },
+          {
+            "mode": "RAIL",
+            "from": { "name": "Songshan", "lat": 25.04927, "lon": 121.57906, "stopId": "tw:TRA_0990" },
+            "to": { "name": "Taipei", "lat": 25.04775, "lon": 121.51711, "stopId": "tw:TRA_1000" },
+            "start": { "scheduled": "2026-12-03T18:26:00+08:00" },
+            "end": { "scheduled": "2026-12-03T18:33:00+08:00" },
+            "durationSeconds": 420,
+            "distanceMeters": 6413,
+            "realtime": "scheduled",
+            "rentedBike": false,
+            "route": { "id": "tw:TRA_1237_1_1131", "shortName": "1237" }
+          },
+          {
+            "mode": "WALK",
+            "from": { "name": "Taipei", "lat": 25.04775, "lon": 121.51711, "stopId": "tw:TRA_1000" },
+            "to": { "name": "B", "lat": 25.0478, "lon": 121.517 },
+            "start": { "scheduled": "2026-12-03T18:33:00+08:00" },
+            "end": { "scheduled": "2026-12-03T18:33:03+08:00" },
+            "durationSeconds": 3,
+            "distanceMeters": 3.51,
+            "realtime": "scheduled",
+            "rentedBike": false
+          }
+        ]
+      }
+    ]
+  }
+]

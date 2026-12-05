@@ -42,7 +42,14 @@
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "立ち寄り先 {{n}}",
     "titleStops": "1日のルート",
-    "lineHint": "場所をタップして変更 · 途中に立ち寄り先を追加"
+    "lineHint": "場所をタップして変更 · 途中に立ち寄り先を追加",
+    "tomorrow": "明日",
+    "last": "終電",
+    "leavingNow": "今すぐ出発",
+    "lastTonight": "今夜の最終",
+    "day": "日",
+    "hour": "時",
+    "minute": "分"
   },
   "results": {
     "title": "ルート",
@@ -59,7 +66,15 @@
     "total": "所要時間",
     "direct": "乗り換えなし",
     "leaveNow": "今すぐ出発",
-    "leaveWithin": "{{minutes}}分以内に出発"
+    "leaveWithin": "{{minutes}}分以内に出発",
+    "editTrip": "ルートを編集",
+    "showRoutes": "ルートを表示",
+    "lastTrip": "終電",
+    "firstBus": "始発のバスは{{time}}発です。",
+    "firstRide": "始発は{{time}}発です。",
+    "pickTime": "別の時刻を選ぶ",
+    "noRoutesTime": "この時刻のルートはありません",
+    "turnOnLocation": "位置情報をオン"
   },
   "leg": {
     "WALK": "徒歩",
@@ -276,7 +291,8 @@
     "tryOther": "英語名か、停留所の看板にある名前で試してください。",
     "clear": "クリア",
     "inGoogleMaps": "Google マップで検索",
-    "shareBack": "そこで場所を選んだら、「共有」から TWCommute を選んでください。"
+    "shareBack": "そこで場所を選んだら、「共有」から TWCommute を選んでください。",
+    "recent": "最近"
   },
   "line": {
     "you": "現在地",
@@ -636,5 +652,21 @@
     "clear": "移動の記録を消去",
     "clearConfirm": "すべての移動を消去しますか？",
     "clearBody": "この端末にだけ保存されているため、元に戻せません。"
+  },
+  "routes": {
+    "arrivesFirst": "先に着く",
+    "leavesLatest": "最も遅く出発",
+    "shortest": "最短",
+    "leastWalking": "徒歩が少ない",
+    "usual": "いつものルート",
+    "firstTrip": "始発"
+  },
+  "usual": {
+    "sooner_one": "いつもより{{count}}分早い",
+    "sooner_other": "いつもより{{count}}分早い",
+    "keepQ": "{{place}}へこのルートで{{count}}回行きました。いつものルートにしますか？",
+    "keep": "いつもに設定",
+    "notNow": "今はしない",
+    "missing": "いつものルートは今の候補にありません。"
   }
 }

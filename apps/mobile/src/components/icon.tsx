@@ -73,6 +73,12 @@ export const ICONS = {
   work: ["briefcase.fill", "work"],
   school: ["graduationcap.fill", "school"],
   expand: ["arrow.up.left.and.arrow.down.right", "open_in_full"],
+  // Planning a trip: a place searched before, the best match's key, the trip's pencil, the usual way's pin.
+  history: ["clock.arrow.circlepath", "history"],
+  enter: ["return", "keyboard_return"],
+  edit: ["pencil", "edit"],
+  pinned: ["pin.fill", "push_pin"],
+  locationOff: ["location.slash.fill", "location_off"],
 } as const satisfies Record<string, readonly [SFSymbol, AndroidSymbol]>;
 
 export type IconName = keyof typeof ICONS;

@@ -1,9 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Itinerary, Locale, PlaceInput, PlanRequestInput } from "@twc/contracts";
+import type { Itinerary, LegMode, Locale, PlaceInput, PlanRequestInput } from "@twc/contracts";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { distanceMeters } from "./geo";
 import type { JourneyState } from "./journey";
 import { addPastTrip, type PastTrip } from "./trips";
+import { SAME_ORIGIN_METERS, type StartNote, type UsualWay, withStart } from "./usual";
+import type { When } from "./when";
 
 /** Home's two arrangements: the live map with a sheet, or the next commute first. */
 export type HomeLayout = "map" | "commute";
@@ -18,6 +21,10 @@ export interface SavedPlace extends PlaceInput {
 export interface PlaceTrip {
   id: string;
   hour: number;
+}
+/** A place the rider picked in search, for the list before typing; `mode` picks its icon when it is a stop. */
+export interface RecentPlace extends PlaceInput {
+  mode?: LegMode;
 }
 export type ProEvent = "view" | "plan" | "fair" | "notify";
 export type ProPlan = "yearly" | "monthly" | "trip";
@@ -66,6 +73,19 @@ interface SettingsState {
   pastTrips: PastTrip[];
   addPastTrip: (trip: PastTrip) => void;
   clearPastTrips: () => void;
+  /** The last places picked in search, newest first (at most 6). Phone only. */
+  recentPlaces: RecentPlace[];
+  addRecentPlace: (place: RecentPlace) => void;
+  /**
+   * The usual way (lib/usual): trips started to saved places, the ways the rider keeps as usual, and
+   * the ways already asked about (`place|way`), so each is asked once. Phone only.
+   */
+  starts: readonly StartNote[];
+  usuals: UsualWay[];
+  askedWays: string[];
+  noteStart: (itinerary: Itinerary, placeId: string, from: { lat: number; lon: number }) => void;
+  /** Answer the one question: keep this way as the usual one from here, or not. */
+  answerUsual: (usual: UsualWay, keep: boolean) => void;
   pro: ProInterest;
   setPro: (change: Partial<ProInterest>) => void;
   setHomeLayout: (layout: HomeLayout) => void;
@@ -119,6 +139,31 @@ export const useSettings = create<SettingsState>()(
       pastTrips: [],
       addPastTrip: (trip) => set((s) => ({ pastTrips: addPastTrip(s.pastTrips, trip) })),
       clearPastTrips: () => set({ pastTrips: [] }),
+      recentPlaces: [],
+      addRecentPlace: (place) =>
+        set((s) => ({
+          recentPlaces: [place, ...s.recentPlaces.filter((p) => p.lat !== place.lat || p.lon !== place.lon)].slice(
+            0,
+            6,
+          ),
+        })),
+      starts: [],
+      usuals: [],
+      askedWays: [],
+      noteStart: (itinerary, placeId, from) => set((s) => ({ starts: withStart(s.starts, itinerary, placeId, from) })),
+      answerUsual: (usual, keep) =>
+        set((s) => ({
+          askedWays: [...s.askedWays, `${usual.placeId}|${usual.way}`],
+          // One usual way per place and origin: a new one replaces the old.
+          usuals: keep
+            ? [
+                ...s.usuals.filter(
+                  (u) => u.placeId !== usual.placeId || distanceMeters(u.from, usual.from) > SAME_ORIGIN_METERS,
+                ),
+                usual,
+              ]
+            : s.usuals,
+        })),
       pro: { done: [], plan: null, fair: null, notified: false },
       setPro: (change) => set((s) => ({ pro: { ...s.pro, ...change } })),
       setHomeLayout: (homeLayout) => set({ homeLayout }),
@@ -135,6 +180,8 @@ export const useSettings = create<SettingsState>()(
         set((s) => ({
           savedPlaces: s.savedPlaces.filter((p) => p.id !== id),
           placeTrips: s.placeTrips.filter((t) => t.id !== id),
+          starts: s.starts.filter((t) => t.placeId !== id),
+          usuals: s.usuals.filter((u) => u.placeId !== id),
         })),
       noteTrip: (id, hour) => set((s) => ({ placeTrips: [{ id, hour }, ...s.placeTrips].slice(0, 60) })),
       addRecentAsk: (q, a) =>
@@ -203,16 +250,20 @@ interface DraftState {
   /** null = now. */
   time: string | null;
   arriveBy: boolean;
+  /** The time stands for "the last way there tonight" (lib/when), not for a time the rider set. */
+  last: boolean;
   bikeShare: boolean;
   /** The request behind the results screen (kept so results/itinerary share one query). */
   submitted: PlanRequestInput | null;
-  submit: (req: PlanRequestInput) => void;
+  submit: (req: PlanRequestInput | null) => void;
   setPlace: (target: Exclude<PlaceTarget, `save:${string}`>, place: PlaceInput | null) => void;
   addVia: () => void;
   removeVia: (index: number) => void;
   setDwell: (index: number, minutes: number) => void;
   setTime: (time: string | null) => void;
   setArriveBy: (arriveBy: boolean) => void;
+  /** Now, a departure or arrival time, or the last way tonight, set as one. */
+  setWhen: (when: When) => void;
   setBikeShare: (on: boolean) => void;
   swap: () => void;
   /** Replace the whole trip at once (a route shared from a maps app); stops get the default stay. */
@@ -235,6 +286,7 @@ export const useDraft = create<DraftState>()((set) => ({
   vias: [],
   time: null,
   arriveBy: false,
+  last: false,
   bikeShare: true,
   submitted: null,
   submit: (submitted) => set({ submitted }),
@@ -256,8 +308,14 @@ export const useDraft = create<DraftState>()((set) => ({
     set((s) => ({
       vias: s.vias.map((v, j) => (j === index ? { ...v, dwellMinutes: Math.max(0, Math.min(720, minutes)) } : v)),
     })),
-  setTime: (time) => set({ time }),
+  setTime: (time) => set({ time, last: false }),
   setArriveBy: (arriveBy) => set({ arriveBy }),
+  setWhen: (when) =>
+    set(
+      when.kind === "now"
+        ? { time: null, arriveBy: false, last: false }
+        : { time: when.time, arriveBy: when.kind !== "depart", last: when.kind === "last" },
+    ),
   setBikeShare: (bikeShare) => set({ bikeShare }),
   swap: () => set((s) => ({ from: s.to, to: s.from })),
   loadTrip: (from, vias, to) =>

@@ -42,7 +42,14 @@
     "stopsCount": "{{count}} / {{max}}",
     "stopN": "경유지 {{n}}",
     "titleStops": "하루 노선",
-    "lineHint": "장소를 눌러 변경 · 중간 경유지 추가"
+    "lineHint": "장소를 눌러 변경 · 중간 경유지 추가",
+    "tomorrow": "내일",
+    "last": "막차",
+    "leavingNow": "지금 출발",
+    "lastTonight": "오늘 밤 막차",
+    "day": "날짜",
+    "hour": "시",
+    "minute": "분"
   },
   "results": {
     "title": "경로",
@@ -59,7 +66,15 @@
     "total": "총 소요",
     "direct": "직행",
     "leaveNow": "지금 출발",
-    "leaveWithin": "{{minutes}}분 안에 출발"
+    "leaveWithin": "{{minutes}}분 안에 출발",
+    "editTrip": "경로 편집",
+    "showRoutes": "경로 보기",
+    "lastTrip": "막차",
+    "firstBus": "첫 버스는 {{time}}에 출발해요.",
+    "firstRide": "첫차는 {{time}}에 출발해요.",
+    "pickTime": "다른 시간 선택",
+    "noRoutesTime": "이 시간에는 경로가 없어요",
+    "turnOnLocation": "위치 켜기"
   },
   "leg": {
     "WALK": "도보",
@@ -276,7 +291,8 @@
     "tryOther": "영어 이름이나 정류장 표지판의 이름으로 찾아 보세요.",
     "clear": "지우기",
     "inGoogleMaps": "Google 지도에서 검색",
-    "shareBack": "거기서 장소를 고른 뒤 ‘공유’를 누르고 TWCommute를 선택하세요."
+    "shareBack": "거기서 장소를 고른 뒤 ‘공유’를 누르고 TWCommute를 선택하세요.",
+    "recent": "최근"
   },
   "line": {
     "you": "현재 위치",
@@ -636,5 +652,21 @@
     "clear": "이동 기록 지우기",
     "clearConfirm": "모든 이동을 지울까요?",
     "clearBody": "이 휴대폰에만 저장되어 있어서 되돌릴 수 없어요."
+  },
+  "routes": {
+    "arrivesFirst": "가장 먼저 도착",
+    "leavesLatest": "가장 늦게 출발",
+    "shortest": "최단 시간",
+    "leastWalking": "도보 최소",
+    "usual": "평소 경로",
+    "firstTrip": "첫차"
+  },
+  "usual": {
+    "sooner_one": "평소보다 {{count}}분 빠름",
+    "sooner_other": "평소보다 {{count}}분 빠름",
+    "keepQ": "{{place}}까지 이 경로로 {{count}}번 갔어요. 평소 경로로 둘까요?",
+    "keep": "평소 경로로",
+    "notNow": "나중에",
+    "missing": "평소 경로가 지금 경로에 없어요."
   }
 }

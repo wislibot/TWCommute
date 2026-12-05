@@ -7,7 +7,9 @@ import { useTranslation } from "react-i18next";
 import { AppState, type NativeSyntheticEvent } from "react-native";
 import { api } from "./api";
 import { stopArea, viewCells } from "./geo";
-import { useSettings } from "./store";
+import { useDraft, useSettings } from "./store";
+import { savedFor } from "./trip";
+import { orderRoutes, usualFor, withUsual } from "./usual";
 
 export function useLocale(): Locale {
   return useTranslation().i18n.language as Locale;
@@ -23,13 +25,62 @@ export function usePinyin(): boolean {
   return chosen ?? locale !== "zh-TW";
 }
 
+/** A plan answer; `usualFurther` is the id of a usual-way run taken from the planner's next page. */
+type Planned = Awaited<ReturnType<typeof api.plan>> & { usualFurther?: string };
+
 export function usePlan(req: PlanRequestInput | null) {
-  return useQuery({
-    queryKey: ["plan", req],
-    queryFn: () => api.plan(req as PlanRequestInput),
+  // "The last way there tonight" is an arrive-by at the end of the night (lib/when), asked as lastRide does.
+  const last = useDraft((s) => s.last) && !!req?.time && !!req.arriveBy && !req.cursor;
+  // A trip to a saved place the rider has a usual way to from here: its run is looked for one page further.
+  const usualWay = useSettings((s) => {
+    const place = req ? savedFor(req.to, s.savedPlaces) : undefined;
+    return place && req ? usualFor(s.usuals, place.id, req.from)?.way : undefined;
+  });
+  const further = !last && !req?.cursor ? usualWay : undefined;
+  return useQuery<Planned>({
+    queryKey: ["plan", req, last, further ?? null],
+    queryFn: () =>
+      last
+        ? lastRide(req as PlanRequestInput)
+        : further
+          ? withUsualRun(req as PlanRequestInput, further)
+          : api.plan(req as PlanRequestInput),
     enabled: req !== null,
     staleTime: 30_000,
   });
+}
+
+/**
+ * The plan, with the usual way's run from the planner's next page when the first page leaves it out
+ * (the earlier page for an arrive-by trip). One more call, only then; if it fails, the first page stands.
+ */
+async function withUsualRun(req: PlanRequestInput, usualWay: string): Promise<Planned> {
+  const answer = await api.plan(req);
+  const arriveBy = !!req.time && !!req.arriveBy;
+  if (!orderRoutes(answer.itineraries, { now: Date.now(), arriveBy, usualWay }).usualMissing) return answer;
+  const cursor = arriveBy ? answer.previousCursor : answer.nextCursor;
+  const more = cursor ? await api.plan({ ...req, cursor }).catch(() => null) : null;
+  if (!more) return answer;
+  const itineraries = withUsual(answer.itineraries, more.itineraries, usualWay, arriveBy);
+  const added = itineraries.length > answer.itineraries.length ? itineraries.at(-1) : undefined;
+  return { ...answer, itineraries, usualFurther: added?.id };
+}
+
+/** How many times the search for the night's last ride steps back before it settles for what it has. */
+const LAST_STEPS = 6;
+
+/**
+ * The last way there tonight. Asked to arrive by the end of the night, the planner answers with a
+ * walk through the small hours when the place is near enough to walk to. So step back, a page of the
+ * planner's answers at a time, until one has a ride.
+ */
+async function lastRide(req: PlanRequestInput) {
+  const walksOnly = (answer: Awaited<ReturnType<typeof api.plan>>) =>
+    answer.itineraries.every((it) => it.legs.every((leg) => leg.mode === "WALK"));
+  let answer = await api.plan(req);
+  for (let step = 0; step < LAST_STEPS && walksOnly(answer) && answer.previousCursor; step++)
+    answer = await api.plan({ ...req, cursor: answer.previousCursor });
+  return answer;
 }
 
 /** Search stops, stations and places; `near` (where the rider was last seen) ranks a chain's nearest shop first. */
