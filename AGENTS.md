@@ -58,11 +58,22 @@ Set by the owner on 5 Dec 2026. Change it here, not in a brief.
 - Searching, reading and research stay with the coordinator's own subagents, run on `claude-sonnet-5-5` at high
   effort and named in the call. A separate worker is for an independent code change that needs its own checkout.
 - At most 2 workers run at once. A worker never starts another worker.
-- Worker models: `claude-opus-5-5` to implement (medium effort; high for planner, map and journey logic),
-  `claude-sonnet-5-5` at high effort for a small change with tests, Antigravity `gemini-4-hydrogen-high` for bulk
-  mechanical edits with a checkable result, Antigravity `gemini-4-neon-high` as a second reviewer of a finished
-  change. No Haiku, no Carbon, no Antigravity Orchestrator entries. Check each reviewer finding against the code
-  before acting on it. If `agy models` no longer lists one of these names, stop and ask.
+- Worker models: `claude-opus-5-5` to implement, `claude-sonnet-5-5` at high effort for a small change with
+  tests, Antigravity `gemini-4-hydrogen-high` for bulk mechanical edits with a checkable result, Antigravity
+  `gemini-4-neon-high` as a second reviewer of a finished change. No Haiku, no Carbon, no Antigravity Orchestrator
+  entries. Check each reviewer finding against the code before acting on it. If `agy models` no longer lists one
+  of these names, stop and ask.
+- The coordinator picks a worker's model and effort from these signs, not from a guess at how hard the task is.
+  Take the first that fits:
+  1. The same edit in many files, with a result a command can check: Hydrogen.
+  2. It touches planner, map camera or journey code; or it crosses two apps or changes an API contract; or no
+     test can fail for it (screens, motion, speed): Opus at high effort.
+  3. Small, inside one package, with tests: Sonnet at high effort.
+  4. Anything else: Opus at medium effort.
+  A worker whose checks fail runs again on the same model, one effort step up.
+- The coordinator's seat runs on `claude-opus-5-5` at high effort, set when the chat starts. It hands a piece to
+  a `claude-fable-5-2` subagent, also at high effort, when the cause is unknown (a crash, a slowdown, wrong
+  data), when a design choice has no test to settle it, or when a fix has already failed twice.
 - A worker works only in its own worktree. It may commit to its own branch when its brief says so. It never
   pushes, never merges, never touches the server, a device, TDX quota or anything under "Ask the owner first".
   If it needs one of those, it asks the coordinator and stops.
