@@ -21,7 +21,10 @@ export function reachArea(box: BBox, stops: Iterable<{ lat: number; lon: number 
     const [x, y] = [Math.floor(s.lon / cell), Math.floor(s.lat / cell)];
     for (let dy = -1; dy <= 1; dy++) {
       let row = rows.get(y + dy);
-      if (!row) rows.set(y + dy, (row = new Set()));
+      if (!row) {
+        row = new Set();
+        rows.set(y + dy, row);
+      }
       for (let dx = -1; dx <= 1; dx++) row.add(x + dx);
     }
   }

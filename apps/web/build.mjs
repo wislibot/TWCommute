@@ -9,7 +9,8 @@ const src = join(root, "src");
 const dist = join(root, "dist");
 const template = readFileSync(join(src, "index.html"), "utf8");
 
-const escape = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+const escapeHtml = (s) =>
+  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
@@ -20,7 +21,7 @@ for (const [file, out] of [
   const strings = JSON.parse(readFileSync(join(src, "strings", file), "utf8"));
   const html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in strings)) throw new Error(`${file}: missing "${key}"`);
-    return escape(strings[key]);
+    return escapeHtml(strings[key]);
   });
   mkdirSync(dirname(join(dist, out)), { recursive: true });
   writeFileSync(join(dist, out), html);

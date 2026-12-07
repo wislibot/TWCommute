@@ -28,7 +28,7 @@ export function routesTo(place: PlaceInput, currentLabel: string) {
 /** A trip that starts at a place: the search opens to ask where to. */
 export function routesFrom(place: PlaceInput) {
   useDraft.setState({ from: place, to: null, vias: [], time: null, arriveBy: false, last: false });
-  router.push({ pathname: "/search", params: { target: "to", then: "routes" } });
+  router.push({ pathname: "/search", params: { target: "to", next: "routes" } });
 }
 
 /** The rider's saved place a trip goes to, if it goes to one. */

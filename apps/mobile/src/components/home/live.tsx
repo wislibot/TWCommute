@@ -248,7 +248,7 @@ export function SearchBar() {
       <Pressable
         onPress={() => {
           useDraft.setState({ from: null, to: null, vias: [], time: null, arriveBy: false, last: false });
-          router.push({ pathname: "/search", params: { target: "to", then: "routes" } });
+          router.push({ pathname: "/search", params: { target: "to", next: "routes" } });
         }}
         accessibilityRole="search"
         style={({ pressed: down }) => [styles.whereTo, { backgroundColor: theme.fill }, down && pressed]}

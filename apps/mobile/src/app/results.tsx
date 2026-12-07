@@ -331,7 +331,7 @@ export default function ResultsScreen() {
                   <PrimaryButton
                     kind="secondary"
                     title={t("common.search")}
-                    onPress={() => router.push({ pathname: "/search", params: { target: "from", then: "back" } })}
+                    onPress={() => router.push({ pathname: "/search", params: { target: "from", next: "back" } })}
                   />
                 </View>
               </View>

@@ -78,7 +78,10 @@ function phrases(el, on) {
   clearInterval(phraseTimer);
   if (!on) return;
   let i = items.findIndex((li) => li.classList.contains("on"));
-  if (i < 0) items[(i = 0)].classList.add("on");
+  if (i < 0) {
+    i = 0;
+    items[0].classList.add("on");
+  }
   phraseTimer = setInterval(() => {
     if (document.hidden) return;
     items[i].classList.remove("on");

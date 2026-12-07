@@ -13,7 +13,8 @@
       "!**/*.gen.ts",
       "!**/*.topo.json",
       "!apps/mobile/assets",
-      "!apps/mobile/expo-env.d.ts"
+      "!apps/mobile/expo-env.d.ts",
+      "!.claude"
     ]
   },
   "formatter": {
@@ -28,6 +29,12 @@
       "preset": "recommended"
     }
   },
+  "overrides": [
+    {
+      "includes": ["apps/web/src/index.html"],
+      "linter": { "rules": { "a11y": { "useValidLang": "off" } } }
+    }
+  ],
   "javascript": {
     "formatter": {
       "quoteStyle": "double"

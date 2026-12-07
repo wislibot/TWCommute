@@ -61,7 +61,7 @@ function useKeyboardHeight() {
  * list grows up from it, so the best match is the row next to the thumb (and the keyboard's search
  * key). Before typing: the places picked lately, and the rider's own places as chips.
  *
- * `then` makes it the start of a trip (Home's "Where to?"): the start is where the rider is unless
+ * `next` makes it the start of a trip (Home's "Where to?"): the start is where the rider is unless
  * the From chip changes it, and picking the destination shows the routes at once ("routes" replaces
  * this sheet with them, "back" returns to the routes already open). Without it, the pick fills
  * `target` and goes back: a field of the planner, or one of the rider's saved places.
@@ -73,7 +73,7 @@ export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
   const locale = useLocale();
-  const { target: first = "to", then } = useLocalSearchParams<{ target?: PlaceTarget; then?: "routes" | "back" }>();
+  const { target: first = "to", next } = useLocalSearchParams<{ target?: PlaceTarget; next?: "routes" | "back" }>();
   // Inside a trip's sheet the From chip turns the same field to the start, and back.
   const [target, setTargetNow] = useState<PlaceTarget>(first);
   const from = useDraft((s) => s.from);
@@ -87,7 +87,7 @@ export default function SearchScreen() {
   const results = useSearch(q, locale, here);
   const typed = q.trim().length >= 2;
   const searched = typed && results.isSuccess && !results.isPlaceholderData;
-  const trip = !!then && (target === "to" || target === "from");
+  const trip = !!next && (target === "to" || target === "from");
   const openMap = () => router.push({ pathname: "/pick", params: { target } });
   // The start: the place chosen, else where the rider is; with neither known, the chip asks.
   const fromLabel = from?.label ?? (here ? t("common.currentLocation") : t("plan.fromPlaceholder"));
@@ -123,13 +123,13 @@ export default function SearchScreen() {
       if (!own && !target.startsWith("save:")) addRecentPlace(place);
     } else setPlace("from", null);
     // The start was picked inside the destination's sheet: back to "Where to?".
-    if (then && target !== first) {
+    if (next && target !== first) {
       setTargetNow(first);
       setQ("");
       return;
     }
-    if (then) submitDraft(t("common.currentLocation"));
-    if (then === "routes") router.replace("/results");
+    if (next) submitDraft(t("common.currentLocation"));
+    if (next === "routes") router.replace("/results");
     else goBack();
   };
 
