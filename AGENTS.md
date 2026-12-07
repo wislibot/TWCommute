@@ -55,12 +55,14 @@ Set by the owner on 5 Dec 2026. Change it here, not in a brief.
 
 - One coordinator talks to the owner: Claude. It keeps its own context small. It does not read logs or large
   files itself; it asks for a summary with evidence.
-- Searching, reading and research stay with the coordinator's own subagents. A separate worker is for an
-  independent code change that needs its own checkout.
+- Searching, reading and research stay with the coordinator's own subagents, run on `claude-sonnet-5-5` at high
+  effort and named in the call. A separate worker is for an independent code change that needs its own checkout.
 - At most 2 workers run at once. A worker never starts another worker.
-- Worker models: `claude-sonnet-5-5` to implement, `claude-haiku-5-5` for sweeps and mechanical edits,
-  Antigravity with Gemini 4 Hydrogen for bulk mechanical edits, Antigravity with Gemini 4 Neon as a second
-  reviewer of a finished change. Take Antigravity's model names from `agy models`.
+- Worker models: `claude-opus-5-5` to implement (medium effort; high for planner, map and journey logic),
+  `claude-sonnet-5-5` at high effort for a small change with tests, Antigravity `gemini-4-hydrogen-high` for bulk
+  mechanical edits with a checkable result, Antigravity `gemini-4-neon-high` as a second reviewer of a finished
+  change. No Haiku, no Carbon, no Antigravity Orchestrator entries. Check each reviewer finding against the code
+  before acting on it. If `agy models` no longer lists one of these names, stop and ask.
 - A worker works only in its own worktree. It may commit to its own branch when its brief says so. It never
   pushes, never merges, never touches the server, a device, TDX quota or anything under "Ask the owner first".
   If it needs one of those, it asks the coordinator and stops.
