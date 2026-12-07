@@ -293,7 +293,9 @@ function useLook(
       const fitted = lookZoom(turnAhead.current, r.lat, pitch, height, frame);
       // Between lifts the zoom creeps to the fitted one, however often the camera moves.
       const step = (ZOOM_PER_SECOND * Math.min(1000, Date.now() - now.current.moved)) / 1000;
-      const zoom = lifting ? fitted : now.current.zoom + Math.max(-step, Math.min(step, fitted - now.current.zoom));
+      // No look zoom yet (the lift came before the first position): start at the fitted one, not at 0.
+      const from = now.current.zoom || fitted;
+      const zoom = lifting ? fitted : from + Math.max(-step, Math.min(step, fitted - from));
       now.current.zoom = zoom;
       now.current.moved = Date.now();
       cameraRef.current
