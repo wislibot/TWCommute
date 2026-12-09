@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
@@ -20,7 +20,9 @@ export function ArrivalDoors({ color, onDone }: { color: string; onDone: () => v
   const open = useSharedValue(0);
   // Once, on mount: the screen re-renders while the doors part, and must not restart them.
   const done = useRef(onDone);
-  done.current = onDone;
+  useLayoutEffect(() => {
+    done.current = onDone;
+  });
   useEffect(() => {
     const finish = () => done.current();
     open.value = withTiming(1, { duration: PART_MS, easing: Curve.standard }, (finished) => {

@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from "expo";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Speech = typeof import("expo-speech-recognition");
 
@@ -22,7 +22,9 @@ export function useVoice(locale: string, onDone: (text: string) => void) {
   const [error, setError] = useState<string | null>(null);
   const latest = useRef("");
   const done = useRef(onDone);
-  done.current = onDone;
+  useLayoutEffect(() => {
+    done.current = onDone;
+  });
 
   useEffect(() => {
     if (!speech) return;

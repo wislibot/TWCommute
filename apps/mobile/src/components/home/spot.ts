@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { View } from "react-native";
 import { type Find, type Mission, registerFinder, type Spot } from "@/lib/intro";
 
@@ -8,7 +8,9 @@ import { type Find, type Mission, registerFinder, type Spot } from "@/lib/intro"
  */
 export function useIntroFinder(mission: Mission, find: Find, on = true) {
   const latest = useRef(find);
-  latest.current = find;
+  useLayoutEffect(() => {
+    latest.current = find;
+  });
   useEffect(() => (on ? registerFinder(mission, (waited) => latest.current(waited)) : undefined), [mission, on]);
 }
 

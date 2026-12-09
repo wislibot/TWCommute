@@ -20,18 +20,19 @@ export default function AuthScreen() {
     sb_flow_id?: string;
     error_description?: string;
   }>();
-  const [failed, setFailed] = useState(!!error_description || !code);
+  // The code whose exchange failed: a new code starts out signing in.
+  const [failedCode, setFailedCode] = useState<string | null>(null);
+  const failed = supabase && code ? failedCode === code : !!error_description || !code;
 
   useEffect(() => {
     if (!supabase || !code) return;
-    setFailed(false);
     supabase.auth
       .exchangeCodeForSession(code, sb_flow_id ? { flowId: sb_flow_id } : undefined)
       .then(({ error }) => {
-        if (error) setFailed(true);
+        if (error) setFailedCode(code);
         else router.replace("/account");
       })
-      .catch(() => setFailed(true));
+      .catch(() => setFailedCode(code));
   }, [code, sb_flow_id]);
 
   return (

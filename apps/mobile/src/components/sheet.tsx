@@ -191,7 +191,7 @@ export function SheetScrollView({ ref, ...props }: ScrollViewProps & { ref?: Ref
   // Only the shared value goes into the worklet: a gesture object cannot be copied to the UI thread.
   const scrollY = sheet?.scrollY;
   const onScroll = useAnimatedScrollHandler((e) => {
-    if (scrollY) scrollY.value = e.contentOffset.y;
+    if (scrollY) scrollY.set(e.contentOffset.y);
   });
   if (!sheet) return <Animated.ScrollView ref={ref} {...props} />;
   return (

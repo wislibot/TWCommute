@@ -53,8 +53,8 @@ export function useReading(scrollY: SharedValue<number>) {
     },
   );
   const reset = useCallback(() => {
-    anchor.value = scrollY.value;
-    reading.value = true;
+    anchor.set(scrollY.get());
+    reading.set(true);
   }, [anchor, reading, scrollY]);
   return { reading, reset };
 }

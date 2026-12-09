@@ -71,10 +71,10 @@ export function TapInButton({
     useCallback(() => {
       busy.current = false;
       setTapped(false);
-      ring.value = 0;
-      green.value = 0;
-      check.value = 0;
-      press.value = 1;
+      ring.set(0);
+      green.set(0);
+      check.set(0);
+      press.set(1);
     }, [ring, green, check, press]),
   );
 
@@ -88,16 +88,18 @@ export function TapInButton({
     if (busy.current) return;
     busy.current = true;
     if (reduce) {
-      green.value = 1;
-      check.value = 1;
+      green.set(1);
+      check.set(1);
       closed();
       return;
     }
-    ring.value = withTiming(1, { duration: RING_MS, easing: Curve.standard }, (finished) => {
-      if (finished) runOnJS(closed)();
-    });
-    green.value = withDelay(RING_MS, withTiming(1, { duration: 60 }));
-    check.value = withDelay(RING_MS + 80, withSpring(1, spring(300, 0.4)));
+    ring.set(
+      withTiming(1, { duration: RING_MS, easing: Curve.standard }, (finished) => {
+        if (finished) runOnJS(closed)();
+      }),
+    );
+    green.set(withDelay(RING_MS, withTiming(1, { duration: 60 })));
+    check.set(withDelay(RING_MS + 80, withSpring(1, spring(300, 0.4))));
   };
 
   // The ring: a rounded rectangle just outside the button, drawn from 0 to all of it.
@@ -146,10 +148,10 @@ export function TapInButton({
       <Pressable
         onPress={tap}
         onPressIn={() => {
-          if (!busy.current) press.value = withTiming(0.96, { duration: 100, easing: Curve.press });
+          if (!busy.current) press.set(withTiming(0.96, { duration: 100, easing: Curve.press }));
         }}
         onPressOut={() => {
-          press.value = withSpring(1, spring(250, 0.3));
+          press.set(withSpring(1, spring(250, 0.3)));
         }}
         accessibilityRole="button"
         accessibilityLabel={tapped ? done : detail ? `${title}, ${detail}` : title}

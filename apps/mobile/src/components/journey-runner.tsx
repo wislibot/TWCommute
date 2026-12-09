@@ -1,6 +1,6 @@
 import type { Itinerary } from "@twc/contracts";
 import * as Location from "expo-location";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { ICONS } from "@/components/icon";
@@ -144,19 +144,6 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
   const walkTo = state.stage === "walk" && p?.leg.mode === "WALK" ? p.leg.to : null;
   const guide = useWalkGuidance(fix, walkTo && { lat: walkTo.lat, lon: walkTo.lon });
 
-  // The engine: once per new fix, and every few seconds without one (underground, on a timetable).
-  const fed = useRef(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on each fix and each tick.
-  useEffect(() => {
-    const cur = useJourney.getState().state;
-    if (!cur) return;
-    const fresh = fix && fix.time !== fed.current ? fix : null;
-    if (fresh) fed.current = fresh.time;
-    const r = advance(legs, cur, fresh, Date.now(), departAt);
-    useJourney.getState().setState(r.state);
-    for (const e of r.events) react(e, r.state);
-  }, [fix, now]);
-
   function react(e: JourneyEvent, s: JourneyState) {
     const leg = "leg" in e ? legs[e.leg] : undefined;
     const place = leg ? (rideLeft(leg, s.along).last?.name ?? leg.leg.to.name) : "";
@@ -177,6 +164,19 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
       cue("arrived");
     }
   }
+
+  // The engine: once per new fix, and every few seconds without one (underground, on a timetable).
+  const fed = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs on each fix and each tick.
+  useEffect(() => {
+    const cur = useJourney.getState().state;
+    if (!cur) return;
+    const fresh = fix && fix.time !== fed.current ? fix : null;
+    if (fresh) fed.current = fresh.time;
+    const r = advance(legs, cur, fresh, Date.now(), departAt);
+    useJourney.getState().setState(r.state);
+    for (const e of r.events) react(e, r.state);
+  }, [fix, now]);
 
   const view = journeyView({ t, locale, legs, state, guide: walkTo ? guide : null, departAt, now: Date.now() });
   const total = legs.reduce((n, l) => n + l.path.distance, 0) || 1;
@@ -209,7 +209,10 @@ function Runner({ itinerary }: { itinerary: Itinerary }) {
   // The trip outside the app: started once, kept up to date, ended on arrival or when the rider ends it.
   const arrived = state.stage === "arrived";
   const final = useRef(props);
-  final.current = props;
+  // Before the passive cleanup below reads it, as the render-time write did.
+  useLayoutEffect(() => {
+    final.current = props;
+  });
   // biome-ignore lint/correctness/useExhaustiveDependencies: started once per trip, with what it says then.
   useEffect(() => {
     if (arrived) return;

@@ -252,13 +252,13 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
   const places = nextPlaces(saved, trips, taipeiHour(now), here);
   const cardWidth = width - 32;
   // The intro's target while it asks for a first place (lib/intro).
-  const addSpot = useCardSpot("savePlace", places.length === 0);
+  const { card: addCard, button: addButton } = useCardSpot("savePlace", places.length === 0);
 
   // Nothing to show a trip to: offer to add a place while there is room.
   if (places.length === 0 && saved.length >= FREE_PLACES) return null;
   if (places.length === 0)
     return (
-      <View ref={addSpot.card} collapsable={false} style={[styles.hero, { backgroundColor: theme.tint }]}>
+      <View ref={addCard} collapsable={false} style={[styles.hero, { backgroundColor: theme.tint }]}>
         <ThemedText type="label" style={styles.heroKicker}>
           {t("home.nextTrip")}
         </ThemedText>
@@ -269,7 +269,7 @@ export function NextTrips({ here }: { here: { lat: number; lon: number } | null 
           {t("home.addPlacesBody")}
         </ThemedText>
         <View style={styles.heroActions}>
-          <View ref={addSpot.button} collapsable={false}>
+          <View ref={addButton} collapsable={false}>
             <HeroButton label={t("home.addPlace")} icon="plus" onPress={() => choosePlace()} />
           </View>
         </View>
@@ -320,9 +320,9 @@ function HeroCard({
       : t("home.noTrip");
   const covered = soon?.itinerary.tpass?.coverage === "covered";
   // The intro's Go target: the first card, the one on screen (lib/intro).
-  const goSpot = useCardSpot("go", page === 0);
+  const { card: goCard, button: goButton } = useCardSpot("go", page === 0);
   return (
-    <View ref={goSpot.card} collapsable={false} style={[styles.hero, { width, backgroundColor: theme.tint }]}>
+    <View ref={goCard} collapsable={false} style={[styles.hero, { width, backgroundColor: theme.tint }]}>
       <View style={styles.heroTop}>
         <ThemedText type="label" style={[styles.heroKicker, styles.flex]}>
           {t("home.nextTo", { place: place.name })}
@@ -358,7 +358,7 @@ function HeroCard({
           <View />
         )}
         <Pressable
-          ref={goSpot.button}
+          ref={goButton}
           onPress={() => {
             missionDone("go");
             goTo(place, t("common.currentLocation"), place.id);

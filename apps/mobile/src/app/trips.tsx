@@ -6,7 +6,7 @@ import { TripRow } from "@/components/profile";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Group } from "@/components/ui";
-import { useLocale } from "@/lib/hooks";
+import { useLocale, useNow } from "@/lib/hooks";
 import { useSettings } from "@/lib/store";
 import { byDay, taipeiDay } from "@/lib/trips";
 
@@ -17,8 +17,9 @@ export default function TripsScreen() {
   const insets = useSafeAreaInsets();
   const trips = useSettings((s) => s.pastTrips);
   const clear = useSettings((s) => s.clearPastTrips);
-  const today = taipeiDay(Date.now());
-  const yesterday = taipeiDay(Date.now() - 86_400_000);
+  const now = useNow();
+  const today = taipeiDay(now);
+  const yesterday = taipeiDay(now - 86_400_000);
   const dayName = (day: string) =>
     day === today
       ? t("plan.today")

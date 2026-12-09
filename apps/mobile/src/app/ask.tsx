@@ -39,6 +39,7 @@ type Answer =
   | { kind: "departures"; stopId: string; stop: string; route?: string | null }
   | { kind: "bikes"; at: Pos };
 type Turn = { role: "user"; text: string } | { role: "assistant"; answer: Answer };
+type Tile = "somewhere" | "rides" | "bikes" | "day";
 
 // Japanese kanji for Taiwanese names, so 新竹駅 finds 新竹站 and 内湾 finds 內灣.
 const KANJI: Record<string, string> = { 駅: "站", 学: "學", 鉄: "鐵", 内: "內", 国: "國", 湾: "灣" };
@@ -162,25 +163,26 @@ export default function AskScreen() {
     show([...turns, { role: "assistant", answer: { kind: "day", summary: "", example } }]);
     if (!example) router.push({ pathname: "/search", params: { target: "to" } });
   };
-  const tiles: Array<{ key: string; icon: IconName; bg: string; fg: string; onPress: () => void }> = [
-    { key: "somewhere", icon: "search", bg: theme.tint, fg: "#FFFFFF", onPress: () => startDay(false) },
-    { key: "rides", icon: "bus", bg: MODE_COLORS.BUS, fg: "#FFFFFF", onPress: () => send(t("ask.prompt.rides")) },
-    {
-      key: "bikes",
-      icon: "bike",
-      bg: MODE_COLORS.BICYCLE,
-      fg: "#111827",
-      onPress: () =>
-        show([
-          ...turns,
-          {
-            role: "assistant",
-            answer: where ? { kind: "bikes", at: where } : { kind: "text", text: t("ask.noPosition") },
-          },
-        ]),
-    },
-    { key: "day", icon: "route", bg: theme.text, fg: theme.background, onPress: () => startDay(true) },
+  const tiles: Array<{ key: Tile; icon: IconName; bg: string; fg: string }> = [
+    { key: "somewhere", icon: "search", bg: theme.tint, fg: "#FFFFFF" },
+    { key: "rides", icon: "bus", bg: MODE_COLORS.BUS, fg: "#FFFFFF" },
+    { key: "bikes", icon: "bike", bg: MODE_COLORS.BICYCLE, fg: "#111827" },
+    { key: "day", icon: "route", bg: theme.text, fg: theme.background },
   ];
+  // Kept out of `tiles`: the handlers reach the scroll ref, and the list is mapped during render.
+  const pressTile = (key: Tile) => {
+    if (key === "somewhere") startDay(false);
+    else if (key === "rides") send(t("ask.prompt.rides"));
+    else if (key === "bikes")
+      show([
+        ...turns,
+        {
+          role: "assistant",
+          answer: where ? { kind: "bikes", at: where } : { kind: "text", text: t("ask.noPosition") },
+        },
+      ]);
+    else startDay(true);
+  };
   // Only the newest day is live (it is the planner's draft); older ones show what they were.
   let lastDay = -1;
   for (const [i, x] of turns.entries()) if (x.role === "assistant" && x.answer.kind === "day") lastDay = i;
@@ -209,7 +211,7 @@ export default function AskScreen() {
                 {tiles.map((s, i) => (
                   <Pressable
                     key={s.key}
-                    onPress={s.onPress}
+                    onPress={() => pressTile(s.key)}
                     accessibilityRole="button"
                     style={({ pressed: down }) => [
                       styles.tile,
