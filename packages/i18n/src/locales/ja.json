@@ -293,7 +293,9 @@
     "clear": "クリア",
     "inGoogleMaps": "Google マップで検索",
     "shareBack": "そこで場所を選んだら、「共有」から TWCommute を選んでください。",
-    "recent": "最近"
+    "recent": "最近",
+    "hideKeyboard": "キーボードを隠す",
+    "showKeyboard": "キーボードを表示"
   },
   "line": {
     "you": "現在地",
@@ -693,6 +695,9 @@
     "whole": "全行程",
     "step": "ステップ {{n}} / {{total}}",
     "play": "再生",
-    "pause": "一時停止"
+    "pause": "一時停止",
+    "replay": "もう一度見る",
+    "continue": "次へ",
+    "skip": "スキップ"
   }
 }

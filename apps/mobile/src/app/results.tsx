@@ -18,7 +18,6 @@ import { OptionsSheet } from "@/components/options-sheet";
 import { RouteLayers } from "@/components/route-layers";
 import { RouteOption } from "@/components/route-option";
 import { BottomSheet, SheetScrollView } from "@/components/sheet";
-import { TapInButton } from "@/components/tap-in-button";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { TimeSheet, useWhenWords } from "@/components/time-sheet";
@@ -31,7 +30,7 @@ import { bboxAround, bikesOutOfService, boundsOf, itineraryGeoJson } from "@/lib
 import { useBikes, useLocale, useNow, usePlan } from "@/lib/hooks";
 import { draftToRequest, useDraft, useSettings } from "@/lib/store";
 import { toTaipeiIso } from "@/lib/time";
-import { savedFor, startTrip } from "@/lib/trip";
+import { savedFor } from "@/lib/trip";
 import { ASK_AFTER_STARTS, complete, orderRoutes, usualFor, wayOf, wayToAsk } from "@/lib/usual";
 import { firstTime, type When } from "@/lib/when";
 
@@ -240,9 +239,9 @@ export default function ResultsScreen() {
     submit(draftToRequest(useDraft.getState(), here, { locale, tpassId }));
   };
 
-  // Start sits on the lead route while the trip can begin now: within the hour.
+  // A lead route that leaves within the hour says how soon, on its button.
   const leaveIn = lead ? Math.floor(Date.parse(lead.start) / 60_000) - Math.floor(now / 60_000) : 0;
-  const startable = !!lead && leaveIn <= 60;
+  const soon = !!lead && leaveIn <= 60;
   const dock = 48 + 10 + 8 + insets.bottom;
 
   return (
@@ -454,26 +453,20 @@ export default function ResultsScreen() {
               {rows.map((row, i) => (
                 <Fragment key={row.itinerary.id}>
                   <RouteOption row={row} lead={i === 0} onPress={() => open(row.itinerary)}>
-                    {/* A trip for later cannot start yet: its one button plays it as a film instead (app/film). */}
-                    {i === 0 && !startable && (
+                    {/* The lead route's one button plays it as a film first (app/film); Start waits on the route's own screen, where the film ends. */}
+                    {i === 0 && (
                       <PrimaryButton
                         icon="route"
                         title={t("film.title")}
+                        detail={
+                          soon ? (leaveIn > 0 ? t("home.leaveIn", { count: leaveIn }) : t("home.leaveNow")) : undefined
+                        }
                         onPress={() =>
                           router.push({
                             pathname: "/film",
                             params: { index: String(itineraries.indexOf(row.itinerary)) },
                           })
                         }
-                      />
-                    )}
-                    {i === 0 && startable && (
-                      <TapInButton
-                        title={t("journey.start")}
-                        detail={leaveIn > 0 ? t("home.leaveIn", { count: leaveIn }) : t("home.leaveNow")}
-                        done={t("journey.tappedIn")}
-                        onStart={() => startTrip(row.itinerary)}
-                        onDone={() => router.push("/journey")}
                       />
                     )}
                   </RouteOption>

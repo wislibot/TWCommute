@@ -293,7 +293,9 @@
     "clear": "Clear",
     "inGoogleMaps": "Search in Google Maps",
     "shareBack": "Pick the place there, then tap Share and choose TWCommute.",
-    "recent": "Recent"
+    "recent": "Recent",
+    "hideKeyboard": "Hide keyboard",
+    "showKeyboard": "Show keyboard"
   },
   "line": {
     "you": "You",
@@ -693,6 +695,9 @@
     "whole": "The whole trip",
     "step": "Step {{n}} of {{total}}",
     "play": "Play",
-    "pause": "Pause"
+    "pause": "Pause",
+    "replay": "Play again",
+    "continue": "Continue",
+    "skip": "Skip"
   }
 }

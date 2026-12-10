@@ -7,6 +7,9 @@ import { HSR_TINT, legColor, vehicleKind } from "@/lib/modes";
  * that crosses it on the leg's own times; the camera moves only between shots. An HSR leg can be a
  * chase instead: the camera follows the train. Everything is a pure function of the film's time, so
  * it can be scrubbed.
+ *
+ * One thing moves at a time: the camera lands, the scene stands still while the rider reads what to
+ * do, then the vehicle sets off. The film is as long as its words and moves need, up to LIMIT_S.
  */
 export type FilmKind = "walk" | "bike" | "bus" | "metro" | "train" | "hsr";
 
@@ -27,8 +30,12 @@ export interface Cue {
 export interface Shot {
   kind: FilmKind;
   color: string;
-  /** Film seconds: the camera glides in from `glide` to `from`, the vehicle moves from `from` to `to`. */
+  /**
+   * Film seconds: the camera glides in from `glide` to `land`, the scene stands still until `from`,
+   * the vehicle moves from `from` to `to`.
+   */
   glide: number;
+  land: number;
   from: number;
   to: number;
   center: [lon: number, lat: number];
@@ -46,7 +53,7 @@ export interface Shot {
   ease: number;
   startMs: number;
   endMs: number;
-  /** When the leg before ended: the clock runs from there to `startMs` during the glide. */
+  /** When the leg before ended: the clock runs from there to `startMs` while the camera moves. */
   beforeMs: number;
   meters: number;
   /** Shares of the distance at which a ride calls at a stop, the last one included. */
@@ -70,19 +77,33 @@ export interface Film {
 }
 
 export const SAMPLES = 64;
-export const LIMIT_S = 20;
-const OVERVIEW_S = 0.6;
-const ARRIVE_S = 1.2;
-/** A card stays up at least this long. */
-export const CARD_S = 1.2;
-export const ACT_FLOOR_S = 0.6;
-/** How long a leg's vehicle moves: it grows with the log of its minutes (3 min 1.0 s, 8 min 1.3 s, 30 min 1.8 s). */
-const actFor = (minutes: number) => ACT_FLOOR_S + 0.3 * Math.log2(1 + minutes / 2);
+export const LIMIT_S = 60;
+/** The whole trip first, long enough to take in its shape and read its minutes. */
+const OVERVIEW_S = 2;
+const ARRIVE_S = 1.5;
+/** After a camera move the scene stands still at least this long before its vehicle sets off. */
+export const SETTLE_S = 0.4;
+export const ACT_FLOOR_S = 1.2;
+/** How long a leg's vehicle moves: it grows with the log of its minutes (3 min 2.0 s, 8 min 2.6 s, 30 min 3.6 s). */
+const actFor = (minutes: number) => ACT_FLOOR_S + 0.6 * Math.log2(1 + minutes / 2);
 /**
- * A camera move: 0.2 s for each zoom level it crosses, between 0.35 and 1.4 s. That is about twice
- * the speed of MapLibre's flyTo default (1.2 screenfuls a second on van Wijk and Nuij's path).
+ * A camera move: half a second for each zoom level it crosses, between 0.8 and 3.2 s. That is the
+ * pace the viewers in van Wijk and Nuij's zoom-and-pan study chose (0.9 screenfuls a second, 0.54 s a
+ * level), a little under MapLibre's flyTo default (1.2, 0.41 s a level).
  */
-const glideFor = (levels: number) => Math.min(1.4, Math.max(0.35, 0.3 + 0.2 * Math.abs(levels)));
+const glideFor = (levels: number) => Math.min(3.2, Math.max(0.8, 0.4 + 0.5 * Math.abs(levels)));
+/**
+ * How long a card's words take to read, at the fastest pace Netflix's subtitle guides allow for
+ * children: a card is names and numbers, not talk. Latin letters and digits 17 a second; wide
+ * characters by language, since each carries more. No longer than READ_MAX_S, their longest subtitle.
+ */
+const READ_CPS = 17;
+const WIDE_CPS: Record<string, number> = { "zh-TW": 7, ja: 4, ko: 9 };
+const READ_MAX_S = 7;
+export function readSeconds(text: string, locale: string): number {
+  const wide = [...text].filter((ch) => (ch.codePointAt(0) as number) >= 0x2e80).length;
+  return Math.min(READ_MAX_S, ([...text].length - wide) / READ_CPS + wide / (WIDE_CPS[locale] ?? 7));
+}
 /**
  * A walk between two rides plays on a neighbour's stage, with no camera move, only when its path is
  * at least SHARE_PT long there (two walker badges): shorter, it reads as a pause, not a walk. Otherwise
@@ -105,7 +126,7 @@ const MAX_ZOOM: Record<FilmKind, number> = { walk: 17, bike: 16.2, bus: 15, metr
 const EASE: Record<FilmKind, number> = { walk: 0, bike: 0.12, bus: 0.1, metro: 0.06, train: 0.15, hsr: 0.28 };
 const PAD = 0.14;
 /** A chase leg: the line flows under the vehicle at this many points a second on average; its place is planned at this many even moments. */
-const CHASE_PT_S = 400;
+const CHASE_PT_S = 160;
 const CHASE_MOMENTS = 240;
 /** A chase leg's vehicle holds its heading over this many samples at each end: a line's last metres curl into the station under the end ring. */
 const HOLD = SAMPLES / 16;
@@ -161,9 +182,18 @@ function cardFor(legs: Leg[], i: number): Cue[] | undefined {
 
 /**
  * The film of an itinerary on a map of this frame. `chase`: an HSR leg is followed by the camera.
- * `oldWalks`: the walk rule before SHARE_PT, kept to compare the two on one build.
+ * `oldWalks`: the walk rule before SHARE_PT, kept to compare the two on one build. `read`: how many
+ * seconds a card takes to read; the screen knows its words (see `readSeconds`).
  */
-export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks = false } = {}): Film {
+export function planFilm(
+  it: Itinerary,
+  frame: Frame,
+  {
+    chase = false,
+    oldWalks = false,
+    read = (card: Cue[]) => 1.5 * card.length,
+  }: { chase?: boolean; oldWalks?: boolean; read?: (card: Cue[]) => number } = {},
+): Film {
   const legs = it.legs;
   const lines = legs.map((leg) =>
     (leg.geometry
@@ -227,6 +257,7 @@ export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks 
       : stageOf(host[i] as number),
   );
   const cards = legs.map((_, i) => cardFor(legs, i));
+  const reads = cards.map((card) => (card ? read(card) : 0));
   const minutes = legs.map((leg) => (Date.parse(leg.end.scheduled) - Date.parse(leg.start.scheduled)) / 60_000);
   /** Each leg's camera move and act, given the chase legs' zooms. */
   const timing = (zooms: (number | undefined)[]) => {
@@ -241,23 +272,22 @@ export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks 
       if (i > 0 && !a.tilt && !b.tilt && host[i] === host[i - 1]) return 0;
       return glideFor(Math.abs(b.zoom - a.zoom) + Math.abs(b.tilt - a.tilt));
     });
-    // A walk's card is up from its camera move to its end, so the walk lasts long enough for it.
-    const floors = legs.map((leg, i) =>
-      leg.mode === "WALK" && cards[i] ? Math.max(ACT_FLOOR_S, CARD_S - (glides[i] as number)) : ACT_FLOOR_S,
-    );
-    const acts = minutes.map((m, i) => Math.max(floors[i] as number, actFor(m)));
-    // Too long: shrink every leg toward its floor by the same share.
-    const room = LIMIT_S - OVERVIEW_S - ARRIVE_S - glides.reduce((a, b) => a + b, 0);
-    const [total, least] = [acts.reduce((a, b) => a + b, 0), floors.reduce((a, b) => a + b, 0)];
+    // A card is up from the camera's first move: the vehicle waits until it has been up long enough to read.
+    const holds = legs.map((_, i) => Math.max(SETTLE_S, (reads[i] as number) - (glides[i] as number)));
+    const acts = minutes.map(actFor);
+    // Too long: shrink every leg's move toward its floor by the same share. The reading time stays.
+    const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+    const room = LIMIT_S - OVERVIEW_S - ARRIVE_S - sum(glides) - sum(holds);
+    const [total, least] = [sum(acts), ACT_FLOOR_S * legs.length];
     const squeeze = total > room ? Math.max(0, (room - least) / (total - least)) : 1;
-    return { glides, acts: acts.map((act, i) => (floors[i] as number) + (act - (floors[i] as number)) * squeeze) };
+    return { glides, holds, acts: acts.map((act) => ACT_FLOOR_S + (act - ACT_FLOOR_S) * squeeze) };
   };
   // A chase leg's zoom comes from its length on the map and its act. A squeezed film changes the act,
   // so the zoom is taken a second time from the acts the first gives.
   const chaseZooms = (acts: number[]) =>
     legs.map((_, i) => (chasing[i] ? Math.log2((CHASE_PT_S * (acts[i] as number)) / (lens[i] || 1e-9)) : undefined));
   const zooms = chaseZooms(timing(chaseZooms(minutes.map(actFor))).acts);
-  const { glides, acts } = timing(zooms);
+  const { glides, holds, acts } = timing(zooms);
 
   const shots: Shot[] = [];
   let t = OVERVIEW_S;
@@ -329,13 +359,15 @@ export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks 
     knotT.push(1);
     knotS.push(1);
 
-    const glide = glides[i] as number;
+    const land = t + (glides[i] as number);
+    const from = land + (holds[i] as number);
     shots.push({
       kind,
       color: kind === "hsr" ? HSR_TINT : legColor(leg.mode, leg.route?.color),
       glide: t,
-      from: t + glide,
-      to: t + glide + act,
+      land,
+      from,
+      to: from + act,
       center: [lonOf(cam.cx), latOf(cam.cy)],
       zoom: cam.zoom,
       pathPt: length * scale,
@@ -351,7 +383,8 @@ export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks 
       meters: leg.distanceMeters,
       stops: leg.stops ? stopS.slice(1) : [],
       card: cards[i],
-      cardTo: leg.mode === "WALK" ? t + glide + act : t + Math.max(CARD_S, glide),
+      // A walk's card stays while the rider walks it; a ride's goes as the vehicle sets off.
+      cardTo: leg.mode === "WALK" ? from + act : from,
     });
     const zoom = zooms[i];
     if (zoom !== undefined) {
@@ -367,7 +400,7 @@ export function planFilm(it: Itinerary, frame: Frame, { chase = false, oldWalks 
       });
       shot.chase = { zoom, pts: place };
     }
-    t += glide + act;
+    t = from + act;
   });
   // The last card (the arrival) stays up to the end.
   const last = shots.at(-1);
@@ -417,8 +450,8 @@ export function poseAt(shot: Shot, t: number) {
     bearing: shot.bearings[f < 0.5 ? n : n + 1] as number,
     share,
     clockMs:
-      t < shot.from
-        ? shot.beforeMs + ((shot.startMs - shot.beforeMs) * (t - shot.glide)) / (shot.from - shot.glide || 1)
+      t < shot.land
+        ? shot.beforeMs + ((shot.startMs - shot.beforeMs) * (t - shot.glide)) / (shot.land - shot.glide || 1)
         : shot.startMs + (shot.endMs - shot.startMs) * time,
     kmh: t < shot.from || u >= 1 ? 0 : (((s1 - s0) / (t1 - t0 || 1)) * shot.meters * 3.6) / (realSeconds || 1),
   };

@@ -293,7 +293,9 @@
     "clear": "清除",
     "inGoogleMaps": "在 Google 地圖搜尋",
     "shareBack": "在那裡選好地點後，點「分享」並選擇 TWCommute。",
-    "recent": "最近"
+    "recent": "最近",
+    "hideKeyboard": "收起鍵盤",
+    "showKeyboard": "顯示鍵盤"
   },
   "line": {
     "you": "你在這",
@@ -693,6 +695,9 @@
     "whole": "整段行程",
     "step": "第 {{n}} 步，共 {{total}} 步",
     "play": "播放",
-    "pause": "暫停"
+    "pause": "暫停",
+    "replay": "重播",
+    "continue": "繼續",
+    "skip": "略過"
   }
 }

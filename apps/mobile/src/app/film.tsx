@@ -1,6 +1,7 @@
 import { type CameraRef, GeoJSONSource, Layer } from "@maplibre/maplibre-react-native";
-import type { Itinerary, Leg } from "@twc/contracts";
-import { Redirect, useLocalSearchParams } from "expo-router";
+import type { Itinerary, Leg, Locale } from "@twc/contracts";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import type { TFunction } from "i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -23,7 +24,7 @@ import { Icon, modeIcon } from "@/components/icon";
 import { RouteLayers } from "@/components/route-layers";
 import { TransitMap } from "@/components/transit-map";
 import { useTheme } from "@/hooks/use-theme";
-import { type Cue, type FilmKind, planFilm, poseAt, type Shot, shotAt } from "@/lib/film";
+import { type Cue, type FilmKind, planFilm, poseAt, readSeconds, type Shot, shotAt } from "@/lib/film";
 import { formatDistance, formatTime, routeName } from "@/lib/format";
 import { itineraryGeoJson } from "@/lib/geo";
 import { useLocale, usePlan } from "@/lib/hooks";
@@ -32,6 +33,7 @@ import { useDraft } from "@/lib/store";
 /**
  * A planned trip played as a film on the map, from one tap on a route: `/film?index=<n>` plays that
  * route of the plan the routes screen holds. Reduced motion gets its steps to tap through instead.
+ * At its end the film offers to play again or to go on to the route's own screen, where the trip starts.
  * For tests: `&at=<film second, paused>`, `&chase=0` (no chase camera on an HSR leg), `&walk=old` (the
  * rule for walks between rides before SHARE_PT), `&lead=<ms>` (how early a chase camera command is sent),
  * `&bare=1` (the map alone) or `&bare=2` (all but the vehicle), `&cam=<lon>,<lat>,<zoom>,<pitch>` (holds the
@@ -64,7 +66,30 @@ const TILT = 50;
  * each command that much early.
  */
 const LEAD_FRAMES = 3.5;
+/** The ribbon's thumb, across. */
+const THUMB = 18;
 type Spot = [lon: number, lat: number];
+
+const lineName = (l: Leg, locale: Locale, tr: TFunction) =>
+  routeName(l.route?.shortName, l.route?.shortNameEn, locale) ?? tr(`leg.${l.mode}`);
+/** A card's line: where to get off, what to board and when, or when the trip ends. */
+function say(it: Itinerary, cue: Cue, locale: Locale, tr: TFunction): string {
+  const l = it.legs[cue.leg] as Leg;
+  if (cue.do === "arrive") return tr("walk.eta", { time: formatTime(l.end.scheduled, locale) });
+  const bike = l.mode === "BICYCLE";
+  if (cue.do === "board")
+    return bike
+      ? tr("leg.pickUpBike", { station: l.from.bikeStation?.name ?? l.from.name })
+      : tr("film.board", {
+          line: lineName(l, locale, tr),
+          place: l.from.name,
+          time: formatTime(l.start.scheduled, locale),
+        });
+  if (bike) return tr("leg.returnBike", { station: l.to.bikeStation?.name ?? l.to.name });
+  return l.stops
+    ? tr("film.offAtStop", { place: l.to.name, stop: l.stops.length - 1 })
+    : tr("leg.getOffAt", { place: l.to.name });
+}
 
 export default function FilmScreen() {
   const { index, trip } = useLocalSearchParams<{ index?: string; trip?: string }>();
@@ -75,7 +100,9 @@ export default function FilmScreen() {
 
 function TripFilm({ it }: { it: Itinerary }) {
   const params =
-    useLocalSearchParams<Partial<Record<"trip" | "at" | "cam" | "bare" | "chase" | "walk" | "lead", string>>>();
+    useLocalSearchParams<
+      Partial<Record<"index" | "trip" | "at" | "cam" | "bare" | "chase" | "walk" | "lead", string>>
+    >();
   // `t` is the film's time here, so the words come from `tr`.
   const { t: tr } = useTranslation();
   const locale = useLocale();
@@ -87,8 +114,18 @@ function TripFilm({ it }: { it: Itinerary }) {
   const chase = !calm && params.chase !== "0";
   const oldWalks = params.walk === "old";
   const film = useMemo(
-    () => planFilm(it, { width, height, top: insets.top + TOP, bottom: insets.bottom + BOTTOM }, { chase, oldWalks }),
-    [it, width, height, insets.top, insets.bottom, chase, oldWalks],
+    () =>
+      planFilm(
+        it,
+        { width, height, top: insets.top + TOP, bottom: insets.bottom + BOTTOM },
+        // Each card holds the scene for as long as its words take to read in this language.
+        {
+          chase,
+          oldWalks,
+          read: (card) => readSeconds(card.map((cue) => say(it, cue, locale, tr)).join(" "), locale),
+        },
+      ),
+    [it, width, height, insets.top, insets.bottom, chase, oldWalks, locale, tr],
   );
   const { shots, seconds } = film;
   const route = useMemo(() => itineraryGeoJson(it), [it]);
@@ -98,6 +135,8 @@ function TripFilm({ it }: { it: Itinerary }) {
   const playing = useSharedValue(0);
   const [ready, setReady] = useState(false);
   const [on, setOn] = useState(false);
+  /** The film has played to its end: its controls give way to what comes next. */
+  const [done, setDone] = useState(false);
   /** The display's frame period in ms while the film plays: each frame moves it a quarter ms toward its own, which settles on the median. */
   const period = useSharedValue(1000 / 60);
   const frames = useFrameCallback(({ timeSincePreviousFrame: dt }) => {
@@ -112,21 +151,6 @@ function TripFilm({ it }: { it: Itinerary }) {
   const [hud, setHud] = useState({ clock: formatTime(it.start, locale), kmh: 0, stop: 0, card: false });
   const shot = shots[Math.max(0, stage)] as Shot;
   const leg = it.legs[Math.max(0, stage)] as Leg;
-  const lineName = (l: Leg) => routeName(l.route?.shortName, l.route?.shortNameEn, locale) ?? tr(`leg.${l.mode}`);
-  /** A card's line: where to get off, what to board and when, or when the trip ends. */
-  const say = (cue: Cue) => {
-    const l = it.legs[cue.leg] as Leg;
-    if (cue.do === "arrive") return tr("walk.eta", { time: formatTime(l.end.scheduled, locale) });
-    const bike = l.mode === "BICYCLE";
-    if (cue.do === "board")
-      return bike
-        ? tr("leg.pickUpBike", { station: l.from.bikeStation?.name ?? l.from.name })
-        : tr("film.board", { line: lineName(l), place: l.from.name, time: formatTime(l.start.scheduled, locale) });
-    if (bike) return tr("leg.returnBike", { station: l.to.bikeStation?.name ?? l.to.name });
-    return l.stops
-      ? tr("film.offAtStop", { place: l.to.name, stop: l.stops.length - 1 })
-      : tr("leg.getOffAt", { place: l.to.name });
-  };
 
   /** A chase leg's camera on a point of its line: tilted, the point held low in the frame, under the vehicle. */
   const aim = (zoom: number, center: Spot) => ({ center, zoom, pitch: TILT, padding: { top: height * 0.24 } });
@@ -151,7 +175,7 @@ function TripFilm({ it }: { it: Itinerary }) {
       return setStage(i);
     }
     const to = i < 0 ? film.overview : (shots[i] as Shot);
-    const move = i < 0 ? 0 : ((shots[i] as Shot).from - (shots[i] as Shot).glide) * 1000;
+    const move = i < 0 ? 0 : ((shots[i] as Shot).land - (shots[i] as Shot).glide) * 1000;
     const view = i < 0 ? undefined : (shots[i] as Shot).chase;
     const stop = view
       ? aim(view.zoom, view.pts[0] as Spot)
@@ -163,16 +187,23 @@ function TripFilm({ it }: { it: Itinerary }) {
   const end = (ms: number) => {
     if (params.trip) console.log("film:end", ms.toFixed(2));
     setOn(false);
+    setDone(true);
   };
+  /** On to the route's own screen: back to it when the film was opened from there, in the film's place otherwise. */
+  const proceed = () =>
+    params.index === undefined
+      ? goBack()
+      : router.dismissTo({ pathname: "/itinerary/[index]", params: { index: params.index } });
   const play = (from = t.value >= seconds ? 0 : t.value) => {
     // A test trip says when it starts, for the tools that time its frames.
     if (params.trip) console.log("film:play");
     t.value = from;
     playing.value = 1;
     setOn(true);
+    setDone(false);
     t.value = withTiming(seconds, { duration: (seconds - from) * 1000, easing: Easing.linear }, (done) => {
       if (!done) return;
-      playing.value = 0;
+      playing.set(0);
       runOnJS(end)(period.value);
     });
   };
@@ -199,14 +230,11 @@ function TripFilm({ it }: { it: Itinerary }) {
     goto(-1, false);
     await new Promise((r) => setTimeout(r, 600));
     setReady(true);
-  };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: starts once, when the map is ready
-  useEffect(() => {
-    if (!ready) return;
-    if (params.at !== undefined) t.value = Number(params.at);
-    else if (calm) t.value = (shots[0] as Shot).from;
+    // The film starts with the map warm: here, not in an effect, so the cover lifts in the same render.
+    if (params.at !== undefined) t.set(Number(params.at));
+    else if (calm) t.set((shots[0] as Shot).from);
     else play(0);
-  }, [ready]);
+  };
 
   useAnimatedReaction(
     () => (t.value < (shots[0] as Shot).glide ? -1 : shotAt(shots, t.value)),
@@ -258,10 +286,10 @@ function TripFilm({ it }: { it: Itinerary }) {
         transform: [{ translateX: width / 2 - BOX / 2 }, { translateY: height * 0.62 - BOX / 2 }, { scale: 1 }],
       };
     let opacity = t.value < (shots[0] as Shot).glide ? 0 : 1;
-    if (t.value < s.from) {
+    if (t.value < s.land) {
       // The camera is moving: the last vehicle fades where it stopped, then this one fades in as the camera lands.
       const leaving = t.value - s.glide < FADE_S && i > 0;
-      opacity = leaving ? 1 - (t.value - s.glide) / FADE_S : Math.max(0, 1 - (s.from - t.value) / FADE_S);
+      opacity = leaving ? 1 - (t.value - s.glide) / FADE_S : Math.max(0, 1 - (s.land - t.value) / FADE_S);
       if (leaving) s = shots[i - 1] as Shot;
     }
     // On a chase leg the vehicle stays where the camera holds its point of the line.
@@ -273,7 +301,9 @@ function TripFilm({ it }: { it: Itinerary }) {
   });
   const turn = useAnimatedStyle(() => {
     const i = shotAt(shots, t.value);
-    const s = (t.value < (shots[i] as Shot).from && i > 0 ? shots[i - 1] : shots[i]) as Shot;
+    // The last vehicle keeps its heading while it fades where it stopped.
+    const leaving = t.value < (shots[i] as Shot).land && t.value - (shots[i] as Shot).glide < FADE_S && i > 0;
+    const s = (leaving ? shots[i - 1] : shots[i]) as Shot;
     const p = poseAt(s, t.value);
     const u = Math.min(1, Math.max(0, (t.value - s.from) / (s.to - s.from)));
     const moving = u > 0 && u < 1 ? 1 : 0;
@@ -294,25 +324,27 @@ function TripFilm({ it }: { it: Itinerary }) {
     };
   });
 
-  /** The ribbon's width: the row less the play button and the gap. */
-  const track = width - 32 - 56;
-  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: (t.value / seconds) * track - 9 }] }));
+  /** The ribbon's width, as laid out: the row less its buttons. */
+  const [track, setTrack] = useState(width - 32 - 56);
+  /** The film's whole time runs along the ribbon's rail, which ends half a thumb inside each end: the thumb never leaves it. */
+  const rail = track - THUMB;
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: (t.value / seconds) * rail }] }));
   /** A tap on a leg: play from its start, or stand on it when motion is reduced. */
   const jump = (i: number) => {
     const s = shots[Math.min(shots.length - 1, Math.max(0, i))] as Shot;
-    if (calm) t.value = s.from;
+    if (calm) t.set(s.from);
     else play(s.glide);
   };
   const scrub = Gesture.Pan()
     .minDistance(0)
     .onBegin((e) => {
       cancelAnimation(t);
-      playing.value = 0;
+      playing.set(0);
       runOnJS(setOn)(false);
-      t.value = Math.min(seconds, Math.max(0, (e.x / track) * seconds));
+      t.set(Math.min(seconds, Math.max(0, ((e.x - THUMB / 2) / rail) * seconds)));
     })
     .onUpdate((e) => {
-      t.value = Math.min(seconds, Math.max(0, (e.x / track) * seconds));
+      t.set(Math.min(seconds, Math.max(0, ((e.x - THUMB / 2) / rail) * seconds)));
     });
 
   const ends = useMemo<GeoJSON.FeatureCollection<GeoJSON.Point>>(() => {
@@ -402,7 +434,7 @@ function TripFilm({ it }: { it: Itinerary }) {
                   minutes: Math.round(it.durationSeconds / 60),
                   distance: formatDistance(it.legs.reduce((m, l) => m + l.distanceMeters, 0)),
                 })
-              : `${lineName(leg)} · ${ride && shot.stops.length ? tr("film.stopOf", { n: hud.stop, total: shot.stops.length }) : formatDistance(shot.meters)}`}
+              : `${lineName(leg, locale, tr)} · ${ride && shot.stops.length ? tr("film.stopOf", { n: hud.stop, total: shot.stops.length }) : formatDistance(shot.meters)}`}
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -420,7 +452,7 @@ function TripFilm({ it }: { it: Itinerary }) {
               // biome-ignore lint/suspicious/noArrayIndexKey: the legs of one trip never reorder
               key={i}
               accessibilityRole="button"
-              accessibilityLabel={lineName(it.legs[i] as Leg)}
+              accessibilityLabel={lineName(it.legs[i] as Leg, locale, tr)}
               onPress={() => jump(i)}
               style={[styles.chip, { backgroundColor: i === stage ? s.color : theme.fill }]}
             >
@@ -449,7 +481,7 @@ function TripFilm({ it }: { it: Itinerary }) {
                 numberOfLines={2}
                 style={[n ? styles.cardNext : styles.cardFirst, { color: n ? theme.textSecondary : theme.text }]}
               >
-                {say(cue)}
+                {say(it, cue, locale, tr)}
               </Text>
             ))
           ) : (
@@ -468,8 +500,41 @@ function TripFilm({ it }: { it: Itinerary }) {
             <Text style={[styles.what, { color: theme.textSecondary }]}>
               {tr("film.step", { n: step + 1, total: shots.length })}
             </Text>
-            <Pressable style={[styles.button, { backgroundColor: theme.tint }]} onPress={() => jump(step + 1)}>
-              <Text style={{ color: "#FFFFFF" }}>{tr("journey.skip")}</Text>
+            {step < shots.length - 1 ? (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.button, { backgroundColor: theme.fill }]}
+                  onPress={proceed}
+                >
+                  <Text style={{ color: theme.text }}>{tr("film.skip")}</Text>
+                </Pressable>
+                <Pressable style={[styles.button, { backgroundColor: theme.tint }]} onPress={() => jump(step + 1)}>
+                  <Text style={{ color: "#FFFFFF" }}>{tr("journey.skip")}</Text>
+                </Pressable>
+              </>
+            ) : (
+              <Pressable style={[styles.button, { backgroundColor: theme.tint }]} onPress={proceed}>
+                <Text style={{ color: "#FFFFFF" }}>{tr("film.continue")}</Text>
+              </Pressable>
+            )}
+          </View>
+        ) : done ? (
+          <View style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("film.replay")}
+              style={[styles.button, { backgroundColor: theme.fill }]}
+              onPress={() => play(0)}
+            >
+              <Icon name="refresh" size={20} color={theme.onFill} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              style={[styles.button, styles.grow, { backgroundColor: theme.tint }]}
+              onPress={proceed}
+            >
+              <Text style={styles.playText}>{tr("film.continue")}</Text>
             </Pressable>
           </View>
         ) : (
@@ -483,15 +548,19 @@ function TripFilm({ it }: { it: Itinerary }) {
               <Text style={styles.playText}>{on ? "II" : "▶"}</Text>
             </Pressable>
             <GestureDetector gesture={scrub}>
-              <View style={[styles.track, { width: track }]}>
+              <View style={[styles.track, styles.grow]} onLayout={(e) => setTrack(e.nativeEvent.layout.width)}>
+                {/* The rail under the legs: the film's time is all on it. A leg's own line is only the time its
+                    vehicle moves, so the thumb is on a line exactly while something moves along one on the map;
+                    the camera's moves and the still moments for reading show as bare rail. */}
+                <View style={[styles.rail, { width: rail, backgroundColor: theme.border }]} />
                 {shots.map((s, i) => (
                   <View
                     // biome-ignore lint/suspicious/noArrayIndexKey: the legs of one trip never reorder
                     key={i}
                     style={{
                       position: "absolute",
-                      left: (s.glide / seconds) * track,
-                      width: Math.max(2, ((s.to - s.glide) / seconds) * track - 2),
+                      left: THUMB / 2 + (s.from / seconds) * rail,
+                      width: Math.max(2, ((s.to - s.from) / seconds) * rail),
                       height: s.kind === "walk" ? 3 : 7,
                       borderRadius: 4,
                       backgroundColor: s.kind === "walk" ? theme.icon : s.color,
@@ -503,6 +572,15 @@ function TripFilm({ it }: { it: Itinerary }) {
                 />
               </View>
             </GestureDetector>
+            {/* Where Continue comes at the film's end: the way on is always in this corner. */}
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={{ top: 4, bottom: 4, right: 8 }}
+              style={[styles.button, styles.skip, { backgroundColor: theme.fill }]}
+              onPress={proceed}
+            >
+              <Text style={[styles.skipText, { color: theme.text }]}>{tr("film.skip")}</Text>
+            </Pressable>
           </View>
         )}
       </View>
@@ -580,7 +658,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  grow: { flex: 1 },
   playText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   track: { height: 44, justifyContent: "center" },
-  thumb: { position: "absolute", left: 0, width: 18, height: 18, borderRadius: 9, borderWidth: 3 },
+  rail: { position: "absolute", left: THUMB / 2, height: 2, borderRadius: 1 },
+  thumb: { position: "absolute", left: 0, width: THUMB, height: THUMB, borderRadius: THUMB / 2, borderWidth: 3 },
+  /** Clear of the ribbon's end, so a reach for the thumb there does not skip the film. */
+  skip: { marginLeft: 8 },
+  skipText: { fontSize: 15, fontWeight: "600" },
 });
